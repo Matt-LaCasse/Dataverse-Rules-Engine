@@ -42,6 +42,16 @@ namespace MLC.RulesEngine.Tests
         }
 
         [Fact]
+        public void Engine_tag_is_the_one_v0_1_0_5_writes_and_recognizes()
+        {
+            // While rules are being moved, both engines are installed: each must see the other's writes as an engine's.
+            var ctx = Ctx();
+            ctx.SharedVariables["tag"] = "asx:rulesengine-write";
+            Assert.True(PluginReentry.IsEngineInitiated(ctx));
+            Assert.Equal("asx:rulesengine-write", PluginReentry.EngineWriteTag);
+        }
+
+        [Fact]
         public void False_when_tag_is_a_different_value()
         {
             var ctx = Ctx();

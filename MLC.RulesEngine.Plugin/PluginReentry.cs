@@ -9,7 +9,9 @@ namespace MLC.RulesEngine.Plugin
     /// </summary>
     public static class PluginReentry
     {
-        public const string EngineWriteTag = "mlc:rulesengine-write";
+        /// <summary>Shared with v0.1.0.5, which can be installed beside this engine while rules are moved. A
+        /// different value would let each engine's writes set off the other's write actions.</summary>
+        public const string EngineWriteTag = "asx:rulesengine-write";
 
         public static bool IsEngineInitiated(IPluginExecutionContext context)
         {
