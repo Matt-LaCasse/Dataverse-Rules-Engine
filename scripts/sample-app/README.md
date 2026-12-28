@@ -43,6 +43,11 @@ solution-membership pass (`AddSolutionComponent` for any `sample_*` table not ye
 `RulesEngineSampleApp`). This repairs orgs provisioned while `_dv.py` sent the ignored
 `MSCRM.SolutionName` header (fixed to `MSCRM.SolutionUniqueName` 2026-08-22).
 
+## Before running the live suites
+
+Set the six `SAMPLE` rules to Draft: they refuse the orders the suites create. Then run
+`node scripts/seed-dev-fixtures.mjs` from `client/`.
+
 ## Teardown
 
 ```

@@ -308,6 +308,7 @@ def main():
     # Date-behavior fixtures (date comparisons by column behavior, live suite ruleBehaviorDateBehavior).
     add_datetime("sample_orderline", "sample_DueDate", "Due Date", fmt="DateOnly", behavior="DateOnly")
     add_datetime("sample_orderline", "sample_LocalTime", "Local Time", fmt="DateAndTime", behavior="TimeZoneIndependent")
+    add_datetime("sample_orderline", "sample_shippedon", "Shipped On", fmt="DateAndTime", behavior="UserLocal")
     # shipment
     add_bool("sample_shipment", "sample_IsExpedited", "Is Expedited")
     add_money("sample_shipment", "sample_ShipAmount", "Ship Amount")
