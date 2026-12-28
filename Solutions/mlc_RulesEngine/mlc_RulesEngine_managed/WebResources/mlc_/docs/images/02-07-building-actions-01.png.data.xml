@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{df9129d8-f5bf-5a3c-83a5-7ec0ba186903}</WebResourceId>
+  <Name>mlc_/docs/images/02-07-building-actions-01.png</Name>
+  <DisplayName>Docs image 02-07-building-actions-01.png</DisplayName>
+  <WebResourceType>5</WebResourceType>
+  <IntroducedVersion>1.0.0.51</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_docsimages02-07-building-actions-01pngDF9129D8-F5BF-5A3C-83A5-7EC0BA186903</FileName>
+</WebResource>

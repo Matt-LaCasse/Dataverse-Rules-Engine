@@ -1,0 +1,11 @@
+<dvtablesearch dvtablesearchid="2747c753-febe-536e-b6f4-2ec8ad2ee62b">
+  <appmoduleuniquename>mlc_RulesEngine</appmoduleuniquename>
+  <iscustomizable>1</iscustomizable>
+  <m365appmoduleid>
+    <uniquename>mlc_RulesEngine</uniquename>
+  </m365appmoduleid>
+  <name>M365_Primary_model_mlc_RulesEngine</name>
+  <searchtype>0</searchtype>
+  <statecode>1</statecode>
+  <statuscode>2</statuscode>
+</dvtablesearch>

@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{b283889a-0a71-5843-a530-2d5c808a004b}</WebResourceId>
+  <Name>mlc_/authoringforms/mlc_authoringforms.js</Name>
+  <DisplayName>MLC Authoring Forms</DisplayName>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_authoringformsmlc_authoringformsjsB283889A-0A71-5843-A530-2D5C808A004B</FileName>
+</WebResource>

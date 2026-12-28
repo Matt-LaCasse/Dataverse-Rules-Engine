@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{f6f1f84b-e187-53a0-be2d-430f37358fd8}</WebResourceId>
+  <Name>mlc_/icons/tables/conditiongroups.svg</Name>
+  <DisplayName>condition-groups.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_iconstablesconditiongroupssvgF6F1F84B-E187-53A0-BE2D-430F37358FD8</FileName>
+</WebResource>

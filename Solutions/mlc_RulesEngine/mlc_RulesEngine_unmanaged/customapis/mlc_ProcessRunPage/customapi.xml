@@ -1,0 +1,19 @@
+<customapi uniquename="mlc_ProcessRunPage">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Processes the next page of a Rule Run.">
+    <label description="Processes the next page of a Rule Run." languagecode="1033" />
+  </description>
+  <displayname default="Process Run Page">
+    <label description="Process Run Page" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvCreatemlc_RuleRun</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_ProcessRunPage</name>
+  <plugintypeid>
+    <plugintypeexportkey>967b300b-99d5-54bc-bb0c-1e517fd78263</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<SdkMessageProcessingStep Name="MLC revision guard: mlc_rulerun Update" SdkMessageProcessingStepId="{2e64536a-35c7-5e41-b55c-6447328e9cdb}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SdkMessageId>20bebb1b-ea3e-db11-86a7-000a3a5473e8</SdkMessageId>
+  <PluginTypeName>MLC.RulesEngine.Plugin.RuleRunUpdatePlugin, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c</PluginTypeName>
+  <PluginTypeId>8f3b1044-b45d-5dc4-9500-8d5238515773</PluginTypeId>
+  <PrimaryEntity>mlc_rulerun</PrimaryEntity>
+  <AsyncAutoDelete>0</AsyncAutoDelete>
+  <FilteringAttributes></FilteringAttributes>
+  <ImpersonatingUserIdName></ImpersonatingUserIdName>
+  <InvocationSource>1</InvocationSource>
+  <Mode>0</Mode>
+  <Rank>1</Rank>
+  <EventHandlerTypeCode>4602</EventHandlerTypeCode>
+  <Stage>20</Stage>
+  <IsCustomizable>1</IsCustomizable>
+  <IsHidden>0</IsHidden>
+  <SupportedDeployment>0</SupportedDeployment>
+  <IntroducedVersion>0.0.0.2</IntroducedVersion>
+  <SdkMessageProcessingStepImages />
+</SdkMessageProcessingStep>

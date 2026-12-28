@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{5cc8550a-9e57-54d3-b1d7-55d4eddf0904}</WebResourceId>
+  <Name>mlc_/docs/images/02-04-editor-layout-01.png</Name>
+  <DisplayName>Docs image 02-04-editor-layout-01.png</DisplayName>
+  <WebResourceType>5</WebResourceType>
+  <IntroducedVersion>1.0.0.51</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_docsimages02-04-editor-layout-01png5CC8550A-9E57-54D3-B1D7-55D4EDDF0904</FileName>
+</WebResource>

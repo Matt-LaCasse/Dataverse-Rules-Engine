@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{83f5819b-95d5-5fc1-93c6-dbb2df1b91ff}</savedqueryid>
+    <layoutxml>
+      <grid name="mlc_tableconfigs" jump="mlc_name" select="1" icon="1" preview="1">
+        <row name="mlc_tableconfig" id="mlc_tableconfigid">
+          <cell name="mlc_name" width="300" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>2</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="mlc_tableconfig">
+          <attribute name="mlc_tableconfigid" />
+          <attribute name="mlc_name" />
+          <attribute name="createdon" />
+          <order attribute="mlc_name" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+            <condition attribute="mlc_isprivate" operator="ne" value="1" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Table Config Associated View" languagecode="1033" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

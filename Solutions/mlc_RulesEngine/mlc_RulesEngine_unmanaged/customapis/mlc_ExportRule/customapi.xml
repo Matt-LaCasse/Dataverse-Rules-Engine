@@ -1,0 +1,19 @@
+<customapi uniquename="mlc_ExportRule">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Exports one published rule as a transport entry: its published definition, rule set, schedule and the record ids it stores.">
+    <label description="Exports one published rule as a transport entry: its published definition, rule set, schedule and the record ids it stores." languagecode="1033" />
+  </description>
+  <displayname default="Export Rule">
+    <label description="Export Rule" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvReadmlc_rule</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_ExportRule</name>
+  <plugintypeid>
+    <plugintypeexportkey>39f5791c-cba2-5d1a-bfc0-491f67fc1168</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

@@ -1,0 +1,282 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{16dcb58d-76a3-5926-ae17-fba405ac13b0}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form headerdensity="HighWithControls">
+      <tabs>
+        <tab verticallayout="true" id="{b6492296-96d6-5eee-952a-5b8094f3c0e4}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{bfa1c729-0145-5143-9eb1-cdd06e385877}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{2a42be6f-ec9e-532a-9677-c451f558da7f}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{9eef4d27-69d8-51da-abe7-3251ec32297d}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{481d1934-0b11-5459-845e-e5225ee4f30e}">
+                  <labels>
+                    <label description="Relationships" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{d5d97d0c-6e5d-509c-a076-b1f2cf3582ea}">
+                        <labels>
+                          <label description="Rule" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_rule" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_rule" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{3ca6d0f8-96f3-527c-b64a-b0e40781427d}">
+                  <labels>
+                    <label description="Details" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{e3b6d009-6fb6-57c8-be83-b3b64554db17}">
+                        <labels>
+                          <label description="Action Type" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_actiontype" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="mlc_actiontype" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{046d40f4-6dd1-5712-99d0-93dbf844a520}">
+                        <labels>
+                          <label description="Target Column" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_targetcolumn" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_targetcolumn" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{901481bc-8244-5325-836e-189eb84f6067}">
+                        <labels>
+                          <label description="Value" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_valuebool" classid="{67FAC785-CD58-4f9f-ABB3-4B7DDC6ED5ED}" datafieldname="mlc_valuebool" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{ed3b7eeb-91aa-5022-9d08-044c36ae729f}">
+                        <labels>
+                          <label description="Apply Inverse When Not Fired" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_applyinversewhennotfired" classid="{67FAC785-CD58-4f9f-ABB3-4B7DDC6ED5ED}" datafieldname="mlc_applyinversewhennotfired" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{765db7e3-4b26-559c-aa90-5a893f9e6118}">
+                        <labels>
+                          <label description="Default message - base language" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_message" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="mlc_message" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{5e01d633-2e27-5909-bf13-bbc168d082d4}">
+                        <labels>
+                          <label description="Severity" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_severity" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="mlc_severity" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1732e999-3569-5fa1-8a98-339ec8431155}">
+                        <labels>
+                          <label description="Target Table" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_targettable" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_targettable" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c93d2833-96c0-5961-9bab-f58e6176c834}">
+                        <labels>
+                          <label description="Field Mapping" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_fieldmapping" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="mlc_fieldmapping" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{6fdbbaca-245e-585c-8cb6-21e62b1d0275}">
+                        <labels>
+                          <label description="Order" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_order" classid="{C3EFE0C3-0EC6-42be-8349-CBD9079DFD8E}" datafieldname="mlc_order" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{013a433a-7bc7-5b42-b2e5-0ee627ad6fc5}">
+                        <labels>
+                          <label description="Is Active" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_isactive" classid="{67FAC785-CD58-4f9f-ABB3-4B7DDC6ED5ED}" datafieldname="mlc_isactive" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{6A338BC8-16A6-5A6C-B618-E9F84F5EE7FA}" name="action_general">
+                  <labels>
+                    <label description="Action" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{25147324-748A-5F2E-88FA-628B0C9FB693}">
+                        <labels>
+                          <label description="Target Node" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_targetnode" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_targetnode" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{0f35935f-3747-506f-8b6b-864dc79cd790}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Also Apply To Previous" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_applytoprevious" classid="{67FAC785-CD58-4f9f-ABB3-4B7DDC6ED5ED}" datafieldname="mlc_applytoprevious" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+        <tab name="children" id="{EEEC1C68-1445-5CAF-BB47-8E8CE26C8701}" IsUserDefined="1" locklevel="0" showlabel="true" expanded="true">
+          <labels>
+            <label description="Children" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{3B214271-E00B-5201-BF56-CD2F06BB85FF}" name="action_children">
+                  <labels>
+                    <label description="Children" languagecode="1033" />
+                  </labels>
+                  <rows />
+                </section>
+                <section showlabel="true" showbar="true" IsUserDefined="0" id="{8C1682D1-1D8B-5CCA-B78B-FEC250701462}">
+                  <labels>
+                    <label description="Localized Messages" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{F1D5375A-2143-5D5D-8DCB-19B0E3DEAF78}" showlabel="true" rowspan="6" colspan="1" auto="false">
+                        <labels>
+                          <label description="Localized Messages" languagecode="1033" />
+                        </labels>
+                        <control id="RuleActionLocalizedMessagesGrid" classid="{E7A81278-8635-4d9e-8D4D-59480B391C5B}">
+                          <parameters>
+                            <ViewId>{41FAFA52-6761-54DC-9B73-7A3ABC652301}</ViewId>
+                            <IsUserView>false</IsUserView>
+                            <RelationshipName>mlc_ruleaction_localizedmessage</RelationshipName>
+                            <TargetEntityType>mlc_localizedmessage</TargetEntityType>
+                            <AutoExpand>Fixed</AutoExpand>
+                            <RecordsPerPage>5</RecordsPerPage>
+                            <EnableQuickFind>false</EnableQuickFind>
+                            <EnableJumpBar>false</EnableJumpBar>
+                            <EnableViewPicker>false</EnableViewPicker>
+                            <ViewIds>{41FAFA52-6761-54DC-9B73-7A3ABC652301}</ViewIds>
+                            <ChartGridMode>Grid</ChartGridMode>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <formLibraries>
+        <Library name="$webresource:mlc_/authoringforms/mlc_authoringforms.js" libraryUniqueId="{C9305CDC-72F0-5559-B1B9-0D423ECCF8A8}" />
+      </formLibraries>
+      <events>
+        <event name="onload" application="false" active="false">
+          <InternalHandlers />
+          <Handlers>
+            <Handler functionName="MLC.Authoring.onActionLoad" libraryName="$webresource:mlc_/authoringforms/mlc_authoringforms.js" handlerUniqueId="{14E808D8-2005-5EDC-8AEF-7817F28B7A82}" enabled="true" parameters="" passExecutionContext="true" />
+          </Handlers>
+        </event>
+      </events>
+      <header id="{4a295ae8-52cf-52c6-afee-29a1c3a14b58}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row>
+            <cell id="{65525413-151a-5af8-a7f2-2c6cb4c6cc5d}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{117d3c45-4c4c-5d93-a99c-834a3836d8c7}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{a9b6fc7a-9e24-5e9b-9285-de08463b4f8c}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+          </row>
+        </rows>
+      </header>
+      <footer id="{00941ec7-7947-5e5f-9f12-0415aa61b75e}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row>
+            <cell id="{caa8078b-fa6b-5945-a906-a57a6a852a0b}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{3961797e-2724-5e51-8b42-587435d638e0}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{107b85f1-b725-5c34-a92f-a901a16bae69}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+          </row>
+        </rows>
+      </footer>
+      <DisplayConditions Order="0" FallbackForm="true">
+        <Everyone />
+      </DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

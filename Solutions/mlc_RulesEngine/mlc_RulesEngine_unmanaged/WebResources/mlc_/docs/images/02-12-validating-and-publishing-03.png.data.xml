@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{288ccc3f-7d8a-5343-93c0-f187fe0e4c61}</WebResourceId>
+  <Name>mlc_/docs/images/02-12-validating-and-publishing-03.png</Name>
+  <DisplayName>Rules Engine docs: 02-12-validating-and-publishing-03.png</DisplayName>
+  <WebResourceType>5</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_docsimages02-12-validating-and-publishing-03pn288CCC3F-7D8A-5343-93C0-F187FE0E4C61</FileName>
+</WebResource>

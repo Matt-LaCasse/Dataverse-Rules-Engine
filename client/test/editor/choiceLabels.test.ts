@@ -15,10 +15,8 @@ describe("choiceLabels", () => {
   it("prefetches only choices the solution defines as global", () => {
     // A local choice (e.g. mlc_rule_mlc_evaluationcontext) has no GlobalOptionSetDefinitions
     // row, so prefetching it 404s on every editor load.
-    // Solutions/ still holds the asx_ export. Once the mlc_RulesEngine export replaces it, point
-    // this at that folder and drop the prefix swap.
-    const dir = fileURLToPath(new URL("../../../Solutions/AscentixRulesEngine/AscentixRulesEngine_unmanaged/OptionSets", import.meta.url));
-    const globals = readdirSync(dir).map((f) => f.replace(/\.xml$/, "").replace(/^asx_/, "mlc_"));
+    const dir = fileURLToPath(new URL("../../../Solutions/mlc_RulesEngine/mlc_RulesEngine_unmanaged/OptionSets", import.meta.url));
+    const globals = readdirSync(dir).map((f) => f.replace(/\.xml$/, ""));
     expect(SYSTEM_CHOICE_NAMES.filter((n) => !globals.includes(n))).toEqual([]);
   });
 
