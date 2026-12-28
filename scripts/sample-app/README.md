@@ -43,10 +43,6 @@ solution-membership pass (`AddSolutionComponent` for any `sample_*` table not ye
 `RulesEngineSampleApp`). This repairs orgs provisioned while `_dv.py` sent the ignored
 `MSCRM.SolutionName` header (fixed to `MSCRM.SolutionUniqueName` 2026-08-22).
 
-> `build-order-form.py` omits the multi-select `sample_ordertags` field (its control class id is
-> environment-specific). Add it in the form designer for interactive R2 testing. The rule
-> still fires server-side on the seeded ORD-1003 regardless.
-
 ## Teardown
 
 ```

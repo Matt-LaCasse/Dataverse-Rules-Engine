@@ -11,7 +11,6 @@ sys.path.insert(0, os.path.join(os.getcwd(), "scripts", "sample-app"))
 import _dv  # noqa: E402
 from _dv import get, patch, post  # noqa: E402
 
-ORDERLINE_VIEW = "db612cbc-f8b9-49b0-ad2a-24ac59bed7e7"   # "Active Order Lines"
 ORDER_LINE_REL = "sample_order_sample_orderline"
 
 # control classids by control kind
@@ -68,7 +67,16 @@ def field_row(datafield, label, kind, visible):
     )
 
 
-def subgrid_section():
+def default_orderline_view():
+    """The id of the default public view (Active Order Lines), which differs in every environment."""
+    flt = _dv.urllib.parse.quote("returnedtypecode eq 'sample_orderline' and querytype eq 0 and isdefault eq true")
+    views = get(f"savedqueries?$select=savedqueryid&$filter={flt}")["value"]
+    if len(views) != 1:
+        raise SystemExit(f"Expected one default public view on sample_orderline, found {len(views)}.")
+    return views[0]["savedqueryid"]
+
+
+def subgrid_section(view_id):
     cell_id = guid()
     return (
         f'<section showlabel="true" showbar="true" IsUserDefined="0" id="{guid()}">'
@@ -77,7 +85,7 @@ def subgrid_section():
         f'<labels><label description="Order Lines" languagecode="1033" /></labels>'
         f'<control id="OrderLinesSubgrid" classid="{CID["subgrid"]}">'
         f"<parameters>"
-        f"<ViewId>{ORDERLINE_VIEW.upper()}</ViewId>"
+        f"<ViewId>{view_id.upper()}</ViewId>"
         f"<IsUserView>false</IsUserView>"
         f"<RelationshipName>{ORDER_LINE_REL}</RelationshipName>"
         f"<TargetEntityType>sample_orderline</TargetEntityType>"
@@ -92,7 +100,7 @@ def subgrid_section():
     )
 
 
-def build_formxml():
+def build_formxml(view_id):
     general_rows = "".join(field_row(*f) for f in FIELDS)
     general = (
         f'<section showlabel="false" showbar="false" IsUserDefined="0" id="{guid()}">'
@@ -102,7 +110,7 @@ def build_formxml():
     return (
         f'<form><tabs><tab verticallayout="true" id="{guid()}" IsUserDefined="1">'
         f'<labels><label description="General" languagecode="1033" /></labels>'
-        f'<columns><column width="100%"><sections>{general}{subgrid_section()}'
+        f'<columns><column width="100%"><sections>{general}{subgrid_section(view_id)}'
         f"</sections></column></columns></tab></tabs>"
         f"{form_libraries()}{events()}</form>"
     )
@@ -145,7 +153,7 @@ def main():
         raise SystemExit("No main form found for sample_order. Run create-schema first.")
     fid = forms[0]["formid"]
 
-    patch(f"systemforms({fid})", {"formxml": build_formxml()}, solution=False)
+    patch(f"systemforms({fid})", {"formxml": build_formxml(default_orderline_view())}, solution=False)
     print(f"[patch] sample_order main form {fid}")
 
     post("PublishXml", {
