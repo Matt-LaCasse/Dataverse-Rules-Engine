@@ -102,7 +102,7 @@ scripts locally against the configured DEV environment, with a token obtained th
 
 1. Rebuild the plugin in Release with `-t:Rebuild /p:SigningKeyFile=<release-key-path>`. Confirm
    the assembly public-key token matches the registered release identity
-   `67f2dcfd2e8488af`; the development key cannot replace that assembly.
+   `afa001a03347422c`; the development key cannot replace that assembly.
 2. Run `Configure-RuleAuthoring.ps1 -Phase Schema`, `Deploy-PluginAssembly.ps1`, then
    `Configure-RuleAuthoring.ps1 -Phase Register`.
 3. Build the client and use `Deploy-WebResources.ps1` to publish the changed resources.

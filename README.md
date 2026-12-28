@@ -74,16 +74,16 @@ Rules are then authored in the **Rules & data model** hub inside the shipped mod
 ### Verifying a release
 
 Official artifacts are signed with a key that is not in this repository; its public half is, at
-`MLC.RulesEngine.Plugin/Ascentix.Release.publickey`. Unzip the managed solution and
+`MLC.RulesEngine.Plugin/MLC.Release.publickey`. Unzip the managed solution and
 check the plug-in assembly under `PluginAssemblies/`:
 
 ```powershell
-$dll = "PluginAssemblies\<folder>\MLC.RulesEngine.Plugin.dll"
+$dll = "PluginAssemblies\<folder>\MLCRulesEnginePlugin.dll"
 ([System.Reflection.AssemblyName]::GetAssemblyName($dll).GetPublicKeyToken() |
     ForEach-Object { $_.ToString("x2") }) -join ""
 ```
 
-That should print `67f2dcfd2e8488af`. A build made from this repository will **not** match, by
+That should print `afa001a03347422c`. A build made from this repository will **not** match, by
 design (see below). This is an identity check rather than a certificate chain; for integrity, use
 the `SHA256SUMS` published with each release.
 

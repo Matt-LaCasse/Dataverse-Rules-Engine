@@ -59,7 +59,7 @@ with it: a clean clone builds and the whole test suite runs with no key of your 
 public and signs nothing anyone should trust. Official release artifacts are signed with a
 separate key that is not in this repository, which is why an official build and your build have
 different assembly identities. The public half of the release key is published at
-`MLC.RulesEngine.Plugin/Ascentix.Release.publickey` so anyone can verify an official
+`MLC.RulesEngine.Plugin/MLC.Release.publickey` so anyone can verify an official
 artifact (see "Verifying a release" in `README.md`).
 
 To produce a build signed with your own key instead:
