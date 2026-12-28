@@ -5,7 +5,7 @@ and the deployment source. Existing schema is authored in Dataverse; published-r
 additions are provisioned by `pipelines/Configure-RuleAuthoring.ps1`. Local source does not
 establish that these additions are already installed in an environment.
 
-- **Publisher:** Ascentix · **Default prefix:** `mlc` (configurable; names below use the
+- **Publisher:** Matt LaCasse (`mattlacasse`) · **Default prefix:** `mlc` (configurable; names below use the
   default prefix and are qualified at runtime with the configured one).
 - **Choices:** Global.
 - **Criteria operators** (`mlc_operator` on search/node-filter criteria) are **text**

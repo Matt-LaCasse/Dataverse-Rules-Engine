@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "id": "rules-transport-tasks",
-  "publisher": "AscentixSoftware",
+  "publisher": "MattLaCasse",
   "version": "0.1.1",
   "name": "Rules Transport Tasks",
   "description": "Export and import Rules Engine rules between Dataverse environments from Azure Pipelines.",
@@ -12,7 +12,6 @@
   "tags": [
     "Power Platform",
     "Dataverse",
-    "Ascentix",
     "Rules"
   ],
   "icons": {
@@ -30,10 +29,10 @@
   },
   "links": {
     "getstarted": {
-      "uri": "https://ascentix.ca/power-platform/rules-engine/moving-rules-between-environments"
+      "uri": "https://github.com/Matt-LaCasse/Rules-Engine/blob/main/docs/guide/03-administering/09-moving-rules-between-environments.md"
     },
     "learn": {
-      "uri": "https://ascentix.ca/power-platform/rules-engine"
+      "uri": "https://github.com/Matt-LaCasse/Rules-Engine/tree/main/docs/guide"
     },
     "support": {
       "uri": "https://github.com/Matt-LaCasse/Rules-Engine/issues"

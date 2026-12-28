@@ -113,9 +113,8 @@ transaction error, turn it off.
 
 Open an issue on [GitHub](https://github.com/Matt-LaCasse/Rules-Engine/issues) with
 the **Bug report** or **Question** template. The help viewer's **Report a problem** link opens the
-same page. For anything you can't post publicly, email [info@ascentix.ca](mailto:info@ascentix.ca).
+same page.
 
 **Report a suspected security vulnerability privately**: the repository's **Security** tab →
-[**Report a vulnerability**](https://github.com/Matt-LaCasse/Rules-Engine/security/advisories/new),
-or email [info@ascentix.ca](mailto:info@ascentix.ca) with `SECURITY` in the subject. See
-`SECURITY.md`.
+[**Report a vulnerability**](https://github.com/Matt-LaCasse/Rules-Engine/security/advisories/new).
+See `SECURITY.md`.

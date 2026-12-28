@@ -32,3 +32,8 @@ stores no results and copies none of your data.
 ## Where you author rules
 
 In the **Rule Builder**. See *Building Rules*.
+
+## Trademarks
+
+Microsoft, Azure DevOps, Dataverse and Power Platform are trademarks of the Microsoft group of
+companies. This project is not affiliated with, endorsed by or sponsored by Microsoft.

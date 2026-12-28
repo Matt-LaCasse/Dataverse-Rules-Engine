@@ -12,7 +12,7 @@ namespace MLC.RulesEngine.Schema
     /// </summary>
     public static class SchemaNames
     {
-        /// <summary>Prefix of the shipped Ascentix build. Fork-friendly single point of change.</summary>
+        /// <summary>Prefix of the shipped build. Fork-friendly single point of change.</summary>
         public const string DefaultPrefix = "mlc";
 
         /// <summary>Primary name column fragment shared by every table.</summary>

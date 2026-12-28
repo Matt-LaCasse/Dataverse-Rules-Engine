@@ -5,7 +5,7 @@
  *
  * Every color value is verified by test/editor/tokens.contrast.test.ts.
  *
- * The values are the MLC v2 palette (brand, neutral, editor-zone and
+ * The values are the product palette (brand, neutral, editor-zone and
  * intent colors), each annotated below with the role it serves and, where it
  * carries text or state, the contrast ratio it was chosen to meet.
  */

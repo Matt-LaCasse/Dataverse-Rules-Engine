@@ -11,14 +11,10 @@ public one.
 post details in a pull request, a discussion, or on social media before a fix has had a chance
 to ship.
 
-Use either of these private channels:
-
-1. **GitHub private vulnerability reporting**, at
-   <https://github.com/Matt-LaCasse/Rules-Engine/security/advisories/new> (the
-   repository's **Security** tab → **Report a vulnerability**). This is the preferred route: it
-   keeps the report, the discussion, and any fix coordination in one private place.
-2. **Email** <info@ascentix.ca> with `SECURITY` in the subject line, if you would rather not use
-   GitHub or the form is unavailable.
+Use **GitHub private vulnerability reporting**, at
+<https://github.com/Matt-LaCasse/Rules-Engine/security/advisories/new> (the
+repository's **Security** tab → **Report a vulnerability**). It keeps the report, the discussion,
+and any fix coordination in one private place.
 
 Everything that is *not* a vulnerability (bugs, questions, feature requests) goes in the public
 tracker at <https://github.com/Matt-LaCasse/Rules-Engine/issues>.
@@ -43,7 +39,7 @@ reply, and no bug bounty.
 
 That is not a reason to keep a finding to yourself. The product carries no telemetry and has no
 other reporting channel, so a report is the only route by which a problem in it can become known,
-and the private channels above exist precisely so that route does not have to be a public one.
+and private reporting exists precisely so that route does not have to be a public one.
 
 If a fix does ship, it goes out in a normal beta release and is described in `CHANGELOG.md`;
 reporters are credited there by name unless they ask not to be.
@@ -59,10 +55,10 @@ Please do not test against environments you do not own.
 Only the **most recent published beta release** is in scope. Older beta releases are not
 patched, and nothing is backported to them. Upgrade to the current release first and confirm the
 issue still reproduces there. The beta is intended for **non-production environments** (see
-[Beta Limitations](https://ascentix.ca/power-platform/rules-engine/beta-limitations)).
+[Beta Limitations](docs/guide/01-getting-started/06-beta-limitations.md)).
 
 Only the **managed** solution package published at
-<https://ascentix.ca/power-platform/rules-engine/download> is a supported artifact.
+<https://github.com/Matt-LaCasse/Rules-Engine/releases> is a supported artifact.
 Builds made from this source tree, and unmanaged installs, are not.
 
 ## Known security characteristics
@@ -70,9 +66,9 @@ Builds made from this source tree, and unmanaged installs, are not.
 These are **documented, intentional** behaviours. A researcher will find them, and it is worth
 knowing up front that they are disclosed design decisions rather than spending time writing them
 up as novel findings. The detail lives in `docs/Security.md` and on the
-[Beta Limitations](https://ascentix.ca/power-platform/rules-engine/beta-limitations),
-[Security Roles](https://ascentix.ca/power-platform/rules-engine/security-roles), and
-[Evaluation Context](https://ascentix.ca/power-platform/rules-engine/evaluation-context)
+[Beta Limitations](docs/guide/01-getting-started/06-beta-limitations.md),
+[Security Roles](docs/guide/03-administering/01-security-roles.md), and
+[Evaluation Context](docs/guide/03-administering/03-evaluation-context.md)
 documentation pages. If you believe one of them is worse than documented, or that a stated guard
 can be bypassed, that *is* worth reporting.
 

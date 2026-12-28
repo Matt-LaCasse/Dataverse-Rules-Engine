@@ -1,14 +1,14 @@
 // Packages the private test extension (MattLaCasse.rules-transport-tasks-dev) from the built
 // public tasks. It keeps the private extension's own task ids, task names and contribution ids, so
-// both extensions can be installed in one organization and existing test pipelines keep working.
+// both extensions can be installed in one organization.
 // Run after `npm run build`. Optional argument: the output folder (default dist).
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
 const DEV_TASKS = {
-  RulesTransportExport: { id: '226fd9f0-5010-463b-94ce-c2dcccae898a', name: 'AscentixRulesExport', contribution: 'ascentix-rules-export-task' },
-  RulesTransportImport: { id: '635e8d59-f6e6-4072-976c-83e6ecc6a9a6', name: 'AscentixRulesImport', contribution: 'ascentix-rules-import-task' },
+  RulesTransportExport: { id: 'ca3c26a2-b86e-4bec-b99e-b0e2b172ecdb', name: 'RulesTransportExportDev', contribution: 'rules-transport-export-dev-task' },
+  RulesTransportImport: { id: '91012747-7281-4790-bfa1-ba95ec095da7', name: 'RulesTransportImportDev', contribution: 'rules-transport-import-dev-task' },
 };
 
 const out = process.argv[2] ?? 'dist';

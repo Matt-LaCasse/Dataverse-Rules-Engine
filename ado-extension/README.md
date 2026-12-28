@@ -13,5 +13,5 @@ Each task is `tasks/<Task>/index.ts`, a thin entry point over the modules in `sr
 
 - `npm test` runs the unit tests.
 - `npm run package` builds the public extension, `MattLaCasse.rules-transport-tasks`, to `dist/`.
-- `npm run package:dev` builds the private test extension, `MattLaCasse.rules-transport-tasks-dev`, to `dist/`. It keeps that extension's task ids and task names (`AscentixRulesExport@0`, `AscentixRulesImport@0`), so both extensions can be installed in one organization. Its manifest overrides are in `vss-extension.dev.json`.
+- `npm run package:dev` builds the private test extension, `MattLaCasse.rules-transport-tasks-dev`, to `dist/`. It keeps that extension's task ids and task names (`RulesTransportExportDev@0`, `RulesTransportImportDev@0`), so both extensions can be installed in one organization. Its manifest overrides are in `vss-extension.dev.json`.
 - `overview.md` is the Marketplace page.

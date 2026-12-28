@@ -5,15 +5,15 @@
 - **One maintainer.** Issues and pull requests get attention as time allows. There is no SLA.
 - **[GitHub Issues](https://github.com/Matt-LaCasse/Rules-Engine/issues) is the
   tracker.** Bugs, questions and feature requests go there. Templates for a bug report and a
-  question are in `.github/ISSUE_TEMPLATE/`. To file privately instead, email <info@ascentix.ca>.
+  question are in `.github/ISSUE_TEMPLATE/`.
 - **Open an issue before building anything substantial.** A new condition type, a schema change,
   a change to evaluation semantics, or a refactor across modules may conflict with work in
   progress or with a design decision recorded in `docs/`. Small, self-contained fixes (a bug with
   a failing test, a typo, a documentation correction) are welcome directly as a pull request.
 - **Security problems do not go in issues or pull requests.** Report them privately: the
   repository's **Security** tab →
-  [Report a vulnerability](https://github.com/Matt-LaCasse/Rules-Engine/security/advisories/new),
-  or email <info@ascentix.ca> with `SECURITY` in the subject. See [SECURITY.md](SECURITY.md).
+  [Report a vulnerability](https://github.com/Matt-LaCasse/Rules-Engine/security/advisories/new).
+  See [SECURITY.md](SECURITY.md).
 - **Contributions are accepted under Apache-2.0** (see [LICENSE](LICENSE)), per section 5 of the
   license: anything you deliberately submit for inclusion is licensed under those terms, with no
   additional conditions.
@@ -107,9 +107,9 @@ environments, give it its own identity first. The four values that matter, as sh
 
 | What | Shipped value | Element |
 |---|---|---|
-| Publisher unique name | `ascentix` | `SolutionManifest/Publisher/UniqueName` |
+| Publisher unique name | `mattlacasse` | `SolutionManifest/Publisher/UniqueName` |
 | Customization prefix | `mlc` | `SolutionManifest/Publisher/CustomizationPrefix` |
-| Option value prefix | `10000` | `SolutionManifest/Publisher/CustomizationOptionValuePrefix` |
+| Option value prefix | `75384` | `SolutionManifest/Publisher/CustomizationOptionValuePrefix` |
 | Solution unique name | `mlc_RulesEngine` | `SolutionManifest/UniqueName` |
 
 They are visible in `Other/Solution.xml` under both

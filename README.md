@@ -7,9 +7,9 @@ saves, the Web API, integrations and bulk imports alike.
 
 Free, Apache-2.0 licensed, currently in **open beta**.
 
-**[Documentation](https://ascentix.ca/power-platform/rules-engine/)** ·
-[Download](https://ascentix.ca/power-platform/rules-engine/download) ·
-[Beta limitations](https://ascentix.ca/power-platform/rules-engine/beta-limitations)
+**[Documentation](docs/guide/)** ·
+[Download](https://github.com/Matt-LaCasse/Rules-Engine/releases) ·
+[Beta limitations](docs/guide/01-getting-started/06-beta-limitations.md)
 
 ![The rule editor for “Order total within credit limit”: Not live and Draft pills, Undo, Redo, Preview, Saved, Publish… and More actions; the Rule settings strip (Order · On create, On form, On update · All channels); the Orders data model chip; the Rule set chip (Billing); an Only if group “Has a customer”; a Credit check outcome; and a Then band with a Block save action; Rule settings open on the right.](docs/guide/images/02-04-editor-layout-01.png)
 
@@ -41,11 +41,11 @@ version keeps enforcing. Unpublishing takes effect in the same transaction, whic
 emergency stop. The engine's configuration lives in its own `mlc_` tables and adds
 no columns to yours.
 
-[Core Concepts](https://ascentix.ca/power-platform/rules-engine/core-concepts) covers the
+[Core Concepts](docs/guide/01-getting-started/02-core-concepts.md) covers the
 vocabulary: rules, conditions, outcomes, actions and data models.
-[Triggers & Channels](https://ascentix.ca/power-platform/rules-engine/triggers-and-channels)
+[Triggers & Channels](docs/guide/01-getting-started/04-triggers-and-channels.md)
 covers when a rule fires, and
-[Custom APIs](https://ascentix.ca/power-platform/rules-engine/custom-apis) documents them all.
+[Custom APIs](docs/guide/04-developer-reference/02-custom-apis.md) documents them all.
 
 ## Status: open beta
 
@@ -55,15 +55,15 @@ environment and 5,000 traversed related rows per save. Rules re-evaluate on root
 only. Rules move between environments with the Azure DevOps extension in `ado-extension/`.
 
 There is no SLA and no warranty: the software is provided as-is under the Apache-2.0 licence.
-Read [Beta Limitations](https://ascentix.ca/power-platform/rules-engine/beta-limitations)
+Read [Beta Limitations](docs/guide/01-getting-started/06-beta-limitations.md)
 before installing. It is the complete list, not a summary.
 
 ## Installing
 
 Install the **managed** solution zip; do not build your own package for a real environment.
-[Download it, with its SHA-256](https://ascentix.ca/power-platform/rules-engine/download),
+[Download it, with its SHA-256](https://github.com/Matt-LaCasse/Rules-Engine/releases),
 then follow
-[Installing, Verifying & Uninstalling](https://ascentix.ca/power-platform/rules-engine/installation),
+[Installing, Verifying & Uninstalling](docs/guide/03-administering/00-installation.md),
 which covers the import, the two shipped security roles, a post-import verification checklist, the
 upgrade path, and the uninstall sequence.
 
@@ -123,9 +123,8 @@ hand-edited. A supported release artifact cannot be produced from this source tr
   the templates. The product carries no telemetry, so an issue is the only way a problem in it
   becomes known. Please don't paste customer data, credentials, or record contents.
 - **Security:** never in a public issue. Use
-  [private reporting](https://github.com/Matt-LaCasse/Rules-Engine/security/advisories/new)
-  or info@ascentix.ca. [SECURITY.md](SECURITY.md) has the policy and the known security
-  characteristics.
+  [private reporting](https://github.com/Matt-LaCasse/Rules-Engine/security/advisories/new).
+  [SECURITY.md](SECURITY.md) has the policy and the known security characteristics.
 - **Code:** [CONTRIBUTING.md](CONTRIBUTING.md) has the build and testing layers, the schema
   contract, and the conventions. [CONTEXT.md](CONTEXT.md) is the domain glossary: the code,
   tests, docs and pull requests all use those terms with those meanings, so it is the fastest way
@@ -140,3 +139,6 @@ effort into a large change.
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The NOTICE lists the third-party
 components redistributed in the solution, and carves out the Fluent UI icon artwork, which
 Microsoft licenses separately and which this project cannot sublicense.
+
+Microsoft, Azure DevOps, Dataverse and Power Platform are trademarks of the Microsoft group of
+companies. This project is not affiliated with, endorsed by or sponsored by Microsoft.

@@ -17,7 +17,7 @@ build or runtime by the engine itself.
 There are two licensed surfaces and each needs its own pair of files.
 
 - **`/LICENSE` and `/NOTICE`** cover the **source distribution**: this repository, published
-  at <https://github.com/ascentix-software/Ascentix-Rules-Engine> under Apache-2.0. Their
+  at <https://github.com/Matt-LaCasse/Rules-Engine> under Apache-2.0. Their
   audience is someone reading, forking or building the source. The root `NOTICE` names the
   third-party components and points at the per-package license texts in
   `client/node_modules/<package>/LICENSE`, which a source consumer gets from `npm ci`.

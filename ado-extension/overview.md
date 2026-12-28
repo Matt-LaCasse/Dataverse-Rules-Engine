@@ -1,6 +1,6 @@
 # Rules Transport Tasks
 
-Move [Rules Engine](https://ascentix.ca/power-platform/rules-engine) rules between Dataverse environments from Azure Pipelines.
+Move [Rules Engine](https://github.com/Matt-LaCasse/Rules-Engine/tree/main/docs/guide) rules between Dataverse environments from Azure Pipelines.
 
 - **Rules Transport Export** (`RulesTransportExport@0`) writes the published rules of one or more rule sets to a `.rulespackage.json` package.
 - **Rules Transport Import** (`RulesTransportImport@0`) imports each rule in a package into the target environment and publishes it there, one rule at a time.
@@ -43,4 +43,6 @@ Each import attaches a summary to the pipeline run and writes `rules-import-repo
 
 ## Documentation
 
-[Moving Rules Between Environments](https://ascentix.ca/power-platform/rules-engine/moving-rules-between-environments) covers rule sets, the service connection and the import options in full.
+[Moving Rules Between Environments](https://github.com/Matt-LaCasse/Rules-Engine/blob/main/docs/guide/03-administering/09-moving-rules-between-environments.md) covers rule sets, the service connection and the import options in full.
+
+Microsoft, Azure DevOps, Dataverse and Power Platform are trademarks of the Microsoft group of companies. This project is not affiliated with, endorsed by or sponsored by Microsoft.

@@ -67,7 +67,7 @@ Engine Scheduler**. Every 15 minutes it starts the due runs and drives them to c
 1. Install the core **Rules Engine** solution first (*Installing, Verifying &
    Uninstalling*).
 2. Import the add-on's managed solution, `mlc_RulesEngineScheduler_<version>_managed.zip`
-   from the [download page](https://ascentix.ca/power-platform/rules-engine/download), into the
+   from the [releases page](https://github.com/Matt-LaCasse/Rules-Engine/releases), into the
    same environment.
 3. In the maker portal, bind a **Dataverse** connection to its connection reference
    (`mlc_SchedulerDataverse`). Use a **dedicated service account**, so schedules don't depend on

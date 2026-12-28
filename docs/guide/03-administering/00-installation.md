@@ -12,7 +12,7 @@ slug: installation
 - A Dataverse environment. During the beta, use a **non-production** one (*Beta Limitations §1*).
 - **System Administrator** on that environment.
 - The managed solution, `mlc_RulesEngine_<version>_managed.zip`, from the
-  [download page](https://ascentix.ca/power-platform/rules-engine/download), which also lists its
+  [releases page](https://github.com/Matt-LaCasse/Rules-Engine/releases), which also lists its
   SHA-256. Only the managed package is supported.
 
 ## Install
