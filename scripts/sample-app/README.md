@@ -61,7 +61,7 @@ python scripts/sample-app/teardown.py        # DESTRUCTIVE: removes rules, data,
 |---|---|---|
 | R1 SetRequired approval notes | root bool FieldComparison | ORD-1003 (expedited) |
 | R2 SetVisible handling | root multi-select | ORD-1003 (Fragile) |
-| R3 Block bad email | root EmailAddress validator | ORD-1002 |
+| R3 Block bad email | root Regex Match | ORD-1002 |
 | R4 Block no lines | RowCount on child | ORD-1004 |
 | R5 Block over credit limit | FieldReference to lookup node | ORD-1002 |
 | R6 ShowMessage VIP | multi-level lookup (customer/parent) | ORD-1001, ORD-1003 |

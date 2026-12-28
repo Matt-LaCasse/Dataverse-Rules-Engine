@@ -160,11 +160,12 @@ def main():
            mlc_targetcolumn="sample_handlinginstructions", mlc_valuebool=True,
            mlc_applyinversewhennotfired=True)
 
-    # R3 — contact email must be valid (root EmailAddress validator, Block)
+    # R3 — contact email must be valid (root Regex Match, Block)
     r3 = rule("SAMPLE R3 Contact email valid")
     g3 = group("SAMPLE R3 group", r3)
-    condition("SAMPLE R3 cond", g3, tc["order"], mlc_conditiontype=4,  # EmailAddress
-              mlc_comparisoncolumn="sample_contactemail", mlc_comparisonvaluesource=1)
+    condition("SAMPLE R3 cond", g3, tc["order"], mlc_conditiontype=3,  # RegexMatch
+              mlc_comparisoncolumn="sample_contactemail", mlc_comparisonvaluesource=1,
+              mlc_comparisonvalue=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     action("SAMPLE R3 action", r3, g3, FIRE_ON_NO_MATCH, mlc_actiontype=4,  # Block OnNoMatch
            mlc_targetcolumn="sample_contactemail",  # surfaces inline on the field
            mlc_message="Contact email is not a valid email address.", mlc_severity=3)

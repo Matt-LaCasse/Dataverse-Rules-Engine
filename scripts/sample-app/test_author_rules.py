@@ -78,6 +78,15 @@ def test_severity_is_sent_on_actions_only():
     assert len([c for c in calls if c[1] == "mlc_ruleactions" and "mlc_severity" in c[2]]) == 4
 
 
+def test_the_email_rule_is_a_regex_match():
+    # Condition type 4 is Calculation, which needs an expression and cannot be published without one.
+    run("fresh")
+    conditions = [c[2] for c in calls if c[1] == "mlc_ruleconditions"]
+    assert [c for c in conditions if c["mlc_conditiontype"] == 4] == []
+    email = next(c for c in conditions if c.get("mlc_comparisoncolumn") == "sample_contactemail")
+    assert (email["mlc_conditiontype"], email["mlc_comparisonvalue"]) == (3, r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
 def test_every_action_gets_a_root_and_a_test_before_publishing():
     run("fresh")
     roots = [c for c in calls if c[1] == "mlc_actionconditiongroups"]
@@ -99,6 +108,7 @@ def test_a_rerun_skips_the_trees_of_published_rules():
 if __name__ == "__main__":
     test_rules_are_created_as_drafts_and_published_last()
     test_severity_is_sent_on_actions_only()
+    test_the_email_rule_is_a_regex_match()
     test_every_action_gets_a_root_and_a_test_before_publishing()
     test_a_rerun_skips_the_trees_of_published_rules()
     print("OK")
