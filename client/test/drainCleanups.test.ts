@@ -30,17 +30,17 @@ describe("drainCleanups", () => {
 
   it("retries a failing cleanup until it succeeds", async () => {
     let n = 0;
-    const flaky = vi.fn(async () => { if (++n < 3) throw new Error("asx_DeleteRule failed (500)"); });
+    const flaky = vi.fn(async () => { if (++n < 3) throw new Error("mlc_DeleteRule failed (500)"); });
     await drain(drainCleanups([flaky]));
     expect(flaky).toHaveBeenCalledTimes(3);
   });
 
   it("keeps a cleanup that still fails in the list, drains the rest, and throws", async () => {
     const ok = vi.fn(async () => {});
-    const stuck = vi.fn(async (): Promise<void> => { throw new Error("delete asx_rules(r1) failed (400)"); });
+    const stuck = vi.fn(async (): Promise<void> => { throw new Error("delete mlc_rules(r1) failed (400)"); });
     const list = [ok, stuck];
     await expect(drain(drainCleanups(list, { timeoutMs: 4000 }))).rejects.toThrow(
-      /1 fixture cleanup\(s\) failed and are queued for the next drain:\ncleanup: still failing after 4000ms: delete asx_rules\(r1\) failed \(400\)/,
+      /1 fixture cleanup\(s\) failed and are queued for the next drain:\ncleanup: still failing after 4000ms: delete mlc_rules\(r1\) failed \(400\)/,
     );
     expect(ok).toHaveBeenCalledTimes(1);
     expect(list).toEqual([stuck]);

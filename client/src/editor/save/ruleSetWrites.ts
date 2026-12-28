@@ -42,7 +42,7 @@ export function isDuplicateRuleSetName(sets: RuleSetItem[], name: string, except
 export const DELETE_SET_BLOCKED = "Move or remove its rules first.";
 
 // Dataverse error codes, as DEV returns them (matched by code OR message text, since Xrm wraps
-// errors differently). Alternate-key violation: 0x80060892 "Entity Key asx_ruleset_name violated...";
+// errors differently). Alternate-key violation: 0x80060892 "Entity Key mlc_ruleset_name violated...";
 // Restrict delete: 0x80040227 "...Cascade Delete failed due to cascade restrict relation...".
 const DUPLICATE_KEY_CODE = "0x80060892";
 const RESTRICT_CODE = "0x80040227";

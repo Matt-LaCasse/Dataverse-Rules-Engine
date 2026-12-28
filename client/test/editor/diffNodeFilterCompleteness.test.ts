@@ -9,7 +9,7 @@ import type { RuleGraph } from "../../src/editor/model/types";
 // (client/e2e/nodeFilterUi.e2e.spec.ts covers the same behaviour at the browser level.)
 //
 // Every filter block is SEEDED with one blank leaf, so a half-finished row is this editor's
-// normal intermediate state. Persisting one writes an asx_nodefiltercriterion with a null
+// normal intermediate state. Persisting one writes an mlc_nodefiltercriterion with a null
 // column/operator, which Validate does not flag and which then makes NodeFilterEvaluator throw
 // "Node filter criterion has no operator configured." on every subsequent write to the table.
 // diffRuleGraph must therefore emit criteria only for COMPLETE leaves.
@@ -59,7 +59,7 @@ function graphWithFilterLeaves(leaves: NodeFilterLeaf[]): RuleGraph {
 
 const criterionCreates = (g: RuleGraph) =>
   diffRuleGraph(baseGraph(), g).filter(
-    (o) => o.kind === "create" && o.entity === "asx_nodefiltercriterion",
+    (o) => o.kind === "create" && o.entity === "mlc_nodefiltercriterion",
   );
 
 describe("diffRuleGraph — node-filter criterion completeness", () => {
@@ -72,8 +72,8 @@ describe("diffRuleGraph — node-filter criterion completeness", () => {
   it("persists only the complete leaf when a blank seeded row sits beside it", () => {
     const ops = criterionCreates(graphWithFilterLeaves([emptyLeaf(), complete()]));
     expect(ops.length).toBe(1);
-    expect((ops[0] as any).attrs.asx_fieldname).toBe("sample_lineamount");
-    expect((ops[0] as any).attrs.asx_operator).toBe("gt");
+    expect((ops[0] as any).attrs.mlc_fieldname).toBe("sample_lineamount");
+    expect((ops[0] as any).attrs.mlc_operator).toBe("gt");
   });
 
   it("drops a leaf with a column but no operator (mid-edit state)", () => {
@@ -90,7 +90,7 @@ describe("diffRuleGraph — node-filter criterion completeness", () => {
     const isNull: NodeFilterLeaf = { ...emptyLeaf(), column: "sample_lineamount", operator: 9 };
     const ops = criterionCreates(graphWithFilterLeaves([isNull]));
     expect(ops.length).toBe(1);
-    expect((ops[0] as any).attrs.asx_operator).toBe("null");
+    expect((ops[0] as any).attrs.mlc_operator).toBe("null");
   });
 
   it("a block whose every leaf is incomplete writes NO group and NO criterion", () => {
@@ -98,13 +98,13 @@ describe("diffRuleGraph — node-filter criterion completeness", () => {
     // an orphan group row behind either.
     const ops = diffRuleGraph(baseGraph(), graphWithFilterLeaves([emptyLeaf()]))
       .filter((o) => o.kind === "create"
-        && (o.entity === "asx_nodefiltergroup" || o.entity === "asx_nodefiltercriterion"));
+        && (o.entity === "mlc_nodefiltergroup" || o.entity === "mlc_nodefiltercriterion"));
     expect(ops).toEqual([]);
   });
 
   it("keeps the block's group when at least one leaf is complete", () => {
     const ops = diffRuleGraph(baseGraph(), graphWithFilterLeaves([emptyLeaf(), complete()]))
-      .filter((o) => o.kind === "create" && o.entity === "asx_nodefiltergroup");
+      .filter((o) => o.kind === "create" && o.entity === "mlc_nodefiltergroup");
     expect(ops.length).toBe(1);
   });
 });

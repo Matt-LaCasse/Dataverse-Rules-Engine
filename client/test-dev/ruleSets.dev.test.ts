@@ -19,7 +19,7 @@ const rules: Array<{ cleanup: () => Promise<void> }> = [];
 
 async function newSet(): Promise<{ id: string; name: string }> {
   const name = `ZZ_RS_${rand()}`;
-  const id = await api.createRecord(ENTITY_SET.ruleSet, { asx_name: name });
+  const id = await api.createRecord(ENTITY_SET.ruleSet, { mlc_name: name });
   sets.push(id);
   return { id, name };
 }
@@ -35,8 +35,8 @@ async function newRule(publish = false) {
 }
 
 async function ruleSetOf(ruleId: string): Promise<string | null> {
-  const r = await api.retrieveRecord(ENTITY_SET.rule, ruleId, "?$select=_asx_ruleset_value");
-  return r._asx_ruleset_value ?? null;
+  const r = await api.retrieveRecord(ENTITY_SET.rule, ruleId, "?$select=_mlc_ruleset_value");
+  return r._mlc_ruleset_value ?? null;
 }
 
 async function caught(p: Promise<unknown>): Promise<unknown> {
@@ -54,14 +54,14 @@ describe("rule sets on DEV", () => {
   it("create and rename a rule set; a duplicate name is refused", async () => {
     const a = await newSet();
     const b = await newSet();
-    await updateDevRecord(ENTITY_SET.ruleSet, a.id, { asx_name: `${a.name}_renamed` });
-    const read = await api.retrieveRecord(ENTITY_SET.ruleSet, a.id, "?$select=asx_name");
-    expect(read.asx_name).toBe(`${a.name}_renamed`);
+    await updateDevRecord(ENTITY_SET.ruleSet, a.id, { mlc_name: `${a.name}_renamed` });
+    const read = await api.retrieveRecord(ENTITY_SET.ruleSet, a.id, "?$select=mlc_name");
+    expect(read.mlc_name).toBe(`${a.name}_renamed`);
 
     // Create with an existing name, then rename onto an existing name.
-    const dupCreate = await caught(api.createRecord(ENTITY_SET.ruleSet, { asx_name: b.name }));
+    const dupCreate = await caught(api.createRecord(ENTITY_SET.ruleSet, { mlc_name: b.name }));
     expect(ruleSetErrorMessage(dupCreate, b.name)).toBe(`A rule set named ${b.name} already exists.`);
-    const dupRename = await caught(updateDevRecord(ENTITY_SET.ruleSet, a.id, { asx_name: b.name }));
+    const dupRename = await caught(updateDevRecord(ENTITY_SET.ruleSet, a.id, { mlc_name: b.name }));
     expect(ruleSetErrorMessage(dupRename, b.name)).toBe(`A rule set named ${b.name} already exists.`);
   });
 
@@ -103,7 +103,7 @@ describe("rule sets on DEV", () => {
     await moveRulesBatch(api, [rule.ruleId], null);
     expect(await ruleSetOf(rule.ruleId)).toBeNull();
 
-    const drafts = await api.retrieveMultipleRecords(ENTITY_SET.rule, `?$select=asx_ruleid&$filter=_asx_draftof_value eq ${rule.ruleId}`);
+    const drafts = await api.retrieveMultipleRecords(ENTITY_SET.rule, `?$select=mlc_ruleid&$filter=_mlc_draftof_value eq ${rule.ruleId}`);
     expect(drafts.entities).toEqual([]);
     const row = await api.retrieveRecord(ENTITY_SET.rule, rule.ruleId, "?$select=statuscode");
     expect(row.statuscode).toBe(753840000); // still Published
@@ -113,29 +113,29 @@ describe("rule sets on DEV", () => {
     const set = await newSet();
     const rule = await newRule(true);
     await moveRulesBatch(api, [rule.ruleId], set.id);
-    const before = await api.retrieveRecord(ENTITY_SET.ruleSet, set.id, "?$select=asx_lastimportedfrom,asx_lastimportedon");
-    expect(before.asx_lastimportedfrom ?? null).toBeNull();
+    const before = await api.retrieveRecord(ENTITY_SET.ruleSet, set.id, "?$select=mlc_lastimportedfrom,mlc_lastimportedon");
+    expect(before.mlc_lastimportedfrom ?? null).toBeNull();
 
-    const exported = await user.request("POST", "asx_ExportRule", { RuleId: rule.ruleId });
+    const exported = await user.request("POST", "mlc_ExportRule", { RuleId: rule.ruleId });
     expect(exported.ok, exported.text).toBe(true);
     const source = "https://source.example.test";
-    const imported = await user.request("POST", "asx_ImportRule", {
+    const imported = await user.request("POST", "mlc_ImportRule", {
       Entry: exported.json.Entry, SourceEnvironment: source, OverwriteTargetChanges: true,
     });
     expect(imported.ok, imported.text).toBe(true);
 
-    const stamped = await api.retrieveRecord(ENTITY_SET.ruleSet, set.id, "?$select=asx_lastimportedfrom,asx_lastimportedon");
-    expect(stamped.asx_lastimportedfrom).toBe(source);
-    expect(stamped.asx_lastimportedon).toBeTruthy();
+    const stamped = await api.retrieveRecord(ENTITY_SET.ruleSet, set.id, "?$select=mlc_lastimportedfrom,mlc_lastimportedon");
+    expect(stamped.mlc_lastimportedfrom).toBe(source);
+    expect(stamped.mlc_lastimportedon).toBeTruthy();
 
     // A ValidateOnly run writes nothing, so the stamp is untouched.
-    const dry = await user.request("POST", "asx_ImportRule", {
+    const dry = await user.request("POST", "mlc_ImportRule", {
       Entry: exported.json.Entry, SourceEnvironment: "https://other.example.test", ValidateOnly: true, OverwriteTargetChanges: true,
     });
     expect(dry.ok, dry.text).toBe(true);
-    const after = await api.retrieveRecord(ENTITY_SET.ruleSet, set.id, "?$select=asx_lastimportedfrom,asx_lastimportedon");
-    expect(after.asx_lastimportedfrom).toBe(stamped.asx_lastimportedfrom);
-    expect(after.asx_lastimportedon).toBe(stamped.asx_lastimportedon);
+    const after = await api.retrieveRecord(ENTITY_SET.ruleSet, set.id, "?$select=mlc_lastimportedfrom,mlc_lastimportedon");
+    expect(after.mlc_lastimportedfrom).toBe(stamped.mlc_lastimportedfrom);
+    expect(after.mlc_lastimportedon).toBe(stamped.mlc_lastimportedon);
   });
 
   // SKIP(no Reader identity in the dev org, rule-sets-first-class Task 10, expires: 2027-01-31)

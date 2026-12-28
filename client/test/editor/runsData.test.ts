@@ -12,13 +12,13 @@ function row(over: Partial<RunRow>): RunRow {
 }
 
 describe("loadRuns", () => {
-  // Xrm.WebApi.retrieveMultipleRecords needs the table's LOGICAL name (asx_rulerun), not the
-  // entity set name (asx_ruleruns): the dev/test fakes accept either, which hid this bug.
+  // Xrm.WebApi.retrieveMultipleRecords needs the table's LOGICAL name (mlc_rulerun), not the
+  // entity set name (mlc_ruleruns): the dev/test fakes accept either, which hid this bug.
   it("queries by the rulerun's logical name", async () => {
     const retrieveMultipleRecords = vi.fn(async () => ({ entities: [] }));
     const api = { retrieveMultipleRecords } as any as WebApiPort;
     await loadRuns(api, "rule1");
-    expect(retrieveMultipleRecords).toHaveBeenCalledWith("asx_rulerun", expect.stringContaining("rule1"));
+    expect(retrieveMultipleRecords).toHaveBeenCalledWith("mlc_rulerun", expect.stringContaining("rule1"));
   });
 });
 

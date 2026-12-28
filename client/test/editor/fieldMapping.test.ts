@@ -83,7 +83,7 @@ describe("serializeFieldMapping", () => {
       { target: "statuscode", source: "literal", value: 2 },
       { target: "isescalated", source: "literal", value: true },
       { target: "customerid", source: "literal", value: { id: "11111111-0000-0000-0000-000000000001", logicalname: "account" } },
-      { target: "asx_tags", source: "literal", value: [1, 3] },
+      { target: "mlc_tags", source: "literal", value: [1, 3] },
       { target: "regardingid", source: "root", column: "accountid" },
       { target: "ownerid", source: "node", node: "a1b2c3d4-0000-0000-0000-000000000001", column: "manager" },
       { target: "followupby", source: "dateexpr", anchor: { kind: "now" }, op: "add", amount: 3, unit: "days" },

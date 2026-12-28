@@ -118,7 +118,7 @@ describe("named probes", () => {
     );
   });
 
-  it("dataVisible polls asx_RunRules until the verdict agrees; on timeout reports the traversal rows", async () => {
+  it("dataVisible polls mlc_RunRules until the verdict agrees; on timeout reports the traversal rows", async () => {
     runRules
       .mockResolvedValueOnce({ firedActions: [] })
       .mockResolvedValueOnce({ firedActions: [{ Message: "Too big." }] });
@@ -144,8 +144,8 @@ describe("named probes", () => {
     expect(await traversalDiagnostics("t", "id", "4")).toBe("(no diagnostics returned)");
     runRules.mockResolvedValueOnce({ diagnostics: { nodes: [] } });
     expect(await traversalDiagnostics("t", "id", "4")).toBe("(no traversal nodes fetched)");
-    runRules.mockRejectedValueOnce(new Error("asx_RunRules failed (500): x"));
-    expect(await traversalDiagnostics("t", "id", "4")).toBe("(diagnostics unavailable: asx_RunRules failed (500): x)");
+    runRules.mockRejectedValueOnce(new Error("mlc_RunRules failed (500): x"));
+    expect(await traversalDiagnostics("t", "id", "4")).toBe("(diagnostics unavailable: mlc_RunRules failed (500): x)");
   });
 
   it("configsVisible waits for every node (500ms interval) and reports the count on timeout", async () => {
@@ -154,7 +154,7 @@ describe("named probes", () => {
       .mockResolvedValueOnce({ entities: [{}, {}] });
     await drain(configsVisible(["a", "b"]));
     expect(retrieveMultipleRecords).toHaveBeenCalledTimes(2);
-    expect(retrieveMultipleRecords.mock.calls[0][1]).toBe("?$filter=asx_tableconfigid eq a or asx_tableconfigid eq b&$select=asx_tableconfigid");
+    expect(retrieveMultipleRecords.mock.calls[0][1]).toBe("?$filter=mlc_tableconfigid eq a or mlc_tableconfigid eq b&$select=mlc_tableconfigid");
 
     retrieveMultipleRecords.mockReset();
     retrieveMultipleRecords.mockResolvedValue({ entities: [{}] });

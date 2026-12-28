@@ -28,7 +28,7 @@ it("deletes an authored rule once and leaves its server-owned children to the se
   const rule = await authorRule(cfg);
   await rule.cleanup();
   await rule.cleanup();
-  expect(mocks.remove.mock.calls).toEqual([["asx_rules", rule.ruleId]]);
+  expect(mocks.remove.mock.calls).toEqual([["mlc_rules", rule.ruleId]]);
 });
 
 it("retains failed cleanup work for a retry without deleting individual owned children", async () => {
@@ -37,7 +37,7 @@ it("retains failed cleanup work for a retry without deleting individual owned ch
   await expect(rule.cleanup()).rejects.toThrow("Delete failed");
   await rule.cleanup();
   await rule.cleanup();
-  expect(mocks.remove.mock.calls).toEqual([["asx_rules", rule.ruleId], ["asx_rules", rule.ruleId]]);
+  expect(mocks.remove.mock.calls).toEqual([["mlc_rules", rule.ruleId], ["mlc_rules", rule.ruleId]]);
 });
 
 it("preserves the original publication error when cleanup also fails", async () => {
@@ -53,27 +53,27 @@ it("preserves the original publication error when cleanup also fails", async () 
 it("cleans partially authored rules through the same server-owned delete", async () => {
   mocks.create.mockResolvedValueOnce("rule").mockRejectedValueOnce(new Error("Child failed"));
   await expect(authorRule(cfg)).rejects.toThrow("Child failed");
-  expect(mocks.remove.mock.calls).toEqual([["asx_rules", "rule"]]);
+  expect(mocks.remove.mock.calls).toEqual([["mlc_rules", "rule"]]);
 });
 
 it("deletes standalone shared models in reverse order once", async () => {
   const model = await ensureTableConfig();
   await model.cleanup();
   await model.cleanup();
-  expect(mocks.remove.mock.calls).toEqual([6, 5, 4, 3, 2, 1].map(id => ["asx_tableconfigs", `id-${id}`]));
+  expect(mocks.remove.mock.calls).toEqual([6, 5, 4, 3, 2, 1].map(id => ["mlc_tableconfigs", `id-${id}`]));
 });
 
 it("cleans browser fixtures by deleting the rule and then its shared model", async () => {
   const fixture = await createRuleFixture();
   await fixture.cleanup();
   await fixture.cleanup();
-  expect(mocks.remove.mock.calls).toEqual([["asx_rules", fixture.ruleId], ["asx_tableconfigs", "id-1"]]);
+  expect(mocks.remove.mock.calls).toEqual([["mlc_rules", fixture.ruleId], ["mlc_tableconfigs", "id-1"]]);
 });
 
 it("sweeps original rules once and stops on a real lifecycle failure", async () => {
-  mocks.retrieve.mockResolvedValueOnce({ entities: [{ asx_ruleid: "original", asx_name: "ZZ_RB_example" }] });
+  mocks.retrieve.mockResolvedValueOnce({ entities: [{ mlc_ruleid: "original", mlc_name: "ZZ_RB_example" }] });
   mocks.remove.mockRejectedValueOnce(new Error("Lifecycle failed"));
   await expect(sweepRuleBehaviorOrphans()).rejects.toThrow("Lifecycle failed");
-  expect(mocks.retrieve.mock.calls).toEqual([["asx_rules", expect.stringContaining("and _asx_draftof_value eq null")]]);
-  expect(mocks.remove.mock.calls).toEqual([["asx_rules", "original"]]);
+  expect(mocks.retrieve.mock.calls).toEqual([["mlc_rules", expect.stringContaining("and _mlc_draftof_value eq null")]]);
+  expect(mocks.remove.mock.calls).toEqual([["mlc_rules", "original"]]);
 });

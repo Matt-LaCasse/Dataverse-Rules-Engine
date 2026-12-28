@@ -1,4 +1,4 @@
-# Ascentix Rules Engine
+# Rules Engine
 
 A managed solution for **Microsoft Dataverse** that lets an administrator author rules as
 configuration rather than code: validation, record automation and form behaviour, with no
@@ -38,7 +38,7 @@ code.
 
 Rules are Draft until published, and editing a published rule changes a draft while the published
 version keeps enforcing. Unpublishing takes effect in the same transaction, which is the supported
-emergency stop. The engine's configuration lives in its own `asx_` tables and adds
+emergency stop. The engine's configuration lives in its own `mlc_` tables and adds
 no columns to yours.
 
 [Core Concepts](https://ascentix.ca/power-platform/rules-engine/core-concepts) covers the
@@ -74,11 +74,11 @@ Rules are then authored in the **Rules & data model** hub inside the shipped mod
 ### Verifying a release
 
 Official artifacts are signed with a key that is not in this repository; its public half is, at
-`Ascentix.RulesEngine.Plugin/Ascentix.Release.publickey`. Unzip the managed solution and
+`MLC.RulesEngine.Plugin/Ascentix.Release.publickey`. Unzip the managed solution and
 check the plug-in assembly under `PluginAssemblies/`:
 
 ```powershell
-$dll = "PluginAssemblies\<folder>\Ascentix.RulesEngine.Plugin.dll"
+$dll = "PluginAssemblies\<folder>\MLC.RulesEngine.Plugin.dll"
 ([System.Reflection.AssemblyName]::GetAssemblyName($dll).GetPublicKeyToken() |
     ForEach-Object { $_.ToString("x2") }) -join ""
 ```
@@ -93,7 +93,7 @@ Prerequisites: **.NET SDK 10.x** (the `.slnx` solution format needs 9.0.200+) an
 
 ```
 dotnet build ValidationEngine.slnx
-dotnet test tests/Ascentix.RulesEngine.Tests/Ascentix.RulesEngine.Tests.csproj
+dotnet test tests/MLC.RulesEngine.Tests/MLC.RulesEngine.Tests.csproj
 
 cd client
 npm ci
@@ -104,7 +104,7 @@ npm run typecheck  # covers all three tsconfigs
 
 None of that needs a Dataverse environment. Dataverse requires plug-in assemblies to be
 strong-name signed, so an ordinary build signs with the **development key** committed at
-`Ascentix.RulesEngine.Plugin/Ascentix.Dev.snk`. It exists so a clean clone builds and
+`MLC.RulesEngine.Plugin/MLC.Dev.snk`. It exists so a clean clone builds and
 the tests run, and it signs nothing anyone should trust.
 
 The live contract suite (`npm run test:dev`) and the Playwright suite (`npm run test:e2e`) need
@@ -119,11 +119,11 @@ hand-edited. A supported release artifact cannot be produced from this source tr
 ## Contributing and reporting
 
 - **Bugs and questions:** open a
-  [GitHub issue](https://github.com/ascentix-software/Ascentix-Rules-Engine/issues) using one of
+  [GitHub issue](https://github.com/Matt-LaCasse/Rules-Engine/issues) using one of
   the templates. The product carries no telemetry, so an issue is the only way a problem in it
   becomes known. Please don't paste customer data, credentials, or record contents.
 - **Security:** never in a public issue. Use
-  [private reporting](https://github.com/ascentix-software/Ascentix-Rules-Engine/security/advisories/new)
+  [private reporting](https://github.com/Matt-LaCasse/Rules-Engine/security/advisories/new)
   or info@ascentix.ca. [SECURITY.md](SECURITY.md) has the policy and the known security
   characteristics.
 - **Code:** [CONTRIBUTING.md](CONTRIBUTING.md) has the build and testing layers, the schema

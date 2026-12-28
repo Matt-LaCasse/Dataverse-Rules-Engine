@@ -37,7 +37,7 @@ function world() {
   ];
   return f;
 }
-const imports = (f: FakeDataverse) => f.posts.filter((p) => p.path === 'asx_ImportRule');
+const imports = (f: FakeDataverse) => f.posts.filter((p) => p.path === 'mlc_ImportRule');
 
 describe('importRules', () => {
   it('import_continues_after_a_failed_rule_and_fails_the_run_at_the_end', async () => {
@@ -52,7 +52,7 @@ describe('importRules', () => {
   it('archive_touches_only_rules_in_selected_sets', async () => {
     const f = world();
     const report = await importRules(f.asDataverse(), pkg, { ...opts, missingRules: 'archive' });
-    const archives = f.posts.filter((p) => p.path === 'asx_ArchiveRule').map((p) => p.body.RuleId);
+    const archives = f.posts.filter((p) => p.path === 'mlc_ArchiveRule').map((p) => p.body.RuleId);
     expect(archives).toEqual([id(7)]);
     expect(report.archived).toEqual(['Gone from package']);
   });
@@ -61,14 +61,14 @@ describe('importRules', () => {
     const f = world();
     const report = await importRules(f.asDataverse(), pkg, opts);
     expect(report.leftAlone).toEqual(['Gone from package']);
-    expect(f.posts.some((p) => p.path === 'asx_ArchiveRule')).toBe(false);
+    expect(f.posts.some((p) => p.path === 'mlc_ArchiveRule')).toBe(false);
   });
 
   it('dry_run_sends_ValidateOnly_and_never_archives', async () => {
     const f = world();
     const report = await importRules(f.asDataverse(), pkg, { ...opts, dryRun: true, missingRules: 'archive' });
     expect(imports(f).every((p) => p.body.ValidateOnly === true)).toBe(true);
-    expect(f.posts.some((p) => p.path === 'asx_ArchiveRule')).toBe(false);
+    expect(f.posts.some((p) => p.path === 'mlc_ArchiveRule')).toBe(false);
     expect(report.archived).toEqual([]);
     expect(report.wouldArchive).toEqual(['Gone from package']);
   });
@@ -121,7 +121,7 @@ describe('importRules', () => {
     const report = await importRules(f.asDataverse(), pkg, { ...opts, missingRules: 'archive' });
     expect(report.results.find((r) => r.Name === 'Rule two')!.Outcome).toBe('collision');
     expect(report.archived).toEqual(['Gone from package']);
-    expect(f.posts.filter((p) => p.path === 'asx_ArchiveRule').map((p) => p.body.RuleId)).toEqual([id(7)]);
+    expect(f.posts.filter((p) => p.path === 'mlc_ArchiveRule').map((p) => p.body.RuleId)).toEqual([id(7)]);
   });
 
   it('never archives a rule whose id the import reported', async () => {
@@ -179,7 +179,7 @@ describe('importRules', () => {
     expect(report.failed).toEqual([
       { name: 'Rule set Billing', message: 'Missing rules could not be checked: Service unavailable' },
     ]);
-    expect(f.posts.some((p) => p.path === 'asx_ArchiveRule')).toBe(false);
+    expect(f.posts.some((p) => p.path === 'mlc_ArchiveRule')).toBe(false);
   });
 
   it('owner team name shared by several teams is an error', async () => {

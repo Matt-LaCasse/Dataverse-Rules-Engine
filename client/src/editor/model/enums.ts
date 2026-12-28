@@ -62,7 +62,7 @@ const TRIGGER: Record<number, string> = {
   1: "On create", 2: "On form", 3: "On demand", 4: "On update", 5: "On delete",
 };
 export const ON_DEMAND = 3;
-// asx_ondemandscope: which records an On demand run processes. Hidden (and saved as the
+// mlc_ondemandscope: which records an On demand run processes. Hidden (and saved as the
 // default, 1) unless ON_DEMAND is ticked — see RuleInspector and save/diff.ts's ruleAttrs.
 const ON_DEMAND_SCOPE: Record<number, string> = {
   1: "A record it's given", 2: "All records that pass its execution conditions",

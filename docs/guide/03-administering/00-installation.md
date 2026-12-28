@@ -11,7 +11,7 @@ slug: installation
 
 - A Dataverse environment. During the beta, use a **non-production** one (*Beta Limitations §1*).
 - **System Administrator** on that environment.
-- The managed solution, `AscentixRulesEngine_<version>_managed.zip`, from the
+- The managed solution, `mlc_RulesEngine_<version>_managed.zip`, from the
   [download page](https://ascentix.ca/power-platform/rules-engine/download), which also lists its
   SHA-256. Only the managed package is supported.
 
@@ -29,8 +29,8 @@ model-driven app, the Rule Builder and the two security roles.
 
 | Role | For |
 |---|---|
-| **Rules Engine Author** | People who create and edit rules. |
-| **Rules Engine Reader** | People or service accounts that only read rule configuration. |
+| **MLC Rules Engine Author** | People who create and edit rules. |
+| **MLC Rules Engine Reader** | People or service accounts that only read rule configuration. |
 
 Administrators need no extra role. Publishing a **System**-context rule that writes needs the
 publisher to hold the matching privileges org-wide on each target table (*Evaluation Context*). See
@@ -40,13 +40,13 @@ publisher to hold the matching privileges org-wide on each target table (*Evalua
 
 | Environment variable | Default | What it does |
 |---|---|---|
-| **Bulk writes** (`asx_BulkWrites`) | No | Yes sends several creates or updates of one table as one request: faster, but unsupported by Microsoft in plug-in code (*Beta Limitations §18*). |
-| **Capture diagnostics** (`asx_CaptureDiagnostics`) | No | Yes records each save's timings, for troubleshooting (*Troubleshooting*). |
+| **Bulk writes** (`mlc_BulkWrites`) | No | Yes sends several creates or updates of one table as one request: faster, but unsupported by Microsoft in plug-in code (*Beta Limitations §18*). |
+| **Capture diagnostics** (`mlc_CaptureDiagnostics`) | No | Yes records each save's timings, for troubleshooting (*Troubleshooting*). |
 
 ## Verify the install
 
-1. **Solution:** the Solutions list shows *Ascentix Rules Engine*, managed, at your version.
-2. **App:** the **Ascentix Rules Engine** app opens with the Authoring and Configuration groups.
+1. **Solution:** the Solutions list shows *Rules Engine*, managed, at your version.
+2. **App:** the **Rules Engine** app opens with the Authoring and Configuration groups.
 3. **Hub:** the Rule Builder opens with empty Rules and Data models tabs, and no errors.
 4. **Test rule:** create a rule on a test table with a new data model. Add one condition a test
    record will break, and a **Block save** action, with a recognizable message, that fires when the
@@ -54,13 +54,13 @@ publisher to hold the matching privileges org-wide on each target table (*Evalua
 5. **Publish:** **Check for issues** finds none, and **Publish…** succeeds.
 6. **Enforcement:** creating a breaking record fails with *"This record could not be saved:"* and
    your message. Fix the value and the save succeeds.
-7. **Report-only:** `asx_RunRules` for the table and a record id returns a verdict and writes
+7. **Report-only:** `mlc_RunRules` for the table and a record id returns a verdict and writes
    nothing (*Custom APIs*).
 8. **Unpublish:** **Unpublish…** in the rule's **More actions** (⋯) menu lets the blocked save
    through.
 9. **Clean up:** delete the test rule, its data model and the test records.
 
-If a step fails, [open a GitHub issue](https://github.com/ascentix-software/Ascentix-Rules-Engine/issues).
+If a step fails, [open a GitHub issue](https://github.com/Matt-LaCasse/Rules-Engine/issues).
 
 ## Upgrading
 
@@ -89,22 +89,22 @@ chooses **Apply now** (*Data Updates*). For each rule, the update:
   fired, so it's turned off.
 
 Converted rules keep enforcing as before, with no publish needed. A rule the update can't convert is
-listed with the reason; fix it and choose **Retry failed items**. The retired `asx_fireon` column
+listed with the reason; fix it and choose **Retry failed items**. The retired `mlc_fireon` column
 stays in this release and is removed in the next.
 
-**Breaking:** `asx_RunRules` and `asx_ReadRules` no longer return `fireOn` on each action.
+**Breaking:** `mlc_RunRules` and `mlc_ReadRules` no longer return `fireOn` on each action.
 
 ## Uninstalling
 
 The engine's enforcement steps are created in your environment when rules are published, outside the
 solution, so they block a straight solution delete.
 
-1. Call `asx_SyncSteps` with `Mode = "RemoveAll"` (System Administrator or System Customizer;
+1. Call `mlc_SyncSteps` with `Mode = "RemoveAll"` (System Administrator or System Customizer;
    *Custom APIs*). It deletes every engine-generated step, deactivated ones included. Your rules are
    untouched, so this is reversible.
 2. Delete the managed solution. Rules, data models and the engine's tables go with it. **This can't
    be undone.**
 
-If you deleted the solution first and got a dependency error naming `Ascentix.RulesEngine` steps,
+If you deleted the solution first and got a dependency error naming `MLC.RulesEngine` steps,
 run step 1 and delete again. If you run `RemoveAll` and then decide to keep the engine, call
-`asx_SyncSteps` with `Mode = "Sync"`, or publish any rule, to rebuild the steps.
+`mlc_SyncSteps` with `Mode = "Sync"`, or publish any rule, to rebuild the steps.

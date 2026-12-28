@@ -10,7 +10,7 @@ import { openRuleFromHub, saveRule } from "./editorHarness";
 // a rule gates execution or reports a violation, how its conditions combine, how deep the tree
 // goes, and whether removing a node actually deletes the row rather than orphaning it.
 //
-// Oracle: asx_isexecutioncondition / asx_logicaloperator / the parent-group lookup, read back.
+// Oracle: mlc_isexecutioncondition / mlc_logicaloperator / the parent-group lookup, read back.
 
 test.beforeAll(async () => {
   test.setTimeout(180_000); // the sweep runs long after a red run leaves orphans behind
@@ -23,7 +23,7 @@ const groupsOf = async (ruleId: string) => {
   const r = await api.retrieveMultipleRecords(
     ENTITY_SET.group,
     `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}` +
-    `&$select=asx_conditiongroupid,asx_name,asx_logicaloperator,asx_isexecutioncondition,${LOOKUP.parentGroup}`,
+    `&$select=mlc_conditiongroupid,mlc_name,mlc_logicaloperator,mlc_isexecutioncondition,${LOOKUP.parentGroup}`,
   );
   return r.entities as Record<string, unknown>[];
 };
@@ -32,7 +32,7 @@ const conditionCount = async (groupId: string) => {
   const api = createDevApi();
   const r = await api.retrieveMultipleRecords(
     ENTITY_SET.condition,
-    `?$filter=_asx_conditiongroup_value eq ${groupId}&$select=asx_ruleconditionid`,
+    `?$filter=_mlc_conditiongroup_value eq ${groupId}&$select=mlc_ruleconditionid`,
   );
   return r.entities.length;
 };
@@ -47,7 +47,7 @@ test("validation band, Or operator, and a nested subgroup all persist", async ({
     const frame = await openRuleFromHub(page, appId, fixture.ruleName);
 
     // The validation band is the Outcomes band ("Add outcome"): a top-level group in it is an
-    // outcome, and its rows must persist asx_isexecutioncondition false.
+    // outcome, and its rows must persist mlc_isexecutioncondition false.
     await frame.getByRole("button", { name: "Add outcome" }).first().click();
 
     // The new outcome is auto-selected? Not necessarily. Open it explicitly: a top-level validation
@@ -70,12 +70,12 @@ test("validation band, Or operator, and a nested subgroup all persist", async ({
 
     const outer = groups.find((g) => (g[LOOKUP.parentGroup] ?? null) === null)!;
     const inner = groups.find((g) => (g[LOOKUP.parentGroup] ?? null) !== null)!;
-    expect(outer.asx_name).toBe("ZZ_RB_grpui_outer");
-    expect(outer.asx_logicaloperator).toBe(2);          // Or
-    expect(outer.asx_isexecutioncondition).toBe(false); // the validation band
-    expect(inner[LOOKUP.parentGroup]).toBe(outer.asx_conditiongroupid);
+    expect(outer.mlc_name).toBe("ZZ_RB_grpui_outer");
+    expect(outer.mlc_logicaloperator).toBe(2);          // Or
+    expect(outer.mlc_isexecutioncondition).toBe(false); // the validation band
+    expect(inner[LOOKUP.parentGroup]).toBe(outer.mlc_conditiongroupid);
     // A subgroup inherits its band: it must not silently land in the execution bucket.
-    expect(inner.asx_isexecutioncondition).toBe(false);
+    expect(inner.mlc_isexecutioncondition).toBe(false);
   } finally {
     await deleteRuleCascade(fixture.ruleId);
     await fixture.cleanup();
@@ -91,14 +91,14 @@ test("deleting a condition and a group removes the rows, not just the tree nodes
 
     const before = await groupsOf(fixture.ruleId);
     expect(before.length).toBe(1);
-    expect(await conditionCount(before[0].asx_conditiongroupid as string)).toBe(1);
+    expect(await conditionCount(before[0].mlc_conditiongroupid as string)).toBe(1);
 
     // Delete the condition (row-level trash button), then save.
     // Row actions reveal on hover/focus-within.
     await frame.getByRole("button", { name: /^Edit condition/ }).hover();
     await frame.getByRole("button", { name: "Delete condition" }).click();
     await saveRule(frame);
-    expect(await conditionCount(before[0].asx_conditiongroupid as string)).toBe(0);
+    expect(await conditionCount(before[0].mlc_conditiongroupid as string)).toBe(0);
 
     // Now delete the (empty) group from its ⋯ menu and save again.
     await frame.getByRole("button", { name: /^More actions for / }).click();

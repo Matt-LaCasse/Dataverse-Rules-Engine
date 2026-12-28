@@ -1,9 +1,9 @@
 # Perf Profiling Harness
 
-A dev-only performance-profiling fixture for the Ascentix Rules Engine.
+A dev-only performance-profiling fixture for the Rules Engine.
 Provisions a dedicated `perf` solution (8 tables, including `perf_followup` — the Create per
 row target — + 15-node tableconfig tree) in the DEV environment, generates configurable data
-volumes and rules, drives `asx_RunRules` with diagnostics enabled, and writes timestamped
+volumes and rules, drives `mlc_RunRules` with diagnostics enabled, and writes timestamped
 profiling reports.
 
 > If your DEV environment was provisioned before `perf_followup` existed, re-run
@@ -11,8 +11,8 @@ profiling reports.
 > relationship without touching anything already there. `reset-data.py` now expects
 > `perf_followup` to exist.
 >
-> `reset-data.py` also expects the product's `asx_rulediagnostic` table, and S2/S3 its
-> `asx_CaptureDiagnostics` environment variable. Both come from
+> `reset-data.py` also expects the product's `mlc_rulediagnostic` table, and S2/S3 its
+> `mlc_CaptureDiagnostics` environment variable. Both come from
 > `Configure-RuleAuthoring.ps1 -Phase Schema`; run it on an environment deployed before they existed.
 
 
@@ -29,10 +29,10 @@ Build the plugin and push it to the environment. Requires the Power Platform CLI
 
 ```
 dotnet build ValidationEngine.slnx
-pac plugin push --pluginFile Ascentix.RulesEngine.Plugin\bin\Debug\net462\Ascentix.RulesEngine.Plugin.dll
+pac plugin push --pluginFile MLC.RulesEngine.Plugin\bin\Debug\net462\MLC.RulesEngine.Plugin.dll
 ```
 
-`run-profile.py` calls `asx_RunRules` with `IncludeDiagnostics`. That parameter and the
+`run-profile.py` calls `mlc_RunRules` with `IncludeDiagnostics`. That parameter and the
 `Diagnostics` response property are components of the product solution, so an environment with
 the solution installed already has them.
 
@@ -40,14 +40,14 @@ the solution installed already has them.
 
 ```
 python scripts/perf/create-schema.py     # perf publisher, PerfHarness solution, tables, columns, relationships
-python scripts/perf/author-config.py     # 15-node asx_tableconfig tree rooted at perf_root
+python scripts/perf/author-config.py     # 15-node mlc_tableconfig tree rooted at perf_root
 ```
 
 Then either a one-off profile:
 
 ```
-python scripts/perf/generate.py          # lookup pool, perf_root records, child fan-out, asx_rule records
-python scripts/perf/run-profile.py       # samples records, calls asx_RunRules, writes report
+python scripts/perf/generate.py          # lookup pool, perf_root records, child fan-out, mlc_rule records
+python scripts/perf/run-profile.py       # samples records, calls mlc_RunRules, writes report
 ```
 
 or a scenario ladder, which resets and generates each step itself (see **Scenario driver**):
@@ -64,7 +64,7 @@ All scripts are idempotent (check-first), so they are safe to re-run.
 
 | Flag | Default | Description |
 |---|---|---|
-| `--rules N` | 100, or the profile's default | Number of background `asx_rule` records to create |
+| `--rules N` | 100, or the profile's default | Number of background `mlc_rule` records to create |
 | `--records N` | 100 | Number of `perf_root` records |
 | `--child-fanout N` | 10 | Children per parent at **each** child level. Multiplicative, so `--records 25 --child-fanout 10` seeds 25 roots, 250, 2,500 and 25,000 children |
 | `--rows-per-root N` | — | Flat mode: exactly N perf_child1 rows per root, categories cycling 30001/30002/30003, no child2/child3. Use for exact ladder steps. Overrides `--child-fanout` |
@@ -151,18 +151,18 @@ python scripts/perf/run-scenario.py --scenario S1..S6 [--ladder 100,500,2000] [-
 Each step: reset the data (`reset-data.py`), generate the step's data and rules (`generate.py`
 with the flags below, plus `--rules` when given), drive the scenario, and record pass or fail with its error, the per-stage
 timings and the counters. After the last step, and also after an error or Ctrl+C, the data is reset
-once more and (S2, S3) the `asx_CaptureDiagnostics` switch is put back exactly as it was. If that
+once more and (S2, S3) the `mlc_CaptureDiagnostics` switch is put back exactly as it was. If that
 final reset fails, the driver logs it (run `reset-data.py` by hand) and keeps the results. The
 reports are written from every step that finished, even when the run is interrupted.
 
 | Scenario | Default ladder | A step generates | Driven by |
 |---|---|---|---|
-| S1 | 100, 500, 2,000, 5,000, 10,000 | `--rows-per-root <step> --profile S1`; `--sample` roots, capped so a step seeds at most 50,000 child rows | `asx_RunRules` (OnUpdate, dry run) with diagnostics on every root |
+| S1 | 100, 500, 2,000, 5,000, 10,000 | `--rows-per-root <step> --profile S1`; `--sample` roots, capped so a step seeds at most 50,000 child rows | `mlc_RunRules` (OnUpdate, dry run) with diagnostics on every root |
 | S2 | same | the same, `--profile S2` | A real save of each root changing `perf_lookup1id` to another L1 |
 | S3 | same | the same, `--profile S3` | A real save of each root writing `perf_text` = `S3FIRE-<n>` (fires the set actions) |
-| S4 | 1,000, 10,000, 50,000 | `--records <step> --rows-per-root 1 --profile S4` | A Rule Run per rule (`PERF-RULE-S4-READ`, then `PERF-RULE-S4-WRITE`), paged with `asx_ProcessRunPage` until done; reported as `<step>:no-writes` and `<step>:set-update` |
-| S5 | 1, 10, 50 | `--records <sample> --rows-per-root 1 --profile S5 --profile-step <step>` | One `asx_StartDueSchedules` call once every schedule is due |
-| S6 | 1 to 7 | `--records <sample> --child-fanout 3 --profile S6 --profile-step <step>` | `asx_RunRules` as S1 |
+| S4 | 1,000, 10,000, 50,000 | `--records <step> --rows-per-root 1 --profile S4` | A Rule Run per rule (`PERF-RULE-S4-READ`, then `PERF-RULE-S4-WRITE`), paged with `mlc_ProcessRunPage` until done; reported as `<step>:no-writes` and `<step>:set-update` |
+| S5 | 1, 10, 50 | `--records <sample> --rows-per-root 1 --profile S5 --profile-step <step>` | One `mlc_StartDueSchedules` call once every schedule is due |
+| S6 | 1 to 7 | `--records <sample> --child-fanout 3 --profile S6 --profile-step <step>` | `mlc_RunRules` as S1 |
 
 A step **fails**, and the ladder stops there, when:
 - `generate.py` or `reset-data.py` fails (recorded as `setup: ...`);
@@ -194,15 +194,15 @@ everything, the state file first.
 **DEV only.** The driver refuses to run unless `DATAVERSE_URL` (the process environment wins over
 `.env`) is the DEV URL in `.env`. It never reads or prints secrets.
 
-**S2, S3 read the diagnostics table.** While the product's `asx_CaptureDiagnostics` environment
-variable (Boolean, default no) is on, every save the engine evaluates writes one `asx_rulediagnostic`
+**S2, S3 read the diagnostics table.** While the product's `mlc_CaptureDiagnostics` environment
+variable (Boolean, default no) is on, every save the engine evaluates writes one `mlc_rulediagnostic`
 row per saved record with its full diagnostics JSON. For S2 and S3 the driver turns it on for the
 whole run: it PATCHes the variable's value row to `yes`, or creates one bound to the definition when
 there is none. At the end, even after a failed step or Ctrl+C, it puts it back exactly: it PATCHes
 the previous value back, or deletes the value row when there was none before. It refuses to start
 when the definition is missing or has an inactive or second value row. It never touches the
 organization's plug-in trace setting, and S1, S4, S5 and S6 never touch the variable. It needs the
-privileges to read and write environment variable values and read `asx_rulediagnostic`.
+privileges to read and write environment variable values and read `mlc_rulediagnostic`.
 
 Before a step's measured saves the driver waits `--settle-pause` seconds (default 120), then probes:
 it saves one sampled root (S2 changes its lookup; S3 writes `perf_text` without the fire marker) until
@@ -232,16 +232,16 @@ too. A failed row write is caught, but Dataverse may still fail that save, becau
 inside a synchronous plug-in dooms its transaction; that risk reaches everyone's saves while the run
 lasts. The run's own setup writes rows too: `generate.py` and `reset-data.py` save perf rows while
 the switch is on, and the per-step reset deletes them with the rest of the perf diagnostics rows.
-`reset-data.py` deletes only the perf tables' rows (`asx_tablelogicalname` starting `perf_`), so
+`reset-data.py` deletes only the perf tables' rows (`mlc_tablelogicalname` starting `perf_`), so
 rows that other people's saves wrote during the run stay; delete them by hand afterwards if you
 don't want them.
 
-**Why a table, not the trace log.** The first version read an `asx-diag` line per save from
+**Why a table, not the trace log.** The first version read an `mlc-diag` line per save from
 `plugintracelogs`, with the trace setting on All. On DEV that log arrived minutes late and dropped
 rows (5 saves in a row left only 3 engine rows), so a step had to pass on whatever lines survived.
 The diagnostics row is written inside the save itself, so it is there as soon as the save returns
 and never dropped: a step now needs every save's row, and every S2 and S3 result records found of
-saved (`diagCaptured`, for example `10/10`). The `asx-diag` trace line is still written, as a
+saved (`diagCaptured`, for example `10/10`). The `mlc-diag` trace line is still written, as a
 troubleshooting aid. S2 and S3 sample 10 roots by default (at the 10,000 step the 50,000-row cap
 still limits them to 5).
 
@@ -295,7 +295,7 @@ Filename format: `<date>-<label>.md` / `<date>-<label>.csv`
 ## Reset vs Teardown
 
 **Between runs** (keep schema + tableconfig tree, wipe data + rules + the perf tables'
-`asx_rulediagnostic` rows):
+`mlc_rulediagnostic` rows):
 ```
 python scripts/perf/reset-data.py
 ```

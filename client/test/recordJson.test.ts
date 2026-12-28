@@ -36,8 +36,8 @@ describe("buildRecordJson", () => {
   });
 
   it("encodes a multiselect optionset as an int array", () => {
-    const xrm = xrmWith({ asx_categories: { type: "multiselectoptionset", value: [1, 2, 3] } });
-    expect(buildRecordJson(xrm, ["asx_categories"])).toEqual({ asx_categories: [1, 2, 3] });
+    const xrm = xrmWith({ mlc_categories: { type: "multiselectoptionset", value: [1, 2, 3] } });
+    expect(buildRecordJson(xrm, ["mlc_categories"])).toEqual({ mlc_categories: [1, 2, 3] });
   });
 
   it("encodes a single optionset as an int", () => {

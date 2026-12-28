@@ -178,7 +178,7 @@ describe("RuleEditorApp Run menu (Apply / View runs / Preview), with a draft ope
     expect(screen.queryByRole("menuitem", { name: /Apply to records/ })).toBeNull();
   });
 
-  // asx_RunRules runs published rules only: an unpublished rule's last revision would preview as
+  // mlc_RunRules runs published rules only: an unpublished rule's last revision would preview as
   // "Nothing would happen", so Preview offers only its draft (what would run once published).
   it("previews only the draft of an unpublished rule, with no Live option", async () => {
     const draft = draftGraph();
@@ -200,8 +200,8 @@ describe("RuleEditorApp Run menu (Apply / View runs / Preview), with a draft ope
     expect(screen.queryByRole("menuitem", { name: /Apply to records/ })).toBeNull();
   });
 
-  // Preview runs the live version (asx_RunRules can't evaluate a draft), so there's nothing to run yet.
-  // asx_RunRules previews the saved draft, so a rule never published can still be previewed.
+  // Preview runs the live version (mlc_RunRules can't evaluate a draft), so there's nothing to run yet.
+  // mlc_RunRules previews the saved draft, so a rule never published can still be previewed.
   it("offers a plain Preview for a rule that was never published", async () => {
     const draft = draftGraph();
     draft.rule.statusCode = 1; draft.rule.publishedRevisionId = null; draft.rule.activeRuleId = undefined;

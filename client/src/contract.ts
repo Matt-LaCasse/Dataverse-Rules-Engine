@@ -1,4 +1,4 @@
-// Typed mirror of the asx_ReadRules "Rules" JSON envelope and the asx_RunRules
+// Typed mirror of the mlc_ReadRules "Rules" JSON envelope and the mlc_RunRules
 // "Results" array. Field names match the server's camelCase serialization
 // exactly. Enums are string names.
 
@@ -59,8 +59,8 @@ export interface ActionDef {
   order: number;
 }
 
-// asx_RunRules "Results" element. NOTE: no `order` field. The server emits
-// fired actions already sorted by asx_order during dispatch.
+// mlc_RunRules "Results" element. NOTE: no `order` field. The server emits
+// fired actions already sorted by mlc_order during dispatch.
 export interface FiredAction {
   ruleId: string;
   actionType: string;

@@ -7,7 +7,7 @@ function metaWithTables() {
   const svc = fakeMetadata({});
   svc.tables = async () => [
     tableMeta({ logicalName: "account", displayName: "Account", isCustom: false }),
-    tableMeta({ logicalName: "asx_rule", displayName: "Rule", isCustom: true }),
+    tableMeta({ logicalName: "mlc_rule", displayName: "Rule", isCustom: true }),
   ];
   return svc;
 }

@@ -12,7 +12,7 @@ import { CHOICE } from "./liveLabels";
 // against the ROOT node, with literal values only.) The mapping dialog's non-literal sources are
 // otherwise only exercised in jsdom.
 //
-// Oracle: asx_targettable / asx_targetnode and the asx_fieldmapping JSON, which is the engine
+// Oracle: mlc_targettable / mlc_targetnode and the mlc_fieldmapping JSON, which is the engine
 // contract (Core/Actions/FieldMappingParser.cs), so a mis-serialised entry is a silent
 // production failure, not a cosmetic one. Execution itself stays covered by ruleBehaviorWrite.
 
@@ -27,7 +27,7 @@ const actionOf = async (ruleId: string) => {
   const r = await api.retrieveMultipleRecords(
     ENTITY_SET.action,
     `?$filter=${LOOKUP.ruleOfAction} eq ${ruleId}` +
-    `&$select=asx_actiontype,asx_targettable,asx_fieldmapping,${LOOKUP.actionTargetNode}`,
+    `&$select=mlc_actiontype,mlc_targettable,mlc_fieldmapping,${LOOKUP.actionTargetNode}`,
   );
   return r.entities[0] as Record<string, unknown>;
 };
@@ -92,10 +92,10 @@ test("CreateRecord authored in the UI: target table plus literal and from-this-r
     await saveRule(frame);
 
     const action = await actionOf(rule.ruleId);
-    expect(action.asx_actiontype).toBe(5); // CreateRecord
-    expect(action.asx_targettable).toBe("sample_orderline");
+    expect(action.mlc_actiontype).toBe(5); // CreateRecord
+    expect(action.mlc_targettable).toBe("sample_orderline");
 
-    const mapping = JSON.parse(String(action.asx_fieldmapping)) as Record<string, unknown>[];
+    const mapping = JSON.parse(String(action.mlc_fieldmapping)) as Record<string, unknown>[];
     expect(mapping).toEqual([
       { target: "sample_name", source: "literal", value: "ZZ_RB created line" },
       { target: "sample_notes", source: "root", column: "sample_approvalnotes" },
@@ -128,7 +128,7 @@ test("DeleteRecord authored in the UI: only single-cardinality nodes are offered
     await saveRule(frame);
 
     const action = await actionOf(rule.ruleId);
-    expect(action.asx_actiontype).toBe(7); // DeleteRecord
+    expect(action.mlc_actiontype).toBe(7); // DeleteRecord
     expect(action[LOOKUP.actionTargetNode]).toBe(cfg.rootId);
   } finally {
     await rule.cleanup();

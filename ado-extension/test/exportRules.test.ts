@@ -35,7 +35,7 @@ describe('exportRules', () => {
       exportedOn: '2026-10-19T10:00:00.000Z',
     });
     expect(skipped.map((s) => s.name).sort()).toEqual(['Old rule', 'Work in progress']);
-    expect(f.posts.filter((p) => p.path === 'asx_ExportRule')).toHaveLength(1);
+    expect(f.posts.filter((p) => p.path === 'mlc_ExportRule')).toHaveLength(1);
     expect(f.gets.some((g) => g.includes(B))).toBe(false);
   });
 

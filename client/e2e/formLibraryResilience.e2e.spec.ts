@@ -41,7 +41,7 @@ import {
 // formBlockClientSide.e2e.spec.ts:242-254 proved live: `Xrm.Page.ui` IS the object the library
 // holds from its OnLoad execution context, so patching a method on it is seen by the applier.
 //
-// THE ORACLES. The apply-phase test uses the console (the library's own "Ascentix RulesEngine: …"
+// THE ORACLES. The apply-phase test uses the console (the library's own "MLC RulesEngine: …"
 // prefix) plus the banner's presence in the DOM. The two-rules test uses Xrm.Page
 // control/attribute state via formHarness's polling
 // readers, which fail loudly rather than vacuously on a dead context. The notification-layer test
@@ -74,7 +74,7 @@ function collectConsole(page: Page): string[] {
 // than on "Error" is load-bearing: Chromium reports an unhandled promise rejection to the console
 // too ("Uncaught (in promise) Error: …"), so a looser matcher would report the very defect under
 // test as evidence that the library handled it.
-const LIBRARY_LOG = "Ascentix RulesEngine";
+const LIBRARY_LOG = "MLC RulesEngine";
 
 // ---------------------------------------------------------------------------------------------
 // A throw from inside the apply phase.
@@ -86,7 +86,7 @@ const LIBRARY_LOG = "Ascentix RulesEngine";
 //     "The server plugin enforces validation authoritatively, so the client must never break or
 //      freeze the form on its own failure"
 //
-// and whose asx_RunRules bullet spells out what that means in a cycle: the library "logs the error
+// and whose mlc_RunRules bullet spells out what that means in a cycle: the library "logs the error
 // and retains the last successful cycle's state. It does not wipe the form".
 //
 // What the code actually does, line by line:
@@ -146,13 +146,13 @@ test("an Xrm failure inside the apply phase is logged, does not wipe the form, a
       const w = window as any;
       const ui = w.Xrm?.Page?.ui;
       if (!ui || typeof ui.setFormNotification !== "function") return false;
-      w.__asxOrigSetFormNotification = ui.setFormNotification.bind(ui);
-      w.__asxFaultCalls = 0;
+      w.__mlcOrigSetFormNotification = ui.setFormNotification.bind(ui);
+      w.__mlcFaultCalls = 0;
       // Throws on the APPLY side only. clearFormNotification is left alone on purpose: reset()
       // must still be able to run, because "reset ran and then apply threw" is the exact
       // interleaving the defect is about.
       ui.setFormNotification = () => {
-        w.__asxFaultCalls += 1;
+        w.__mlcFaultCalls += 1;
         throw new Error(fault);
       };
       return true;
@@ -201,8 +201,8 @@ test("an Xrm failure inside the apply phase is logged, does not wipe the form, a
     const restored = await page.evaluate(() => {
       const w = window as any;
       const ui = w.Xrm?.Page?.ui;
-      if (!ui || typeof w.__asxOrigSetFormNotification !== "function") return false;
-      ui.setFormNotification = w.__asxOrigSetFormNotification;
+      if (!ui || typeof w.__mlcOrigSetFormNotification !== "function") return false;
+      ui.setFormNotification = w.__mlcOrigSetFormNotification;
       return true;
     });
     expect(restored, "could not restore the real setFormNotification — the form context died mid-test").toBe(true);
@@ -365,7 +365,7 @@ test("a banner from one rule and an inline note from another coexist; clearing t
 async function pollFaultCalls(page: Page, atLeast: number, capMs = 15_000): Promise<number> {
   const started = Date.now();
   for (;;) {
-    const n = await page.evaluate(() => ((window as any).__asxFaultCalls ?? 0) as number);
+    const n = await page.evaluate(() => ((window as any).__mlcFaultCalls ?? 0) as number);
     if (n >= atLeast) return n;
     if (Date.now() - started > capMs) {
       throw new Error(

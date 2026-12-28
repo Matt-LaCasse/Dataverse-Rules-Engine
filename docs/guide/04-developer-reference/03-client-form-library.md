@@ -7,7 +7,7 @@ slug: client-form-library
 
 # Client Form Library
 
-`asx_rulesengine.js` is the web resource that gives rules their on-form behavior with no custom
+`mlc_rulesengine.js` is the web resource that gives rules their on-form behavior with no custom
 JavaScript: the *On form (client, advisory)* path in *Runtime Enforcement*. The client is advisory
 only; the server plugin enforces every rule.
 
@@ -15,7 +15,7 @@ only; the server plugin enforces every rule.
 
 On form load, the library:
 
-1. Calls `asx_ReadRules` once for the form's table (trigger `OnForm`), caches the rules, and works
+1. Calls `mlc_ReadRules` once for the form's table (trigger `OnForm`), caches the rules, and works
    out which columns they depend on and which columns and messages they can target.
 2. Records the baseline visibility and required level of every control the rules might touch.
 3. Adds a change handler to each dependency column on the form. It adds **no** save handler: the
@@ -23,7 +23,7 @@ On form load, the library:
 4. Runs a first evaluate-and-apply cycle.
 
 Each cycle (on load, then on every relevant field change) sends the dependency columns' current
-values to `asx_RunRules`, resets every touched control to its baseline, and applies the fired
+values to `mlc_RunRules`, resets every touched control to its baseline, and applies the fired
 actions (*Custom APIs*).
 
 ## Action mapping
@@ -42,20 +42,20 @@ actions (*Custom APIs*).
 
 On each model-driven form that should run rules:
 
-1. Add the `asx_rulesengine` web resource as a **form library**.
-2. Register one `OnLoad` handler: function `Ascentix.RulesEngine.onLoad`, with **Pass execution
+1. Add the `mlc_rulesengine` web resource as a **form library**.
+2. Register one `OnLoad` handler: function `MLC.RulesEngine.onLoad`, with **Pass execution
    context as first parameter** checked.
 
 The library registers its own change handlers from `onLoad`.
 
-> `asx_authoringforms.js` is a separate bundle for the engine's own configuration forms, not for
+> `mlc_authoringforms.js` is a separate bundle for the engine's own configuration forms, not for
 > rules on your tables.
 
 ## When something fails
 
 The library never breaks or freezes a form:
 
-- If `asx_ReadRules` fails on load (network error, no read access, or the API missing), it logs the
+- If `mlc_ReadRules` fails on load (network error, no read access, or the API missing), it logs the
   error, wires nothing, and leaves the form as it is, with no error banner.
-- If `asx_RunRules` fails mid-cycle, it logs the error and keeps the last successful cycle's state,
+- If `mlc_RunRules` fails mid-cycle, it logs the error and keeps the last successful cycle's state,
   rather than clearing the form or inventing a block.

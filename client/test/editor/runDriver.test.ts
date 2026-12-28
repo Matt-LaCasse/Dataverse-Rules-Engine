@@ -18,7 +18,7 @@ describe("driveRun", () => {
   it("retries a page with the failed record after a record-failed error", async () => {
     const api = {
       processRunPage: vi.fn()
-        .mockRejectedValueOnce(new Error("asx_ProcessRunPage:record-failed:11111111-1111-1111-1111-111111111111:Access denied"))
+        .mockRejectedValueOnce(new Error("mlc_ProcessRunPage:record-failed:11111111-1111-1111-1111-111111111111:Access denied"))
         .mockResolvedValueOnce({ done: true, status: 4, evaluated: 1, changed: 0, blocked: 0, failed: 1, skipped: 0 }),
     } as any;
     await driveRun(api, "r1", () => {}, new AbortController().signal);
@@ -47,45 +47,45 @@ describe("driveRun", () => {
 
 describe("parseRecordFailure", () => {
   it("parses record failures and ignores other messages", () => {
-    expect(parseRecordFailure("asx_ProcessRunPage:record-failed:11111111-1111-1111-1111-111111111111:x:y"))
+    expect(parseRecordFailure("mlc_ProcessRunPage:record-failed:11111111-1111-1111-1111-111111111111:x:y"))
       .toEqual({ recordId: "11111111-1111-1111-1111-111111111111", message: "x:y" });
     expect(parseRecordFailure("something else")).toBeNull();
   });
 
   it("finds the marker anywhere in a wrapped Web API error message", () => {
-    expect(parseRecordFailure("A Business Rule triggered: asx_ProcessRunPage:record-failed:11111111-1111-1111-1111-111111111111:Access denied"))
+    expect(parseRecordFailure("A Business Rule triggered: mlc_ProcessRunPage:record-failed:11111111-1111-1111-1111-111111111111:Access denied"))
       .toEqual({ recordId: "11111111-1111-1111-1111-111111111111", message: "Access denied" });
   });
 });
 
 describe("startRun", () => {
-  // Xrm.WebApi.createRecord needs the table's LOGICAL name (asx_rulerun), not the entity set
-  // name (asx_ruleruns): the dev/test fakes accept either, which is why this went unnoticed.
+  // Xrm.WebApi.createRecord needs the table's LOGICAL name (mlc_rulerun), not the entity set
+  // name (mlc_ruleruns): the dev/test fakes accept either, which is why this went unnoticed.
   it("starts a run with record ids", async () => {
     const createRecord = vi.fn(async () => "run1");
     const api = { createRecord } as any as WebApiPort;
     const id = await startRun(api, "rule1", ["a", "b"]);
     expect(id).toBe("run1");
-    expect(createRecord).toHaveBeenCalledWith("asx_rulerun", {
-      "asx_Rule@odata.bind": "/asx_rules(rule1)",
-      asx_recordids: JSON.stringify(["a", "b"]),
+    expect(createRecord).toHaveBeenCalledWith("mlc_rulerun", {
+      "mlc_Rule@odata.bind": "/mlc_rules(rule1)",
+      mlc_recordids: JSON.stringify(["a", "b"]),
     });
   });
 
-  it("starts an all-records run without asx_recordids", async () => {
+  it("starts an all-records run without mlc_recordids", async () => {
     const createRecord = vi.fn(async () => "run2");
     const api = { createRecord } as any as WebApiPort;
     const id = await startRun(api, "rule1");
     expect(id).toBe("run2");
-    expect(createRecord).toHaveBeenCalledWith("asx_rulerun", { "asx_Rule@odata.bind": "/asx_rules(rule1)" });
+    expect(createRecord).toHaveBeenCalledWith("mlc_rulerun", { "mlc_Rule@odata.bind": "/mlc_rules(rule1)" });
   });
 });
 
 describe("cancelRun", () => {
-  it("PATCHes asx_status to Cancelled (6)", async () => {
+  it("PATCHes mlc_status to Cancelled (6)", async () => {
     const updateRecord = vi.fn(async () => {});
     const api = { updateRecord } as any as WebApiPort;
     await cancelRun(api, "run1");
-    expect(updateRecord).toHaveBeenCalledWith("asx_ruleruns", "run1", { asx_status: RUN_STATUS.Cancelled });
+    expect(updateRecord).toHaveBeenCalledWith("mlc_ruleruns", "run1", { mlc_status: RUN_STATUS.Cancelled });
   });
 });

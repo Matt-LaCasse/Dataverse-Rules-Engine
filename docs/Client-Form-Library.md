@@ -1,8 +1,8 @@
-# Client Form Library (`asx_rulesengine.js`)
+# Client Form Library (`mlc_rulesengine.js`)
 
 A TypeScript-authored, esbuild-bundled JavaScript **web resource** that runs on model-driven
-forms. For authoring the engine's own `asx_` config tables, see [`docs/Authoring-Forms.md`](Authoring-Forms.md). On form load it fetches the table's `OnForm` rule definitions via `asx_ReadRules`,
-evaluates them by round-tripping to `asx_RunRules`, and applies the resulting **client
+forms. For authoring the engine's own `mlc_` config tables, see [`docs/Authoring-Forms.md`](Authoring-Forms.md). On form load it fetches the table's `OnForm` rule definitions via `mlc_ReadRules`,
+evaluates them by round-tripping to `mlc_RunRules`, and applies the resulting **client
 actions** (`SetVisible` / `SetRequired` / `ShowMessage`) to the form, surfacing `Block`
 actions as validation.
 
@@ -18,7 +18,7 @@ each dependency column, no `OnSave` handler) and the evaluate→apply cycle are 
   `referencedColumn`. The **action universe** is every target column plus the form-level
   block/message any action governs; the baseline snapshot covers exactly that universe.
 - The round-trip is
-  `asx_RunRules(TableName, RecordId?, RecordJson, "OnForm")` → `Results` (all fired actions)
+  `mlc_RunRules(TableName, RecordId?, RecordJson, "OnForm")` → `Results` (all fired actions)
   + `IsValid`, with `RecordJson` carrying only the root dependency columns.
 
 **Action mapping:**
@@ -85,8 +85,8 @@ cd client
 npm run build
 ```
 
-Output: `client/dist/asx_rulesengine.js`, an esbuild IIFE bundle, ES2015 target, exposing
-the `Ascentix.RulesEngine` global namespace. The `client/dist/` directory is git-ignored;
+Output: `client/dist/mlc_rulesengine.js`, an esbuild IIFE bundle, ES2015 target, exposing
+the `MLC.RulesEngine` global namespace. The `client/dist/` directory is git-ignored;
 build on demand before deployment.
 
 Run the tests:
@@ -109,28 +109,28 @@ npm run build
 
 ### 3.2 Author the web resource into the solution
 
-Upload `client/dist/asx_rulesengine.js` as the JScript web resource
-`asx_/rulesengine/asx_rulesengine.js`, display name **Ascentix Rules Engine (form library)**,
-into the `AscentixRulesEngine` solution, and publish it via `PublishXml`. The step is
+Upload `client/dist/mlc_rulesengine.js` as the JScript web resource
+`mlc_/rulesengine/mlc_rulesengine.js`, display name **Rules Engine (form library)**,
+into the `mlc_RulesEngine` solution, and publish it via `PublishXml`. The step is
 idempotent: create the web resource if it is missing, otherwise update its content, and add it
 to the solution either way. Repeat after every `npm run build`.
 
 ### 3.3 Wire the library onto each target form
 
-Add the web resource (`asx_rulesengine`) as a **form library** and register the single `OnLoad`
+Add the web resource (`mlc_rulesengine`) as a **form library** and register the single `OnLoad`
 handler. The exact event, function and "pass execution context" setting are in *Client Form
 Library* in the guide.
 
 Nothing else is registered by hand: from inside `onLoad` the library self-registers `OnChange`
-handlers at runtime, on the dependency columns it discovers from `asx_ReadRules`, and it registers
+handlers at runtime, on the dependency columns it discovers from `mlc_ReadRules`, and it registers
 no `OnSave` handler.
 
 ---
 
 ## 4. Evaluation is a server round-trip
 
-Every `OnForm` rule is delegated to `asx_RunRules`: the rule classifier is a stub that always
-returns `NeedsExternal`. The rest of the client (wiring, the `asx_ReadRules` cache, the round-trip,
+Every `OnForm` rule is delegated to `mlc_RunRules`: the rule classifier is a stub that always
+returns `NeedsExternal`. The rest of the client (wiring, the `mlc_ReadRules` cache, the round-trip,
 the action applier, and the test harness) is complete and tested against that.
 
 The classification predicate that would let a root-only rule be evaluated in the browser instead is
@@ -144,13 +144,13 @@ sits behind the same applier and wiring.
 The server plugin enforces validation authoritatively, so the client must never break or freeze
 the form on its own failure:
 
-- When **`asx_ReadRules` fails on load** (network error, caller lacks the Rules Engine Reader role,
+- When **`mlc_ReadRules` fails on load** (network error, caller lacks the MLC Rules Engine Reader role,
   or the API is not deployed), the library logs to `console.error`, skips all wiring (no
   `OnChange` handlers registered), and leaves the form usable as-is. No end-user error banner.
-- **`asx_RunRules` fails mid-cycle** (network error, non-2xx): the library logs the error and
+- **`mlc_RunRules` fails mid-cycle** (network error, non-2xx): the library logs the error and
   retains the last successful cycle's state. It does not wipe the form, does not fabricate block
   notifications, and does not call `preventDefault` on save for a transient error.
-- **`asx_RunRules` returns 200 with no `Results`** is treated as a **failure**, not as "nothing
+- **`mlc_RunRules` returns 200 with no `Results`** is treated as a **failure**, not as "nothing
   fired", and handled exactly as the case above. An empty action list is a legitimate, successful
   answer that the applier acts on by clearing everything, so silently coercing an absent payload
   into one would wipe the user's blocking message and restore every governed control while logging
@@ -173,11 +173,11 @@ These four paths are pinned by `client/e2e/formLibraryEdgeCases.e2e.spec.ts` and
 
 | Module | Responsibility |
 |---|---|
-| `contract.ts` | TypeScript types mirroring the `asx_ReadRules` envelope and `asx_RunRules` results shape. |
+| `contract.ts` | TypeScript types mirroring the `mlc_ReadRules` envelope and `mlc_RunRules` results shape. |
 | `xrm.ts` | Thin adapter over the `Xrm` form API, the only module that touches `Xrm`; defined as an interface so tests use a mock. |
-| `api.ts` | Calls `asx_ReadRules` (once, cached) and `asx_RunRules` via `Xrm.WebApi.online.execute`. |
+| `api.ts` | Calls `mlc_ReadRules` (once, cached) and `mlc_RunRules` via `Xrm.WebApi.online.execute`. |
 | `classifier.ts` | Stub: always returns `NeedsExternal`, so every rule round-trips to the server. |
 | `recordJson.ts` | Serializes current form values for root dependency columns into the `RecordJson` encoding (`docs/Schema.md` §3). Pure (takes the `xrm` interface). |
 | `applier.ts` | Maps fired actions to form effects; reset-to-baseline then apply each cycle. |
 | `engine.ts` | Orchestrator: OnLoad bootstrap, OnChange handlers, evaluate→apply cycle, sequence guard, degradation. |
-| `index.ts` | Entry point exposing `Ascentix.RulesEngine.onLoad`; esbuild bundles to `dist/asx_rulesengine.js`. |
+| `index.ts` | Entry point exposing `MLC.RulesEngine.onLoad`; esbuild bundles to `dist/mlc_rulesengine.js`. |

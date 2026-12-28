@@ -180,12 +180,12 @@ describe("web api", () => {
   it("request: OData headers, JSON body, absolute pass-through, never throws on non-2xx", async () => {
     const { fn, calls } = fakeFetch([{ status: 403, body: "denied" }, { status: 200, body: '{"value":[]}' }]);
     const org = devOrg("user", { ...base, fetch: fn });
-    const r = await org.request("POST", "asx_SyncSteps", { Mode: "RemoveAll" });
+    const r = await org.request("POST", "mlc_SyncSteps", { Mode: "RemoveAll" });
     expect(r.status).toBe(403);
     expect(r.ok).toBe(false);
     expect(r.text).toBe("denied");
     expect(r.json).toBeNull();
-    expect(calls[0].url).toBe(`${URL}/api/data/v9.2/asx_SyncSteps`);
+    expect(calls[0].url).toBe(`${URL}/api/data/v9.2/mlc_SyncSteps`);
     expect(calls[0].init.method).toBe("POST");
     expect(calls[0].init.body).toBe('{"Mode":"RemoveAll"}');
     expect(calls[0].init.headers).toMatchObject({
@@ -195,7 +195,7 @@ describe("web api", () => {
       "OData-Version": "4.0",
       "Content-Type": "application/json; charset=utf-8",
     });
-    const next = `${URL}/api/data/v9.2/asx_rules?$skiptoken=abc`;
+    const next = `${URL}/api/data/v9.2/mlc_rules?$skiptoken=abc`;
     const r2 = await org.request("GET", next);
     expect(calls[1].url).toBe(next);
     expect(calls[1].init.headers["Content-Type"]).toBeUndefined();
@@ -242,9 +242,9 @@ describe("web api", () => {
       "retrieveMultipleRecords sample_orders failed (400): bad filter",
     );
     await expect(org.api.fetchJson("EntityDefinitions")).rejects.toThrow("fetchJson failed (500) for EntityDefinitions");
-    await expect(org.api.validateRule("r")).rejects.toThrow(/^asx_ValidateRule failed \(403\)$/);
+    await expect(org.api.validateRule("r")).rejects.toThrow(/^mlc_ValidateRule failed \(403\)$/);
     await expect(org.api.publishRule("r")).rejects.toThrow(/^publishRule failed \(400\)$/);
-    await expect(org.runRules("sample_order")).rejects.toThrow("asx_RunRules failed (500): engine");
+    await expect(org.runRules("sample_order")).rejects.toThrow("mlc_RunRules failed (500): engine");
   });
 
   it("routes rule deletion through the transactional API and preserves failures", async () => {
@@ -254,12 +254,12 @@ describe("web api", () => {
       { status: 400, body: "gone" }, { status: 404 },
     ]);
     const org = devOrg("user", { ...base, fetch: fn });
-    await expect(org.deleteRecord("asx_rules", "id")).resolves.toBeUndefined();
-    await expect(org.deleteRecord("asx_rules", "id")).rejects.toThrow(/403.*denied/); // GET shows it still exists
-    await expect(org.deleteRecord("asx_rules", "id")).resolves.toBeUndefined(); // GET confirms already gone
+    await expect(org.deleteRecord("mlc_rules", "id")).resolves.toBeUndefined();
+    await expect(org.deleteRecord("mlc_rules", "id")).rejects.toThrow(/403.*denied/); // GET shows it still exists
+    await expect(org.deleteRecord("mlc_rules", "id")).resolves.toBeUndefined(); // GET confirms already gone
     expect(calls).toHaveLength(5);
     expect(calls[2].init.method).toBe("GET");
-    expect(calls[0].url).toBe(`${URL}/api/data/v9.2/asx_DeleteRule`);
+    expect(calls[0].url).toBe(`${URL}/api/data/v9.2/mlc_DeleteRule`);
     expect(calls[0].init.method).toBe("POST");
     expect(JSON.parse(calls[0].init.body as string)).toEqual({ RuleId: "id" });
   });

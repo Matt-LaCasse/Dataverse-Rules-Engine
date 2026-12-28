@@ -39,7 +39,7 @@ body:
       label: Solution version
       description: >-
         From the environment's Solutions list, the version shown for
-        "Ascentix Rules Engine" (for example 1.0.0.2).
+        "Rules Engine" (for example 1.0.0.2).
       placeholder: 1.0.0.N
     validations:
       required: true
@@ -97,7 +97,7 @@ body:
         - Save enforcement (server plug-in)
         - Form behaviour (client form library)
         - Rule Builder / editor
-        - Custom API (asx_RunRules / asx_ValidateRule / asx_SyncSteps)
+        - Custom API (mlc_RunRules / mlc_ValidateRule / mlc_SyncSteps)
         - Install, upgrade, or uninstall
         - Security roles or privileges
         - Documentation
@@ -108,9 +108,9 @@ body:
   - type: textarea
     id: run-rules
     attributes:
-      label: Does it reproduce through asx_RunRules?
+      label: Does it reproduce through mlc_RunRules?
       description: >-
-        Call asx_RunRules for the table and record with IncludeDiagnostics set to true. It
+        Call mlc_RunRules for the table and record with IncludeDiagnostics set to true. It
         reports what fired without writing anything. Paste the Diagnostics output here. Its
         timings and row counts are usually enough for us to see where the time or the rows went.
       render: json

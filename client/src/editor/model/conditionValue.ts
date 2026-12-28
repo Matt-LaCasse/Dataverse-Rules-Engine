@@ -2,7 +2,7 @@
 // structured Template/DateExpression shapes. The DateExpression JSON must match what
 // Core's DateExprSpec.Parse reads (Core/Execution/DateExprSpec.cs): a standalone payload
 // { anchor: { kind, node?, column? }, op, amount, unit } with no target/source wrapper (that
-// wrapper only exists in the asx_fieldmapping array entries, see fieldMapping.ts).
+// wrapper only exists in the mlc_fieldmapping array entries, see fieldMapping.ts).
 
 import type { DateExprValue } from "../ui/valueExpressions";
 import { DATE_UNITS, type DateUnit } from "./fieldMapping";

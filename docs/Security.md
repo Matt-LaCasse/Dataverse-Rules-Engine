@@ -1,8 +1,8 @@
-# Ascentix Rules Engine Security Model
+# Rules Engine Security Model
 
 ## Execution context
 - **Rule-config reads run as SYSTEM.** `RulesEnginePlugin` loads the config tables
-  (`asx_rule`, `asx_conditiongroup`, `asx_rulecondition`, `asx_tableconfig`, `asx_ruleaction`,
+  (`mlc_rule`, `mlc_conditiongroup`, `mlc_rulecondition`, `mlc_tableconfig`, `mlc_ruleaction`,
   and the search/node-filter tables) via the system-user service. Enforcement therefore never
   silently fails for a caller who lacks read access to the config.
 - **Business-data traversal runs as the CALLER.** `RootEntityBuilder` and `QueryExecutor` read
@@ -10,7 +10,7 @@
   data that user can read. (Trade-off of not using full system-context evaluation.)
 - **Step registration runs as SYSTEM** (the registration plugin).
 - **System evaluation context = trusted author delegation.** A rule with
-  `asx_evaluationcontext = System` traverses data and executes its write actions as
+  `mlc_evaluationcontext = System` traverses data and executes its write actions as
   SYSTEM. An administrator granting the Author role authorizes that user to decide
   when those writes should occur. Publication validates the definition; it does not
   require the author to hold business-table privileges for each configured action.
@@ -40,7 +40,7 @@ See *Security Roles* in the guide for what each role is for, why authors need no
 privileges, and why nothing in the engine's runtime requires Reader. The maintainer-facing
 consequence: **Author is a trusted role.** System-context behavior is an explicit capability of that role.
 
-The roles ship in the `AscentixRulesEngine` solution but are **assigned by administrators** in
+The roles ship in the `mlc_RulesEngine` solution but are **assigned by administrators** in
 the target environment.
 
 ## Admin bypass (migrations / imports)
@@ -49,7 +49,7 @@ enforcement:
 - **SDK / Configuration Migration / bulk import:** an admin with the `prvBypassCustomBusinessLogic`
   privilege sets **`BypassCustomPluginExecution`** on the request to skip custom plugins
   (including this engine) for that operation. This is the platform's native mechanism.
-- **Integrations:** `asx_channels` is not an integration bypass. Its only distinction is **Portal**
+- **Integrations:** `mlc_channels` is not an integration bypass. Its only distinction is **Portal**
   (Power Pages) vs **Standard** (everything else: people, integrations and service principals
   alike), because Dataverse does not reliably tell a human apart from an application user. Use
   `BypassCustomPluginExecution` above to exempt integration traffic.

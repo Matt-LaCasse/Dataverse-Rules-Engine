@@ -9,7 +9,7 @@ import { CHOICE } from "./liveLabels";
 // "Only count rows where" (the NodeFilterDialog, titled "Only consider records where…") authored
 // through the UI. It is the deepest authoring surface in
 // the editor: NodeFilterDialog plus the recursive NodeFilterBuilder, ~400 lines writing TWO extra
-// tables (asx_nodefiltergroup / asx_nodefiltercriterion) through a hand-rolled diff
+// tables (mlc_nodefiltergroup / mlc_nodefiltercriterion) through a hand-rolled diff
 // (save/diff.ts §"Node filters"). The ENGINE side of those rows is proven live by
 // ruleBehaviorTraversal / ruleBehaviorExists. These cases prove the browser WRITES the shape those
 // suites read.
@@ -26,24 +26,24 @@ test.describe.configure({ timeout: 180_000 });
 async function filterTreeOf(ruleId: string) {
   const api = createDevApi();
   const groups = await api.retrieveMultipleRecords(
-    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=asx_conditiongroupid`,
+    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=mlc_conditiongroupid`,
   );
   const conds = await api.retrieveMultipleRecords(
     ENTITY_SET.condition,
-    `?$filter=_asx_conditiongroup_value eq ${groups.entities[0].asx_conditiongroupid}&$select=asx_ruleconditionid`,
+    `?$filter=_mlc_conditiongroup_value eq ${groups.entities[0].mlc_conditiongroupid}&$select=mlc_ruleconditionid`,
   );
-  const conditionId = conds.entities[0].asx_ruleconditionid as string;
+  const conditionId = conds.entities[0].mlc_ruleconditionid as string;
   const fgroups = await api.retrieveMultipleRecords(
     ENTITY_SET.nodeFilterGroup,
     `?$filter=${LOOKUP.filterGroupCondition} eq ${conditionId}` +
-    `&$select=asx_nodefiltergroupid,asx_logicaloperator,${LOOKUP.filterGroupTargetNode},${LOOKUP.filterParentGroup}`,
+    `&$select=mlc_nodefiltergroupid,mlc_logicaloperator,${LOOKUP.filterGroupTargetNode},${LOOKUP.filterParentGroup}`,
   );
   const criteria: Record<string, unknown>[] = [];
   for (const g of fgroups.entities) {
     const r = await api.retrieveMultipleRecords(
       ENTITY_SET.nodeFilterCriterion,
-      `?$filter=${LOOKUP.filterGroupOfCriterion} eq ${g.asx_nodefiltergroupid}` +
-      `&$select=asx_fieldname,asx_operator,asx_value,asx_comparisonvaluesource,asx_criteriontype`,
+      `?$filter=${LOOKUP.filterGroupOfCriterion} eq ${g.mlc_nodefiltergroupid}` +
+      `&$select=mlc_fieldname,mlc_operator,mlc_value,mlc_comparisonvaluesource,mlc_criteriontype`,
     );
     criteria.push(...(r.entities as Record<string, unknown>[]));
   }
@@ -135,18 +135,18 @@ test("node filter authored in the UI persists a criterion row the engine can rea
     const tree = await filterTreeOf(rule.ruleId);
     expect(tree.groups.length).toBe(1);
     const [g] = tree.groups;
-    expect(g.asx_logicaloperator).toBe(1);                       // And (the builder's default)
+    expect(g.mlc_logicaloperator).toBe(1);                       // And (the builder's default)
     expect(g[LOOKUP.filterGroupTargetNode]).toBe(cfg.childId);   // targets the collection
     expect(g[LOOKUP.filterParentGroup] ?? null).toBeNull();      // top-level block
 
     expect(tree.criteria.length).toBe(1);
     const [c] = tree.criteria;
-    expect(c.asx_fieldname).toBe("sample_lineamount");
+    expect(c.mlc_fieldname).toBe("sample_lineamount");
     // Criterion operators are stored as FetchXML operator TOKENS (save/diff.ts operatorToFetchOp),
-    // not the numeric comparison choice used on asx_rulecondition.
-    expect(String(c.asx_operator)).toBe("gt");
-    expect(String(c.asx_value)).toBe("100");
-    expect(c.asx_comparisonvaluesource).toBe(1); // Literal
+    // not the numeric comparison choice used on mlc_rulecondition.
+    expect(String(c.mlc_operator)).toBe("gt");
+    expect(String(c.mlc_value)).toBe("100");
+    expect(c.mlc_comparisonvaluesource).toBe(1); // Literal
 
     // The authored shape must still be publishable.
     await frame.getByRole("button", { name: "Add action" }).click();
@@ -202,13 +202,13 @@ test("node filter: OR toggle and a second criterion persist on the same filter g
 
     const tree = await filterTreeOf(rule.ruleId);
     expect(tree.groups.length).toBe(1);
-    expect(tree.groups[0].asx_logicaloperator).toBe(2); // Or
+    expect(tree.groups[0].mlc_logicaloperator).toBe(2); // Or
     expect(tree.criteria.length).toBe(2);
-    const byField = Object.fromEntries(tree.criteria.map((c) => [String(c.asx_fieldname), c]));
-    expect(String(byField.sample_lineamount.asx_operator)).toBe("gt");
-    expect(String(byField.sample_lineamount.asx_value)).toBe("100");
-    expect(String(byField.sample_quantity.asx_operator)).toBe("lt");
-    expect(String(byField.sample_quantity.asx_value)).toBe("5");
+    const byField = Object.fromEntries(tree.criteria.map((c) => [String(c.mlc_fieldname), c]));
+    expect(String(byField.sample_lineamount.mlc_operator)).toBe("gt");
+    expect(String(byField.sample_lineamount.mlc_value)).toBe("100");
+    expect(String(byField.sample_quantity.mlc_operator)).toBe("lt");
+    expect(String(byField.sample_quantity.mlc_value)).toBe("5");
   } finally {
     await rule.cleanup();
     await cfg.cleanup();
@@ -225,7 +225,7 @@ test("node filter: OR toggle and a second criterion persist on the same filter g
 // fill only the second, Apply → Save → Validate → Publish. What that produced:
 //   1. save/diff.ts flattenFilterBlocks emits a criterion for EVERY leaf with no completeness
 //      check, so the untouched seeded row persists as
-//      asx_nodefiltercriterion { asx_fieldname: null, asx_operator: null, asx_value: null }.
+//      mlc_nodefiltercriterion { mlc_fieldname: null, mlc_operator: null, mlc_value: null }.
 //      (isLeafComplete exists in model/nodeFilter.ts but only feeds the summary count.)
 //   2. Validate answers "Validation passed. The rule is valid." Core's StructuralChecks
 //      .CheckFilterGroup only checks Exists-specific fields and never asserts that a COMPARISON
@@ -267,7 +267,7 @@ test("an untouched seeded filter row is not persisted as a blank criterion", asy
     // Only the filled criterion may reach the server: a null-column/null-operator row is exactly
     // what NodeFilterEvaluator throws on.
     const tree = await filterTreeOf(rule.ruleId);
-    expect(tree.criteria.filter((c) => (c.asx_fieldname ?? null) === null)).toEqual([]);
+    expect(tree.criteria.filter((c) => (c.mlc_fieldname ?? null) === null)).toEqual([]);
     expect(tree.criteria.length).toBe(1);
   } finally {
     await rule.cleanup();

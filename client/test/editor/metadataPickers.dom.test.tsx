@@ -48,9 +48,9 @@ describe("ColumnPicker in a condition sentence", () => {
 describe("ValueEditor accessible name", () => {
   it("forwards aria-label to a boolean value control", async () => {
     renderWithMeta(
-      <ValueEditor table="opportunity" column="asx_needsreview" value={null} onChange={() => {}}
+      <ValueEditor table="opportunity" column="mlc_needsreview" value={null} onChange={() => {}}
         ariaLabel="Value for Needs review" />,
-      fakeMetadata({ opportunity: [col({ logicalName: "asx_needsreview", displayName: "Needs review", attributeType: "Boolean" })] }),
+      fakeMetadata({ opportunity: [col({ logicalName: "mlc_needsreview", displayName: "Needs review", attributeType: "Boolean" })] }),
     );
     expect(await screen.findByRole("combobox", { name: "Value for Needs review" })).toBeInTheDocument();
   });

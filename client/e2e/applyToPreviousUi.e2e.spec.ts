@@ -14,7 +14,7 @@ import { CHOICE } from "./liveLabels";
 // switch itself, through the browser. Retargeting the action to the rule's own record (the
 // root) makes the target ineligible: the switch disappears, and diff.ts saves the flag as off
 // even though nothing untied it.
-// Oracle: asx_applytoprevious on the persisted asx_ruleaction row.
+// Oracle: mlc_applytoprevious on the persisted mlc_ruleaction row.
 
 test.beforeAll(async () => {
   test.setTimeout(180_000); // the sweep runs long after a red run leaves orphans behind
@@ -26,7 +26,7 @@ const actionOf = async (ruleId: string) => {
   const api = createDevApi();
   const r = await api.retrieveMultipleRecords(
     ENTITY_SET.action,
-    `?$filter=${LOOKUP.ruleOfAction} eq ${ruleId}&$select=asx_applytoprevious`,
+    `?$filter=${LOOKUP.ruleOfAction} eq ${ruleId}&$select=mlc_applytoprevious`,
   );
   return r.entities[0] as Record<string, unknown>;
 };
@@ -64,7 +64,7 @@ test("Also apply to the previous switch: visible and saved only while the target
     await saveRule(frame);
 
     let action = await actionOf(rule.ruleId);
-    expect(action.asx_applytoprevious).toBe(true);
+    expect(action.mlc_applytoprevious).toBe(true);
 
     // Save reloads the rule and resets selection to the rule level (RuleEditorApp.acceptFresh),
     // which collapses the inspector panel back to the rule's own settings. Re-select the action
@@ -81,7 +81,7 @@ test("Also apply to the previous switch: visible and saved only while the target
     await saveRule(frame);
 
     action = await actionOf(rule.ruleId);
-    expect(action.asx_applytoprevious).toBe(false);
+    expect(action.mlc_applytoprevious).toBe(false);
   } finally {
     await deleteRuleCascade(rule.ruleId); // the UI-created action isn't tracked by the fixture
     await rule.cleanup().catch(() => {}); // backstop for fixture-tracked rows

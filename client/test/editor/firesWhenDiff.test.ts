@@ -87,17 +87,17 @@ describe("diffRuleGraph: Fires when tree", () => {
     expect(treeOps).toHaveLength(1);
     const root = treeOps[0] as CreateOp;
     expect(root).toMatchObject({ kind: "create", entity: ENTITY.actionConditionGroup, set: ENTITY_SET.actionConditionGroup, tempId: rootId });
-    expect(root.attrs).toEqual({ asx_logicaloperator: 1, asx_order: 1 });
+    expect(root.attrs).toEqual({ mlc_logicaloperator: 1, mlc_order: 1 });
     expect(root.binds).toEqual([actionBind(actionId)]);
     expect(index(actionId)).toBeGreaterThanOrEqual(0);
     expect(index(actionId)).toBeLessThan(index(rootId));
   });
 
-  it("never emits asx_fireon on a new action", () => {
+  it("never emits mlc_fireon on a new action", () => {
     const snap = baseGraph();
     const ops = diffRuleGraph(snap, addAction(clone(snap)));
     for (const o of ops) {
-      if (o.kind === "create" || o.kind === "update") expect(Object.keys(o.attrs)).not.toContain("asx_fireon");
+      if (o.kind === "create" || o.kind === "update") expect(Object.keys(o.attrs)).not.toContain("mlc_fireon");
     }
   });
 
@@ -127,17 +127,17 @@ describe("diffRuleGraph: Fires when tree", () => {
     expect(index(childId)).toBeLessThan(index(childTest2));
 
     expect(op(rootId).binds).toEqual([actionBind(actionId)]);
-    expect(op(rootId).attrs).toEqual({ asx_logicaloperator: 1, asx_order: 1 });
+    expect(op(rootId).attrs).toEqual({ mlc_logicaloperator: 1, mlc_order: 1 });
     expect(op(childId).binds).toEqual([actionBind(actionId), parentBind(rootId)]);
-    expect(op(childId).attrs).toEqual({ asx_logicaloperator: 2, asx_order: 1 });
+    expect(op(childId).attrs).toEqual({ mlc_logicaloperator: 2, mlc_order: 1 });
 
     expect(op(rootTest)).toMatchObject({ entity: ENTITY.actionConditionTest, set: ENTITY_SET.actionConditionTest });
     expect(op(rootTest).binds).toEqual([testGroupBind(rootId), outcomeBind({ kind: "existing", id: "g-val" })]);
-    expect(op(rootTest).attrs).toEqual({ asx_expected: true, asx_order: 1 });
+    expect(op(rootTest).attrs).toEqual({ mlc_expected: true, mlc_order: 1 });
     expect(op(childTest1).binds).toEqual([testGroupBind(childId), outcomeBind({ kind: "existing", id: "g-val" })]);
-    expect(op(childTest1).attrs).toEqual({ asx_expected: false, asx_order: 1 });
+    expect(op(childTest1).attrs).toEqual({ mlc_expected: false, mlc_order: 1 });
     expect(op(childTest2).binds).toEqual([testGroupBind(childId), outcomeBind({ kind: "existing", id: "g-val2" })]);
-    expect(op(childTest2).attrs).toEqual({ asx_expected: true, asx_order: 2 });
+    expect(op(childTest2).attrs).toEqual({ mlc_expected: true, mlc_order: 2 });
   });
 
   it("creates a test with no outcome without an outcome bind", () => {
@@ -171,7 +171,7 @@ describe("diffRuleGraph: Fires when tree", () => {
     expect(test.binds).toContainEqual(outcomeBind({ kind: "new", tempId: outcomeId }));
 
     const { body } = buildBatch(ops, { clientUrl: "https://org.crm.dynamics.com", apiVersion: "v9.2", batchId: "B1", changesetId: "C1" });
-    expect(body).toContain("POST https://org.crm.dynamics.com/api/data/v9.2/asx_actionconditiontests HTTP/1.1");
+    expect(body).toContain("POST https://org.crm.dynamics.com/api/data/v9.2/mlc_actionconditiontests HTTP/1.1");
     expect(body).toContain(`"${BIND_NAV.actionConditionTestOutcome}@odata.bind":"$${index(outcomeId) + 1}"`);
   });
 
@@ -187,8 +187,8 @@ describe("diffRuleGraph: Fires when tree", () => {
     expect(ops.every(isTree)).toBe(true);
     expect(ops).toHaveLength(3);
     const byId = (id: string) => ops.find((o) => o.kind === "update" && o.id === id) as UpdateOp;
-    expect(byId("fg-root")).toMatchObject({ entity: ENTITY.actionConditionGroup, set: ENTITY_SET.actionConditionGroup, attrs: { asx_logicaloperator: 2 }, binds: [], etag: 'W/"10"' });
-    expect(byId("ft-1")).toMatchObject({ entity: ENTITY.actionConditionTest, set: ENTITY_SET.actionConditionTest, attrs: { asx_expected: false }, binds: [], etag: 'W/"11"' });
+    expect(byId("fg-root")).toMatchObject({ entity: ENTITY.actionConditionGroup, set: ENTITY_SET.actionConditionGroup, attrs: { mlc_logicaloperator: 2 }, binds: [], etag: 'W/"10"' });
+    expect(byId("ft-1")).toMatchObject({ entity: ENTITY.actionConditionTest, set: ENTITY_SET.actionConditionTest, attrs: { mlc_expected: false }, binds: [], etag: 'W/"11"' });
     expect(byId("ft-3")).toMatchObject({ attrs: {}, binds: [outcomeBind({ kind: "existing", id: "g-val" })] });
   });
 
@@ -211,7 +211,7 @@ describe("diffRuleGraph: Fires when tree", () => {
 
     const ops = diffRuleGraph(snap, w);
     expect(ops.map((o) => [o.kind, (o as UpdateOp).id])).toEqual([["update", "ft-3"], ["delete", "ft-2"]]);
-    expect((ops[0] as UpdateOp).attrs).toEqual({ asx_order: 1 });
+    expect((ops[0] as UpdateOp).attrs).toEqual({ mlc_order: 1 });
   });
 
   it("deletes a removed nested group's tests, then the group, and nothing else", () => {
@@ -288,7 +288,7 @@ describe("diffRuleGraph: Fires when tree", () => {
     const ops = diffRuleGraph(snap, w);
     expect(ops).toEqual([{
       kind: "create", entity: ENTITY.actionConditionGroup, set: ENTITY_SET.actionConditionGroup, tempId: rootId,
-      attrs: { asx_logicaloperator: 1, asx_order: 1 }, binds: [actionBind("a1")],
+      attrs: { mlc_logicaloperator: 1, mlc_order: 1 }, binds: [actionBind("a1")],
     }]);
   });
 });

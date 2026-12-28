@@ -84,8 +84,8 @@ server.
 
 | Called through | Enforces? |
 |---|---|
-| `asx_RunRules` | **No.** Nothing is blocked or written. Fired actions come back as data: `IsValid` is `true` only when no Block fired, and `FailedRuleCount` counts the rules that fired one. |
-| `asx_ApplyRules` | **Yes**, like a save: a Block fails the call with no writes; otherwise the fired writes are applied. |
+| `mlc_RunRules` | **No.** Nothing is blocked or written. Fired actions come back as data: `IsValid` is `true` only when no Block fired, and `FailedRuleCount` counts the rules that fired one. |
+| `mlc_ApplyRules` | **Yes**, like a save: a Block fails the call with no writes; otherwise the fired writes are applied. |
 | **Apply to records** (**Run now**) and Rule Runs | **Yes**, per record, and the run keeps going. A blocked record gets no writes and is counted **Blocked** with its message. A page of records shares one transaction: a failed write rolls the page back, that record is counted **Failed**, and the page runs again without it. |
 
 See *How Rules Run* and *Running Rules On Demand*.

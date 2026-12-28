@@ -22,8 +22,8 @@ no filtering attributes, so every create, update and delete of a rule or action 
 
 | Table | Messages |
 |---|---|
-| `asx_rule` | Create, Update, Delete |
-| `asx_ruleaction` | Create, Update, Delete |
+| `mlc_rule` | Create, Update, Delete |
+| `mlc_ruleaction` | Create, Update, Delete |
 
 ## Generated steps
 
@@ -31,13 +31,13 @@ When you create, edit, activate or delete a rule, `RuleRegistrationPlugin` recon
 `RulesEnginePlugin` step on **your** table: it creates it, updates its message and filtering when
 the rule changed, or removes it when no rule needs it.
 
-Generated steps are named `Ascentix.RulesEngine: {table} {message}` (for example
-`Ascentix.RulesEngine: account Update`). Where the environment supports them, they also cover
+Generated steps are named `MLC.RulesEngine: {table} {message}` (for example
+`MLC.RulesEngine: account Update`). Where the environment supports them, they also cover
 `CreateMultiple` / `UpdateMultiple`.
 
 ## Publish gate
 
-A rule enforces only once **Published** (*Rule Lifecycle*). A shipped step on `asx_rule` runs the
+A rule enforces only once **Published** (*Rule Lifecycle*). A shipped step on `mlc_rule` runs the
 same validation as *Validating & Publishing* and blocks Draft → Published for an invalid rule.
 
 - Every publish, including republishing a live rule, captures the saved draft and its data model.
@@ -53,5 +53,5 @@ same validation as *Validating & Publishing* and blocks Draft → Published for 
 ## Drift repair
 
 If steps drift from your rules (for example, rules edited while the registration plugin was
-disabled), call `asx_SyncSteps` with `Mode = "Sync"` (*Custom APIs*). It reconciles the steps
+disabled), call `mlc_SyncSteps` with `Mode = "Sync"` (*Custom APIs*). It reconciles the steps
 without unpublishing rules or changing their published definitions.

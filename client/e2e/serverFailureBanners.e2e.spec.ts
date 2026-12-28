@@ -69,9 +69,9 @@ test("a 5xx on save shows the failure banner and KEEPS the edit dirty and recove
     const api = createDevApi();
     const r = await api.retrieveMultipleRecords(
       ENTITY_SET.rule,
-      `?$filter=asx_ruleid eq ${fixture.ruleId}&$select=asx_name`,
+      `?$filter=mlc_ruleid eq ${fixture.ruleId}&$select=mlc_name`,
     );
-    expect(r.entities[0].asx_name).toBe(fixture.ruleName);
+    expect(r.entities[0].mlc_name).toBe(fixture.ruleName);
 
     // RECOVERY: once the server is healthy the same click must succeed. A banner that leaves the
     // editor wedged (busy stuck, button disabled) would pass every assertion above.
@@ -80,9 +80,9 @@ test("a 5xx on save shows the failure banner and KEEPS the edit dirty and recove
 
     const after = await api.retrieveMultipleRecords(
       ENTITY_SET.rule,
-      `?$filter=asx_ruleid eq ${fixture.ruleId}&$select=asx_name`,
+      `?$filter=mlc_ruleid eq ${fixture.ruleId}&$select=mlc_name`,
     );
-    expect(after.entities[0].asx_name).toBe(editedName);
+    expect(after.entities[0].mlc_name).toBe(editedName);
   } finally {
     await fixture.cleanup();
   }
@@ -100,7 +100,7 @@ test("a 5xx on publish shows the failure banner and the rule stays Draft", async
     // Fail ONLY the publish PATCH (webapi.ts publishRule). Matching on method keeps the
     // editor's own GET reloads of the same URL alive.
     let injected = 0;
-    await page.route("**/api/data/**/asx_rules(*", async (route) => {
+    await page.route("**/api/data/**/mlc_rules(*", async (route) => {
       if (route.request().method() !== "PATCH") return route.fallback();
       injected += 1;
       await route.fulfill(FIVE_HUNDRED);
@@ -120,13 +120,13 @@ test("a 5xx on publish shows the failure banner and the rule stays Draft", async
     const api = createDevApi();
     const r = await api.retrieveMultipleRecords(
       ENTITY_SET.rule,
-      `?$filter=asx_ruleid eq ${fixture.ruleId}&$select=statuscode`,
+      `?$filter=mlc_ruleid eq ${fixture.ruleId}&$select=statuscode`,
     );
     expect(r.entities[0].statuscode).toBe(1); // Draft
     await expect(frame.getByTestId("lifecycle-status").getByText("Not live", { exact: true })).toBeVisible();
 
     // RECOVERY: publishing again after the server recovers must work.
-    await page.unroute("**/api/data/**/asx_rules(*");
+    await page.unroute("**/api/data/**/mlc_rules(*");
     await publishRule(frame);
   } finally {
     await fixture.cleanup();

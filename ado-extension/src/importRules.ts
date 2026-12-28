@@ -63,7 +63,7 @@ export async function importRules(
     };
     if (ownerTeamId) body.OwnerTeamId = ownerTeamId;
     try {
-      const response = await dv.post<{ Result: string }>('asx_ImportRule', body);
+      const response = await dv.post<{ Result: string }>('mlc_ImportRule', body);
       report.results.push(JSON.parse(response.Result) as ImportResult);
     } catch (e) {
       report.failed.push({ name: entry.Name, message: errorMessage(e) });
@@ -104,7 +104,7 @@ async function handleMissing(
         report.wouldArchive.push(rule.name);
       } else {
         try {
-          await dv.post('asx_ArchiveRule', { RuleId: rule.id });
+          await dv.post('mlc_ArchiveRule', { RuleId: rule.id });
           report.archived.push(rule.name);
         } catch (e) {
           report.failed.push({ name: rule.name, message: errorMessage(e) });

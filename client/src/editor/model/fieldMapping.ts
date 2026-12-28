@@ -1,4 +1,4 @@
-// Parses and serializes an asx_fieldmapping payload, a JSON array of
+// Parses and serializes an mlc_fieldmapping payload, a JSON array of
 // { target, source, value|column|node|template|anchor... } entries. The format is the engine
 // contract (Core/Actions/FieldMappingParser.cs); literal values use the
 // RecordJson encoding. Entries with a source this editor doesn't know are

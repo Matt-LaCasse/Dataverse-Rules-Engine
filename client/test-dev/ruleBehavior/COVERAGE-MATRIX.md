@@ -9,7 +9,7 @@ enforcing plugin's actual behavior, and self-clean. None run in CI (local-only, 
 Oracle by path: **server Block** = a fired Block throws `InvalidPluginExecutionException` (400
 "This record could not be saved:" + the rule's message) and rolls back; **server write** = the
 engine's Create/Update/Delete is observed on the row; **client form** = the form applier's effect on
-`Xrm.Page` / notifications; **report-only** = `asx_RunRules` returns which actions fired, never writes.
+`Xrm.Page` / notifications; **report-only** = `mlc_RunRules` returns which actions fired, never writes.
 
 Suites: `ruleBehaviorBlock`, `formActions` + `formLibrary{Smoke,State,Notify}`,
 `ruleBehaviorWrite`, `ruleBehaviorAggregate`, `ruleBehaviorDateTemplate`,
@@ -37,7 +37,7 @@ Suites: `ruleBehaviorBlock`, `formActions` + `formLibrary{Smoke,State,Notify}`,
 | RowCount (2) | counts (optionally filtered) child rows vs min/max | `ruleBehaviorBlock`, `ruleBehaviorAggregate`, `ruleBehaviorTraversal` |
 | RegexMatch (3) | tests a column against a pattern | `ruleBehaviorAggregate` |
 | Expression/aggregate (4) | sum/avg/min/max/count + arithmetic vs a value | `ruleBehaviorAggregate`, `ruleBehaviorMatrix` empty-edge |
-| Calculation aggregate filter (asx_expressionfilters) | an aggregate in the expression is restricted to rows matching its own filter (`filter:<key>`), incl. a relative-date criterion | `ruleBehaviorRelativeDate.dev.test.ts` |
+| Calculation aggregate filter (mlc_expressionfilters) | an aggregate in the expression is restricted to rows matching its own filter (`filter:<key>`), incl. a relative-date criterion | `ruleBehaviorRelativeDate.dev.test.ts` |
 
 ## Comparison operator (1–10)
 
@@ -76,7 +76,7 @@ Suites: `ruleBehaviorBlock`, `formActions` + `formLibrary{Smoke,State,Notify}`,
 | OnUpdate (4) | `ruleBehaviorBlock`, `ruleBehaviorAggregate` |
 | OnDelete (5) | `ruleBehaviorMatrix` — Block on delete blocks + row survives |
 
-## Channel (asx_channels gate)
+## Channel (mlc_channels gate)
 
 | Channel | Documented outcome | Proving test |
 |---|---|---|
@@ -116,7 +116,7 @@ form-library surfaces end-to-end (all `client/e2e`, local-only):
 | UpdateRecord authored via the Map-columns dialog (literal source) → server write | `writeActionUi.e2e` |
 | ShowMessage rendering variants (severity banner, inline, off-form fallback, multi-action uid) | `formLibraryNotifyVariants.e2e` |
 | Create (unsaved) form: rules apply with null recordId, before any save | `formLibraryCreateForm.e2e` |
-| Graceful degradation: `asx_RunRules`/`asx_ReadRules` failure → form stays usable | `formLibraryDegradation.e2e` (page.route failure injection) |
+| Graceful degradation: `mlc_RunRules`/`mlc_ReadRules` failure → form stays usable | `formLibraryDegradation.e2e` (page.route failure injection) |
 | Rule inspector persistence: triggers/trigger-columns/effective window via UI | `ruleInspector.e2e` |
 | Lookup condition via LookupPicker → RecordPickerDialog (GUID + name re-resolution) | `lookupCondition.e2e` |
 | Editor boot failure (deep link to deleted rule) | `editorErrors.e2e` |
@@ -125,7 +125,7 @@ form-library surfaces end-to-end (all `client/e2e`, local-only):
 | Channels multiselect authored in the UI (Standard/Portal, "none = All", clearing to NULL) | `channelsUi.e2e` |
 | RowCount / RegexMatch / Calculation conditions authored in the UI (incl. Insert-aggregate) | `conditionTypesUi.e2e` |
 | Value sources authored in the UI: FieldReference / Template / DateExpression (+ kind gating) | `valueSourcesUi.e2e` |
-| Action row controls: severity, fire-on, Active off, reorder (dense `asx_order`), delete; a localized message | `actionEditingUi.e2e` |
+| Action row controls: severity, fire-on, Active off, reorder (dense `mlc_order`), delete; a localized message | `actionEditingUi.e2e` |
 | Keyboard-only hub (automates the keyboard-only L3 manual check) and the pager/status filter in a real browser | `hubKeyboardPaging.e2e` |
 | Node filters authored in the UI ("Only consider records where…") — criterion + OR round-trip | `nodeFilterUi.e2e` |
 | Condition-group tree: validation band, And/Or, subgroup nesting, condition/group delete | `groupTreeUi.e2e` |
@@ -137,9 +137,9 @@ form-library surfaces end-to-end (all `client/e2e`, local-only):
 | Author → publish → ENFORCE entirely in the UI: a Block rule authored in the editor stops a real form save and admits a compliant one; publish-then-edit re-arms the new threshold (automates the author-to-enforce L3 manual check) | `authorToEnforce.e2e` |
 | 5xx on save/publish in a real browser: banner, work stays dirty and recoverable, failed publish leaves the rule Draft | `serverFailureBanners.e2e` |
 | SetVisible / SetRequired authored in the UI — incl. the untouched-switch "hide" default — honoured by the live form. **Defect F6, live-proven fixed** post-deploy | `formActionTypesUi.e2e` |
-| Condition node binding: the UI happy path produces an ENFORCING rule, and `asx_ValidateRule` rejects a null/foreign binding (`STRUCT_MISSING_FIELD` / `STRUCT_NODE_NOT_IN_TREE`). **Defect F1, live-proven fixed** post-deploy (Client CI + Plugin CI on `c9c1bc0`) | `conditionNodeBinding.e2e` |
+| Condition node binding: the UI happy path produces an ENFORCING rule, and `mlc_ValidateRule` rejects a null/foreign binding (`STRUCT_MISSING_FIELD` / `STRUCT_NODE_NOT_IN_TREE`). **Defect F1, live-proven fixed** post-deploy (Client CI + Plugin CI on `c9c1bc0`) | `conditionNodeBinding.e2e` |
 | Hub Duplicate deep-copies a rule and leaves the ORIGINAL's node-filter rows untouched. **Defect F5, live-proven fixed** post-deploy | `duplicateRuleIntegrity.e2e` |
-| Non-money column types encoded live: a lookup, a choice, a date-time, a boolean and a multi-select set on the form reach `asx_RunRules` in the RecordJson contract shape and fire the rule — every `recordJson.ts` `encode()` branch against a real `Xrm` attribute | `formLibraryDataTypes.e2e` |
+| Non-money column types encoded live: a lookup, a choice, a date-time, a boolean and a multi-select set on the form reach `mlc_RunRules` in the RecordJson contract shape and fire the rule — every `recordJson.ts` `encode()` branch against a real `Xrm` attribute | `formLibraryDataTypes.e2e` |
 | `SetRequired` through a real save, both directions: an empty field the rule marked required blocks natively and a compliant record with the same field empty saves | `formLibraryDataTypes.e2e` |
 | Apply-phase resilience: an `Xrm` throw inside `applier.apply` must be logged, must not wipe the previous cycle's state, and must not kill later cycles (a defect probe: it asserts the documented contract) | `formLibraryResilience.e2e` |
 | Two published OnForm rules on one table coexist: both apply, one releasing does not release the other, and a banner from one rule plus an inline note from another do not overwrite each other | `formLibraryResilience.e2e` |
@@ -154,7 +154,7 @@ form-library surfaces end-to-end (all `client/e2e`, local-only):
 | A condition's right-hand side pointing at a related node — `BIND_NAV.conditionValueNode` emitted from a browser save on BOTH the create and update bind paths | `conditionValueNodeUi.e2e` |
 | Condition literals for Choice / Yes-No / Multi-select persist the option VALUE not its label; a comparison-column KIND change clears the stale operator and value source. **Live-proven fixed** post-deploy: the right-hand column picker now resolves its table from `comparisonValueNodeId`, and a real table change clears a now-invalid column | `conditionValueKindsUi.e2e` |
 | The five never-authored RowCount count modes persist the min/max pair their semantics require; Insert-field tokens splice at the caret in a message body and in a translation row | `countModesAndTokensUi.e2e` |
-| **Drift guard**: the live `sample_order` form still matches `scripts/sample-app/build-order-form.py` — the expected attribute set, AND that `formxml` still carries the rules-engine web resource, the `Ascentix.RulesEngine.onLoad` handler and `passExecutionContext="true"`. Added after the form and the script were found to disagree twice over: the form carried a column the script did not know about, and the script did not emit the web-resource registration at all, so rebuilding the form destroyed it and every rule-dependent spec went red while the form still looked correct | `formLibrarySmoke.e2e` |
+| **Drift guard**: the live `sample_order` form still matches `scripts/sample-app/build-order-form.py` — the expected attribute set, AND that `formxml` still carries the rules-engine web resource, the `MLC.RulesEngine.onLoad` handler and `passExecutionContext="true"`. Added after the form and the script were found to disagree twice over: the form carried a column the script did not know about, and the script did not emit the web-resource registration at all, so rebuilding the form destroyed it and every rule-dependent spec went red while the form still looked correct | `formLibrarySmoke.e2e` |
 | Nested Insert menus inside the Map columns dialog stay in the accessibility tree at ALL THREE levels, by hover AND by keyboard: no focusable menu item sits under an `aria-hidden` ancestor, and `getByRole` sees the same count as a CSS attribute locator. **Live-proven fixed**. Level 3 matters specifically: the first version of the fix shared one mount node, which broke Fluent's virtual-parent chain and collapsed the menu on hover while keyboard still worked | `menuA11yInDialog.e2e` |
 
 Added by the **form-library / aggregates pass** (+28 tests, 76 -> 104). Four defects
@@ -181,15 +181,15 @@ the four pins that were skipped pending that deploy are now un-skipped and green
 
 | Defect | Fix | Live proof (post-deploy) |
 |---|---|---|
-| **F1** A condition authored via the editor's default happy path carried NO table-config node binding. `asx_ValidateRule` returned `isValid:true`, publish succeeded, and every write to the table then threw `0x80040265`. Every existing spec missed it because they author with Manual-only triggers, so their rules never fire | Core `StructuralChecks.CheckCondition` flags an empty binding (`STRUCT_MISSING_FIELD`) or one outside the rule's tree (new `STRUCT_NODE_NOT_IN_TREE`); the editor defaults a new condition to the rule's root node | `conditionNodeBinding.e2e` — both halves **green**: the UI happy path now blocks a violating save and admits a compliant one, and the REST half proves Validate rejects an unbound condition |
+| **F1** A condition authored via the editor's default happy path carried NO table-config node binding. `mlc_ValidateRule` returned `isValid:true`, publish succeeded, and every write to the table then threw `0x80040265`. Every existing spec missed it because they author with Manual-only triggers, so their rules never fire | Core `StructuralChecks.CheckCondition` flags an empty binding (`STRUCT_MISSING_FIELD`) or one outside the rule's tree (new `STRUCT_NODE_NOT_IN_TREE`); the editor defaults a new condition to the rule's root node | `conditionNodeBinding.e2e` — both halves **green**: the UI happy path now blocks a violating save and admits a compliant one, and the REST half proves Validate rejects an unbound condition |
 | **F5** Hub Duplicate re-pointed the SOURCE rule's node-filter rows at the copy instead of cloning them, silently stripping the original's filter (a published rule filtered to "only lines where qty > 1" started counting every line) | `cloneRuleChildrenWithTempIds` deep-clones the filter tree — block root, nested group, leaf, and an exists node's own sub-group | `duplicateRuleIntegrity.e2e` — **green**; the source keeps its rows and the copy gets new ones |
-| **F6** A SetVisible "hide" (the default-off switch, never toggled) persisted `asx_valuebool` NULL and the applier skipped it — the editor could not express "hide a field" at all. Show/required worked, because turning a switch on IS a toggle | The reducer seeds the boolean for SetVisible/SetRequired at creation and on a type change | `formActionTypesUi.e2e` — **green**; the field is hidden on the live form |
+| **F6** A SetVisible "hide" (the default-off switch, never toggled) persisted `mlc_valuebool` NULL and the applier skipped it — the editor could not express "hide a field" at all. Show/required worked, because turning a switch on IS a toggle | The reducer seeds the boolean for SetVisible/SetRequired at creation and on a type change | `formActionTypesUi.e2e` — **green**; the field is hidden on the live form |
 | **F2** The authoring form's RowCount subgrid show/hide was a permanent no-op: `applyMap` gated on `hasAttribute` and a subgrid has a control but no attribute. `mockXrm` keyed both off one dictionary, so L1 could not express the bug | Gate control visibility on `controlExists`; `mockXrm` models attribute-less controls | L1 red-before / green-after (no browser spec for the authoring web resource yet — see below) |
 | **F3** `TableConfigApp.onReload` had no `catch`: a failed reload was an unhandled rejection with no banner and stale state — the reload-error fix never reached the table-config editor | Mirror `RuleEditorApp.onReload` | Covered by the same `page.route` mechanism as `serverFailureBanners.e2e`; browser case not yet written |
 
 **F4 — closed.** The rule editor now has an **Unpublish** action beside Publish, enabled only for a Published rule and guarded by a confirm dialog that names the consequence; `webapi.ts` gained `unpublishRule`. Publish deliberately REMAINS available while Published, because re-publishing an edited rule is a real flow (`authorToEnforce.e2e`). The "unpublish releases enforcement" manual check is now performable inside the Rule Builder. Pinned by `unpublishUi.e2e` (skipped until the affordance deploys). The enforcement half of the contract was already proven by `ruleLifecycleUnpublish.e2e`.
 
-The earlier whole-rule deletion gap is covered by the transactional `asx_DeleteRule` API: `ruleRevisions.dev.test.ts` checks owned-row removal, nested node filters, localized messages, published working drafts, shared-model retention, native deletion, and transaction rollback. `hubActions.e2e` exercises both draft and published deletion through the confirmation dialog.
+The earlier whole-rule deletion gap is covered by the transactional `mlc_DeleteRule` API: `ruleRevisions.dev.test.ts` checks owned-row removal, nested node filters, localized messages, published working drafts, shared-model retention, native deletion, and transaction rollback. `hubActions.e2e` exercises both draft and published deletion through the confirmation dialog.
 
 Authoring now intentionally uses last-save-wins. PATCH requests use `If-Match: *` so a deleted row is not recreated; they do not compare loaded row versions. `authorRuleUi` checks the persisted result after another author changes the same field.
 
@@ -214,7 +214,7 @@ Measured once: a merge to main auto-queued L2 (19:21:55–19:30:58Z). A local
 `npm run test:e2e` was running 19:20–19:33Z. Both went red:
 
 - **The L2 run: 29 failed / 81 passed**, 5 files. Causes: 71 × `0x80040217 "Entity
-  'asx_tableconfig' … Does Not Exist"` (the other run's sweep deleted a fixture between its
+  'mlc_tableconfig' … Does Not Exist"` (the other run's sweep deleted a fixture between its
   create and its use) and 5 × `0x80048105 "More than one concurrent Delete requests detected"`.
   No engine defect: zero validation-code failures, and the deployed change under test
   (`STRUCT_MISSING_FIELD`) never appears in the log.
@@ -239,7 +239,7 @@ shipped a Core validation change, so the obvious suspect is the wrong one.
 **05:49:57Z**, while the deploys for that very commit were still running — Client CI finished
 **05:50:05Z** and Plugin CI **05:52:22Z**. The run therefore straddled the plugin-assembly swap,
 which is exactly when a publish (step registration) can 400. The failures read as
-`publishRule failed (400)` and then, on the retry, `0x80040217 "Entity 'asx_tableconfig' … Does
+`publishRule failed (400)` and then, on the retry, `0x80040217 "Entity 'mlc_tableconfig' … Does
 Not Exist"` — the second being a knock-on of the first attempt's cleanup, not a second cause.
 
 It was **not** the deployed change. `c9c1bc0` shipped `STRUCT_NODE_NOT_IN_TREE` + the empty-binding
@@ -255,7 +255,7 @@ starting e2e. Note the run list lags by a minute or two — a run you cannot see
 in flight, so absence of evidence is not evidence of absence.
 
 > The Core-half proof used a hand-authored fixture. Note for anyone repeating it: a node-filter
-> group must bind BOTH `asx_RuleCondition` and `asx_conditiongroup` (see `save/diff.ts`) — binding
+> group must bind BOTH `mlc_RuleCondition` and `mlc_conditiongroup` (see `save/diff.ts`) — binding
 > only the condition makes the server-side validation loader skip the filter tree entirely, which
 > reads as "the fix isn't live" when it is. A control case (a filter column that does not exist ->
 > `META_FILTER_COLUMN_NOT_FOUND`) is what surfaced that.
@@ -292,7 +292,7 @@ resolved has since been removed from the Beta Limitations page.
 |---|---|---|---|
 | 1.0.0-beta.1 (release zip, sha `b51ee111…`) | a fresh trial org — French (1036), CSP on | **all scripted steps PASS**: import 1.0.0.1 → roles → import assertions → fixtures → action families (Write 6/6, IsNull, ShowMessage) → block → report-only → escalation 4/4 → cap trip 3/3 → unpublish → uninstall leg (dependency-blocked → RemoveAll → delete → clean in 16 s). The operator drill and the manual protocol are pending the maintainer's sitting | Tier-C evidence record |
 
-## Lifecycle — asx_SyncSteps
+## Lifecycle — mlc_SyncSteps
 
 | Mode | Documented outcome | Proving test |
 |---|---|---|
@@ -353,7 +353,7 @@ state the live platform never produces); a sixth was reported from use and prove
    conditions read empty and blocked valid saves (or passed violating ones), the loser varying with
    dictionary order. Surfaced as failures that MOVED between the aggregate and
    traversal suites run to run once the sample app's "Orders" tree was published on DEV next to
-   `ZZ_RB_TC_`; misread as flakes for a day until `asx_RunRules` diagnostics showed both lines
+   `ZZ_RB_TC_`; misread as flakes for a day until `mlc_RunRules` diagnostics showed both lines
    visible while the filtered count read 0. Fixed (seed every root; `RootColumnCollector` treats
    all roots as root); **deployed + live**: `ruleBehaviorMultiTree` authors two trees on
    `sample_order` with a RowCount rule each — an order with one line allowed by both, a lineless

@@ -26,90 +26,90 @@ function parseStringArray(v: unknown): string[] {
 
 export function mapRuleHeader(raw: any): RuleHeader {
   return {
-    id: raw.asx_ruleid,
-    name: raw.asx_name ?? "",
-    tableLogicalName: raw.asx_tablelogicalname ?? "",
+    id: raw.mlc_ruleid,
+    name: raw.mlc_name ?? "",
+    tableLogicalName: raw.mlc_tablelogicalname ?? "",
     statusCode: numOrNull(raw.statuscode),
-    publishedRevisionId: strOrNull(raw._asx_publishedrevision_value),
-    publishedVersion: Number(raw.asx_publishedversion ?? 0),
+    publishedRevisionId: strOrNull(raw._mlc_publishedrevision_value),
+    publishedVersion: Number(raw.mlc_publishedversion ?? 0),
     etag: raw["@odata.etag"] ?? null,
-    triggers: parseMultiSelect(raw.asx_triggers),
-    channels: parseMultiSelect(raw.asx_channels),
-    effectiveFrom: strOrNull(raw.asx_effectivefrom),
-    effectiveTo: strOrNull(raw.asx_effectiveto),
-    evaluationContext: numOrNull(raw.asx_evaluationcontext),
-    evaluationTimeZone: strOrNull(raw.asx_evaluationtimezone),
-    onDemandScope: numOrNull(raw.asx_ondemandscope),
+    triggers: parseMultiSelect(raw.mlc_triggers),
+    channels: parseMultiSelect(raw.mlc_channels),
+    effectiveFrom: strOrNull(raw.mlc_effectivefrom),
+    effectiveTo: strOrNull(raw.mlc_effectiveto),
+    evaluationContext: numOrNull(raw.mlc_evaluationcontext),
+    evaluationTimeZone: strOrNull(raw.mlc_evaluationtimezone),
+    onDemandScope: numOrNull(raw.mlc_ondemandscope),
     rootTableConfigId: strOrNull(raw[LOOKUP.ruleOfTableConfig]),
-    triggerColumns: parseStringArray(raw.asx_triggercolumns),
+    triggerColumns: parseStringArray(raw.mlc_triggercolumns),
   };
 }
 
 export function mapConditionRecord(raw: any): ConditionNode {
   return {
-    id: raw.asx_ruleconditionid,
-    name: raw.asx_name ?? "",
+    id: raw.mlc_ruleconditionid,
+    name: raw.mlc_name ?? "",
     etag: etagOf(raw),
     tableConfigId: strOrNull(raw[LOOKUP.conditionTableConfig]),
-    conditionType: conditionTypeLabel(numOrNull(raw.asx_conditiontype)),
-    comparisonColumn: strOrNull(raw.asx_comparisoncolumn),
-    comparisonOperator: numOrNull(raw.asx_comparisonoperator),
-    valueSource: numOrNull(raw.asx_comparisonvaluesource),
-    comparisonValue: strOrNull(raw.asx_comparisonvalue),
-    comparisonValueColumn: strOrNull(raw.asx_comparisonvaluecolumn),
+    conditionType: conditionTypeLabel(numOrNull(raw.mlc_conditiontype)),
+    comparisonColumn: strOrNull(raw.mlc_comparisoncolumn),
+    comparisonOperator: numOrNull(raw.mlc_comparisonoperator),
+    valueSource: numOrNull(raw.mlc_comparisonvaluesource),
+    comparisonValue: strOrNull(raw.mlc_comparisonvalue),
+    comparisonValueColumn: strOrNull(raw.mlc_comparisonvaluecolumn),
     comparisonValueNodeId: strOrNull(raw[LOOKUP.comparisonValueNode]),
-    minExpectedRows: numOrNull(raw.asx_minexpectedrows),
-    maxExpectedRows: numOrNull(raw.asx_maxexpectedrows),
-    expression: strOrNull(raw.asx_conditionexpression),
-    expressionFilters: parseExpressionFilters(raw.asx_expressionfilters),
+    minExpectedRows: numOrNull(raw.mlc_minexpectedrows),
+    maxExpectedRows: numOrNull(raw.mlc_maxexpectedrows),
+    expression: strOrNull(raw.mlc_conditionexpression),
+    expressionFilters: parseExpressionFilters(raw.mlc_expressionfilters),
   };
 }
 
 export function mapActionRecord(raw: any): ActionNode {
   return {
-    id: raw.asx_ruleactionid,
-    name: raw.asx_name ?? "",
+    id: raw.mlc_ruleactionid,
+    name: raw.mlc_name ?? "",
     etag: etagOf(raw),
-    order: numOrNull(raw.asx_order) ?? 0,
-    actionType: actionTypeLabel(numOrNull(raw.asx_actiontype)),
+    order: numOrNull(raw.mlc_order) ?? 0,
+    actionType: actionTypeLabel(numOrNull(raw.mlc_actiontype)),
     firesWhen: null, // filled by the loader from the Fires when rows
-    targetColumn: strOrNull(raw.asx_targetcolumn),
-    targetTable: strOrNull(raw.asx_targettable),
+    targetColumn: strOrNull(raw.mlc_targetcolumn),
+    targetTable: strOrNull(raw.mlc_targettable),
     targetNodeId: strOrNull(raw[LOOKUP.actionTargetNode]),
-    message: strOrNull(raw.asx_message),
-    fieldMapping: strOrNull(raw.asx_fieldmapping),
-    value: boolOrNull(raw.asx_valuebool),
-    applyInverseWhenNotFired: boolOrNull(raw.asx_applyinversewhennotfired),
-    severity: numOrNull(raw.asx_severity),
-    isActive: boolOrNull(raw.asx_isactive),
-    applyToPrevious: boolOrNull(raw.asx_applytoprevious),
+    message: strOrNull(raw.mlc_message),
+    fieldMapping: strOrNull(raw.mlc_fieldmapping),
+    value: boolOrNull(raw.mlc_valuebool),
+    applyInverseWhenNotFired: boolOrNull(raw.mlc_applyinversewhennotfired),
+    severity: numOrNull(raw.mlc_severity),
+    isActive: boolOrNull(raw.mlc_isactive),
+    applyToPrevious: boolOrNull(raw.mlc_applytoprevious),
     localizedMessages: Array.isArray(raw[NAV.actionLocalizedMessages])
       ? raw[NAV.actionLocalizedMessages].map(mapLocalizedMessage)
       : [],
   };
 }
 
-/** Each action's Fires when tree, keyed by action id. Children are ordered by asx_order; if an
+/** Each action's Fires when tree, keyed by action id. Children are ordered by mlc_order; if an
  * action has more than one root (direct API writes only) the lowest-order root wins and the rest
  * are counted in extraRoots. A test whose outcome was deleted keeps outcomeId null. */
 export function mapFiresWhenTrees(groupRows: any[], testRows: any[]): Record<string, { root: FiresWhenGroup; extraRoots: number }> {
-  const byOrder = (a: any, b: any) => (a.asx_order ?? 0) - (b.asx_order ?? 0);
+  const byOrder = (a: any, b: any) => (a.mlc_order ?? 0) - (b.mlc_order ?? 0);
   const nodes = new Map<string, FiresWhenGroup>();
   for (const r of [...groupRows].sort(byOrder))
-    nodes.set(r.asx_actionconditiongroupid, {
-      id: r.asx_actionconditiongroupid, etag: etagOf(r),
-      op: Number(r.asx_logicaloperator) === 2 ? "any" : "all", tests: [], groups: [],
+    nodes.set(r.mlc_actionconditiongroupid, {
+      id: r.mlc_actionconditiongroupid, etag: etagOf(r),
+      op: Number(r.mlc_logicaloperator) === 2 ? "any" : "all", tests: [], groups: [],
     });
   for (const r of [...testRows].sort(byOrder)) {
     const owner = nodes.get(r[LOOKUP.actGroup]);
     if (owner) owner.tests.push({
-      id: r.asx_actionconditiontestid, etag: etagOf(r),
-      outcomeId: strOrNull(r[LOOKUP.actOutcome]), expected: r.asx_expected === true,
+      id: r.mlc_actionconditiontestid, etag: etagOf(r),
+      outcomeId: strOrNull(r[LOOKUP.actOutcome]), expected: r.mlc_expected === true,
     });
   }
   const result: Record<string, { root: FiresWhenGroup; extraRoots: number }> = {};
   for (const r of [...groupRows].sort(byOrder)) {
-    const node = nodes.get(r.asx_actionconditiongroupid)!;
+    const node = nodes.get(r.mlc_actionconditiongroupid)!;
     const parent = strOrNull(r[LOOKUP.acgParent]);
     if (parent) { nodes.get(parent)?.groups.push(node); continue; }
     const action = r[LOOKUP.acgAction];
@@ -121,29 +121,29 @@ export function mapFiresWhenTrees(groupRows: any[], testRows: any[]): Record<str
 
 export function mapLocalizedMessage(raw: any): LocalizedMessage {
   return {
-    id: raw.asx_localizedmessageid,
+    id: raw.mlc_localizedmessageid,
     etag: etagOf(raw),
-    languageCode: numOrNull(raw.asx_languagecode) ?? 0,
-    message: raw.asx_message ?? "",
+    languageCode: numOrNull(raw.mlc_languagecode) ?? 0,
+    message: raw.mlc_message ?? "",
   };
 }
 
 export function mapTableConfig(raw: any): TableConfigRef {
   return {
-    id: raw.asx_tableconfigid,
-    name: raw.asx_name ?? "",
+    id: raw.mlc_tableconfigid,
+    name: raw.mlc_name ?? "",
     etag: etagOf(raw),
-    tableLogicalName: raw.asx_tablelogicalname ?? "",
-    tableConfigType: tableConfigTypeLabel(numOrNull(raw.asx_tableconfigtype)),
+    tableLogicalName: raw.mlc_tablelogicalname ?? "",
+    tableConfigType: tableConfigTypeLabel(numOrNull(raw.mlc_tableconfigtype)),
     parentTableConfigId: strOrNull(raw[LOOKUP.parentTableOfConfig]),
-    lookupColumnLogicalName: strOrNull(raw.asx_lookupcolumnlogicalname),
-    childLinkField: strOrNull(raw.asx_childlinkfield),
-    lookupTargetIdAttribute: strOrNull(raw.asx_lookuptargetidattribute),
+    lookupColumnLogicalName: strOrNull(raw.mlc_lookupcolumnlogicalname),
+    childLinkField: strOrNull(raw.mlc_childlinkfield),
+    lookupTargetIdAttribute: strOrNull(raw.mlc_lookuptargetidattribute),
   };
 }
 
 // Inverse of ui/pickers/recordFilter.ts's operatorToFetchOp table (the C# ComparisonOperator
-// codes): asx_operator is stored as a text token on asx_nodefiltercriterion, the client model's
+// codes): mlc_operator is stored as a text token on mlc_nodefiltercriterion, the client model's
 // `operator` is the numeric code. like/contains collapse to 7 and not-like/not-contains to 8:
 // the engine treats them identically as substring match, so the round-trip is lossy by design
 // (the writer always serializes 7 back out as "like" / 8 as "not-like").
@@ -161,14 +161,14 @@ function operatorTokenToCode(token: unknown): number | null {
 function mapFilterLeaf(raw: any): NodeFilterLeaf {
   return {
     kind: "rule",
-    id: raw.asx_nodefiltercriterionid,
+    id: raw.mlc_nodefiltercriterionid,
     etag: etagOf(raw),
-    column: strOrNull(raw.asx_fieldname),
-    operator: operatorTokenToCode(raw.asx_operator),
-    valueSource: numOrNull(raw.asx_comparisonvaluesource) ?? 1,
-    value: strOrNull(raw.asx_value),
+    column: strOrNull(raw.mlc_fieldname),
+    operator: operatorTokenToCode(raw.mlc_operator),
+    valueSource: numOrNull(raw.mlc_comparisonvaluesource) ?? 1,
+    value: strOrNull(raw.mlc_value),
     valueNodeId: strOrNull(raw[LOOKUP.filterCriterionValueNode]),
-    valueColumn: strOrNull(raw.asx_comparisonvaluecolumn),
+    valueColumn: strOrNull(raw.mlc_comparisonvaluecolumn),
   };
 }
 
@@ -181,7 +181,7 @@ function emptyLoadedSubFilter(): NodeFilterGroupModel {
   return { kind: "group", id: newTempId(), op: "and", rules: [] };
 }
 
-// asx_criteriontype: absent/Comparison(1) -> the existing scalar leaf (back-compat with rows
+// mlc_criteriontype: absent/Comparison(1) -> the existing scalar leaf (back-compat with rows
 // that predate the Exists kind). Exists(2) -> a NodeFilterExists node; its `sub` is the
 // pre-rebuilt sub-filter tree owned by this criterion (see mapExistsSubFilters/collectExists-
 // CriterionIds), keyed by this criterion's own id.
@@ -189,16 +189,16 @@ function mapFilterCriterion(
   raw: any,
   subFiltersByCriterion: Record<string, NodeFilterGroupModel>,
 ): NodeFilterNode {
-  const kind = numOrNull(raw.asx_criteriontype);
+  const kind = numOrNull(raw.mlc_criteriontype);
   if (kind === 2) {
-    const critId = raw.asx_nodefiltercriterionid;
+    const critId = raw.mlc_nodefiltercriterionid;
     return {
       kind: "exists",
       id: critId,
       etag: etagOf(raw),
       collectionNodeId: strOrNull(raw[LOOKUP.filterCriterionCollectionNode]),
-      minCount: numOrNull(raw.asx_mincount),
-      maxCount: numOrNull(raw.asx_maxcount),
+      minCount: numOrNull(raw.mlc_mincount),
+      maxCount: numOrNull(raw.mlc_maxcount),
       sub: subFiltersByCriterion[critId] ?? emptyLoadedSubFilter(),
     };
   }
@@ -216,24 +216,24 @@ function mapFilterGroupShallow(
   const rules: NodeFilterNode[] = Array.isArray(criteria)
     ? criteria.map((c: any) => mapFilterCriterion(c, subFiltersByCriterion))
     : [];
-  const opValue = raw.asx_logicaloperator == null ? null : Number(raw.asx_logicaloperator);
+  const opValue = raw.mlc_logicaloperator == null ? null : Number(raw.mlc_logicaloperator);
   return {
     kind: "group",
-    id: raw.asx_nodefiltergroupid,
+    id: raw.mlc_nodefiltergroupid,
     etag: etagOf(raw),
     op: opValue === 2 ? "or" : "and", // mirrors enums.ts logicalOperatorLabel: 1=And, 2=Or
     rules,
   };
 }
 
-// Rebuilds a self-referential asx_nodefiltergroup forest from a flat row array: buckets rows by
+// Rebuilds a self-referential mlc_nodefiltergroup forest from a flat row array: buckets rows by
 // `ownerLookup`'s value, then attaches nested children via the parent-filter-group lookup. Every
 // row whose parent is null/absent (or points outside this owner's bucket) is a top-level root.
 // An owner can have MULTIPLE top-level roots (e.g. a condition filtering several target nodes),
 // so ALL of them are returned (never just the first) or a save->load round-trip silently loses
-// data. Used by the per-condition tree (mapNodeFilterTrees), where asx_rulecondition is
+// data. Used by the per-condition tree (mapNodeFilterTrees), where mlc_rulecondition is
 // denormalized onto EVERY group (root and nested) so bucketing by owner alone is sound. NOT used
-// for the per-criterion EXISTS sub-filter tree (mapExistsSubFilters): asx_owningcriterion is
+// for the per-criterion EXISTS sub-filter tree (mapExistsSubFilters): mlc_owningcriterion is
 // root-only there, so nested rows would have no owner to bucket into; see that function's own
 // (different) tree-building logic.
 function buildFilterGroupForest(
@@ -253,12 +253,12 @@ function buildFilterGroupForest(
   for (const [ownerId, groupRows] of rowsByOwner) {
     const nodes = new Map<string, NodeFilterGroupModel>();
     for (const raw of groupRows) {
-      nodes.set(raw.asx_nodefiltergroupid, mapFilterGroupShallow(raw, subFiltersByCriterion));
+      nodes.set(raw.mlc_nodefiltergroupid, mapFilterGroupShallow(raw, subFiltersByCriterion));
     }
 
     const roots: { raw: any; node: NodeFilterGroupModel }[] = [];
     for (const raw of groupRows) {
-      const node = nodes.get(raw.asx_nodefiltergroupid)!;
+      const node = nodes.get(raw.mlc_nodefiltergroupid)!;
       const parentId = raw[LOOKUP.filterParentGroup];
       if (parentId && nodes.has(parentId)) {
         nodes.get(parentId)!.rules.push(node);
@@ -271,11 +271,11 @@ function buildFilterGroupForest(
   return result;
 }
 
-// EXISTS sub-filters: asx_nodefiltergroup rows owned by a criterion (asx_owningcriterion) rather
-// than a condition. UNLIKE asx_rulecondition on the primary condition-tree (denormalized across
-// every group, root and nested, per diff.ts's per-group binds), asx_owningcriterion is ROOT-ONLY
+// EXISTS sub-filters: mlc_nodefiltergroup rows owned by a criterion (mlc_owningcriterion) rather
+// than a condition. UNLIKE mlc_rulecondition on the primary condition-tree (denormalized across
+// every group, root and nested, per diff.ts's per-group binds), mlc_owningcriterion is ROOT-ONLY
 // (docs/Schema.md "Exists sub-filter root"): only the root sub-filter group carries it; nested
-// descendant groups have it null and link to their parent via _asx_parentfiltergroup_value
+// descendant groups have it null and link to their parent via _mlc_parentfiltergroup_value
 // instead. So `rows` here is expected to be the FULL set the caller already BFS-walked down via
 // parentfiltergroup (see load/index.ts): root(s) plus every nested descendant. This
 // function links them into trees by parent regardless of which rows happen to carry
@@ -286,23 +286,23 @@ function buildFilterGroupForest(
 export function mapExistsSubFilters(rows: any[]): Record<string, NodeFilterGroupModel> {
   const nodes = new Map<string, NodeFilterGroupModel>();
   for (const raw of rows) {
-    nodes.set(raw.asx_nodefiltergroupid, mapFilterGroupShallow(raw, {}));
+    nodes.set(raw.mlc_nodefiltergroupid, mapFilterGroupShallow(raw, {}));
   }
   for (const raw of rows) {
     const parentId = raw[LOOKUP.filterParentGroup];
     if (parentId && nodes.has(parentId)) {
-      nodes.get(parentId)!.rules.push(nodes.get(raw.asx_nodefiltergroupid)!);
+      nodes.get(parentId)!.rules.push(nodes.get(raw.mlc_nodefiltergroupid)!);
     }
   }
   const result: Record<string, NodeFilterGroupModel> = {};
   for (const raw of rows) {
     const criterionId = raw[LOOKUP.filterGroupOwningCriterion];
-    if (criterionId) result[criterionId] = nodes.get(raw.asx_nodefiltergroupid)!;
+    if (criterionId) result[criterionId] = nodes.get(raw.mlc_nodefiltergroupid)!;
   }
   return result;
 }
 
-// Scans raw asx_nodefiltergroup rows (with expanded criteria) for Exists-kind criteria at any
+// Scans raw mlc_nodefiltergroup rows (with expanded criteria) for Exists-kind criteria at any
 // depth, returning their ids. The caller (load/index.ts) uses this to fetch those criteria's
 // owned sub-filter groups in a second query. See the module-level gotcha note on
 // mapNodeFilterTrees below.
@@ -312,22 +312,22 @@ export function collectExistsCriterionIds(rows: any[]): string[] {
     const criteria = raw[NAV.filterGroupCriteria];
     if (!Array.isArray(criteria)) continue;
     for (const c of criteria) {
-      if (numOrNull(c.asx_criteriontype) === 2 && c.asx_nodefiltercriterionid) {
-        ids.add(c.asx_nodefiltercriterionid);
+      if (numOrNull(c.mlc_criteriontype) === 2 && c.mlc_nodefiltercriterionid) {
+        ids.add(c.mlc_nodefiltercriterionid);
       }
     }
   }
   return [...ids];
 }
 
-// Rebuild the self-referential asx_nodefiltergroup tree (grouped by owning condition) into a
+// Rebuild the self-referential mlc_nodefiltergroup tree (grouped by owning condition) into a
 // map of conditionId -> NodeFilterBlock[].
 //
 // GOTCHA (mirrors the engine RuleLoader.LoadExistsSubFilters): an Exists criterion's sub-filter
-// root group is owned by the CRITERION (asx_owningcriterion), NOT by a condition, so `rows` alone
+// root group is owned by the CRITERION (mlc_owningcriterion), NOT by a condition, so `rows` alone
 // never contains it. The caller must fetch the root(s) separately (filtered on
-// `_asx_owningcriterion_value`), then BFS-descend any nested groups via
-// `_asx_parentfiltergroup_value` (owningcriterion is root-only), and pass the WHOLE set (root +
+// `_mlc_owningcriterion_value`), then BFS-descend any nested groups via
+// `_mlc_parentfiltergroup_value` (owningcriterion is root-only), and pass the WHOLE set (root +
 // nested) as `subFilterRows`. Without it, Exists nodes still build correctly but with an empty
 // (or incomplete, missing nested groups) `sub`.
 export function mapNodeFilterTrees(rows: any[], subFilterRows: any[] = []): Record<string, NodeFilterBlock[]> {
@@ -345,8 +345,8 @@ export function mapNodeFilterTrees(rows: any[], subFilterRows: any[] = []): Reco
   return result;
 }
 
-// A set action's Rows filter: asx_nodefiltergroup rows carrying asx_ruleaction (denormalized on every
-// group of the tree, like asx_rulecondition), one top-level group per action. EXISTS sub-filters come
+// A set action's Rows filter: mlc_nodefiltergroup rows carrying mlc_ruleaction (denormalized on every
+// group of the tree, like mlc_rulecondition), one top-level group per action. EXISTS sub-filters come
 // in `subFilterRows`, fetched and BFS-walked exactly as for condition filters.
 export function mapActionRowFilters(rows: any[], subFilterRows: any[] = []): Record<string, NodeFilterBlock> {
   const subFiltersByCriterion = mapExistsSubFilters(subFilterRows);

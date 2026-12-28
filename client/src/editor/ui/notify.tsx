@@ -6,7 +6,7 @@ import { Dismiss20Regular, CheckmarkCircle20Regular } from "@fluentui/react-icon
 import { color } from "./tokens";
 
 /** The one toaster id. AppProvider mounts the Toaster; useNotify dispatches to it. */
-export const TOASTER_ID = "asx-toaster";
+export const TOASTER_ID = "mlc-toaster";
 
 /** Mounted once, by the outermost AppProvider. Bottom-centre, 5s, pauses on hover. */
 export const NotifyToaster: React.FC = () => (

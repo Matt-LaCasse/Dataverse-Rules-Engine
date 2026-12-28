@@ -1,13 +1,13 @@
 {
-  "name": "ascentix-rules-engine-client",
+  "name": "rules-engine-client",
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "description": "Ascentix Rules Engine \u2014 client form library (Plan 4B-1, round-trip).",
+  "description": "Rules Engine \u2014 client form library (Plan 4B-1, round-trip).",
   "scripts": {
-    "build": "node scripts/build-docs.mjs && node scripts/build-font-css.mjs && esbuild src/index.ts --bundle --format=iife --target=es2015 --outfile=dist/asx_rulesengine.js && esbuild src/authoring/index.ts --bundle --format=iife --target=es2015 --outfile=dist/asx_authoringforms.js && esbuild src/editor/index.tsx --bundle --format=iife --target=es2019 --jsx=automatic --minify --outfile=dist/asx_ruleeditor.js",
+    "build": "node scripts/build-docs.mjs && node scripts/build-font-css.mjs && esbuild src/index.ts --bundle --format=iife --target=es2015 --outfile=dist/mlc_rulesengine.js && esbuild src/authoring/index.ts --bundle --format=iife --target=es2015 --outfile=dist/mlc_authoringforms.js && esbuild src/editor/index.tsx --bundle --format=iife --target=es2019 --jsx=automatic --minify --outfile=dist/mlc_ruleeditor.js",
     "build:docs": "node scripts/build-docs.mjs",
-    "build:preview": "esbuild src/editor/preview.tsx --bundle --format=iife --target=es2019 --jsx=automatic --outfile=dist/asx_ruleeditor_preview.js",
+    "build:preview": "esbuild src/editor/preview.tsx --bundle --format=iife --target=es2019 --jsx=automatic --outfile=dist/mlc_ruleeditor_preview.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:dev": "vitest run --config vitest.config.dev.ts && node scripts/record-live-run.mjs l2",

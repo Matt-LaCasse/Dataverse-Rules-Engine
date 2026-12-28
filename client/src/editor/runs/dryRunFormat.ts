@@ -1,4 +1,4 @@
-// The asx_RunRules outputs the Rule Builder's Test dialog reads (docs/Schema.md §3).
+// The mlc_RunRules outputs the Rule Builder's Test dialog reads (docs/Schema.md §3).
 // A create's targetId is always null: the engine never reports the id it assigns internally.
 export interface DryRunWrite { operation: string; targetTable: string | null; targetId: string | null; values?: Record<string, unknown>; }
 export interface DryRunAction {
@@ -14,7 +14,7 @@ export interface DryRunOutcome { ruleId: string; name: string | null; value: boo
 export interface DryRunResult { isValid: boolean; actions: DryRunAction[]; changeSet: ChangeSetSummary | null; outcomes: DryRunOutcome[]; }
 
 const TRIGGER_NAMES: Record<number, string> = { 1: "OnCreate", 2: "OnForm", 3: "OnDemand", 4: "OnUpdate", 5: "OnDelete" };
-/** asx_rule trigger value → the name asx_RunRules' Triggers parameter takes. */
+/** mlc_rule trigger value → the name mlc_RunRules' Triggers parameter takes. */
 export function triggerName(v: number): string { return TRIGGER_NAMES[v] ?? "OnDemand"; }
 
 function verbOf(actionType: string, operation?: string): string {
@@ -45,7 +45,7 @@ export function summarizeChangeSet(cs: ChangeSetSummary): string {
 }
 
 export function parseDryRun(raw: { IsValid?: boolean; Results?: string; ChangeSet?: string; Outcomes?: string } | null | undefined): DryRunResult {
-  if (raw == null || raw.Results == null) throw new Error("asx_RunRules returned no Results payload");
+  if (raw == null || raw.Results == null) throw new Error("mlc_RunRules returned no Results payload");
   return {
     isValid: raw.IsValid ?? true,
     actions: JSON.parse(raw.Results) as DryRunAction[],

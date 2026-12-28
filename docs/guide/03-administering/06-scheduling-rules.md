@@ -36,7 +36,7 @@ incomplete; the section says what's missing.
 
 ### Who can set schedules
 
-The **Rules Engine Author** and **Reader** roles don't include it. Grant **Create**, **Read**,
+The **MLC Rules Engine Author** and **Reader** roles don't include it. Grant **Create**, **Read**,
 **Write** and **Append** on **Rule Schedule**, and **Append To** on **Rule**, to whoever may
 schedule rules (*Security Roles*). Without Read, the section shows "You don't have access to rule
 schedules."
@@ -61,16 +61,16 @@ The add-on checks every 15 minutes, so a run starts **within 15 minutes** of its
 
 ## Installing the scheduler add-on
 
-The add-on is a separate solution, `AscentixRulesEngineScheduler`, with one cloud flow, **Rules
+The add-on is a separate solution, `mlc_RulesEngineScheduler`, with one cloud flow, **Rules
 Engine Scheduler**. Every 15 minutes it starts the due runs and drives them to completion.
 
-1. Install the core **Ascentix Rules Engine** solution first (*Installing, Verifying &
+1. Install the core **Rules Engine** solution first (*Installing, Verifying &
    Uninstalling*).
-2. Import the add-on's managed solution, `AscentixRulesEngineScheduler_<version>_managed.zip`
+2. Import the add-on's managed solution, `mlc_RulesEngineScheduler_<version>_managed.zip`
    from the [download page](https://ascentix.ca/power-platform/rules-engine/download), into the
    same environment.
 3. In the maker portal, bind a **Dataverse** connection to its connection reference
-   (`asx_SchedulerDataverse`). Use a **dedicated service account**, so schedules don't depend on
+   (`mlc_SchedulerDataverse`). Use a **dedicated service account**, so schedules don't depend on
    one person's license and **Runs** shows one recognizable caller.
 4. Turn the **Rules Engine Scheduler** flow **On**. It's off until a connection is bound.
 
@@ -103,9 +103,9 @@ The status only reflects whether schedules advance. Enforcement doesn't depend o
 
 Anything that can call the Dataverse Web API on a timer can replace the add-on:
 
-1. Call `asx_StartDueSchedules` (*Custom APIs*). It starts or continues every due schedule (up to
+1. Call `mlc_StartDueSchedules` (*Custom APIs*). It starts or continues every due schedule (up to
    50 per call, about 60 seconds) and returns their run ids in `RunIds`.
-2. For each id, in order, call `asx_ProcessRunPage` until `Done` is `true`.
+2. For each id, in order, call `mlc_ProcessRunPage` until `Done` is `true`.
 3. Repeat on your own interval.
 
 Two callers can run side by side. If they call at the same moment, one call fails and is simply

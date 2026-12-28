@@ -36,7 +36,7 @@ async function fitHeight(page: Page, frame: FrameLocator, min = 900): Promise<vo
   await dismissSignInBar(page);
   await page.waitForTimeout(300);
   const contentHeight = await frame.locator("body").evaluate(() => document.documentElement.scrollHeight);
-  const frameTop = await page.locator("iframe[src*='asx_ruleeditor']").evaluate((el) => el.getBoundingClientRect().top);
+  const frameTop = await page.locator("iframe[src*='mlc_ruleeditor']").evaluate((el) => el.getBoundingClientRect().top);
   await page.setViewportSize({ width: page.viewportSize()!.width, height: Math.max(min, Math.ceil(frameTop + contentHeight + 24)) });
   await page.waitForTimeout(500);
 }
@@ -274,12 +274,12 @@ test("narrow viewport", async ({ page }) => {
   await shoot(page, "02-14-accessibility-responsive-01.png");
 });
 
-// Data updates: no release so far ships one, so these stub asx_ApplyDataUpdates' Status answer for
+// Data updates: no release so far ships one, so these stub mlc_ApplyDataUpdates' Status answer for
 // this page only. Everything else is the deployed Rule Builder on DEV; nothing is applied (Apply
 // mode is refused, and the confirm dialog is cancelled).
 const SAMPLE_UPDATE = { number: 1, title: "Convert action conditions to outcomes" };
 async function stubDataUpdates(page: Page, status: Record<string, unknown>): Promise<void> {
-  await page.route("**/api/data/v9.2/asx_ApplyDataUpdates", async (route) => {
+  await page.route("**/api/data/v9.2/mlc_ApplyDataUpdates", async (route) => {
     if (JSON.parse(route.request().postData() ?? "{}").Mode !== "Status") return route.abort();
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(status) });
   });

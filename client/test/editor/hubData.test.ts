@@ -51,29 +51,29 @@ function port(): WebApiPort {
     unpublishRule: async () => { throw new Error("unused"); },
     retrieveMultipleRecords: async (entity) => {
       if (entity === ENTITY.rule) return { entities: [
-        { asx_ruleid: RULE1, asx_name: "Rule One", asx_tablelogicalname: "account", statuscode: 1,
-          asx_triggers: "1,4", asx_ondemandscope: 2, [LOOKUP.ruleOfTableConfig]: ROOT, modifiedon: "2026-06-20T00:00:00Z",
+        { mlc_ruleid: RULE1, mlc_name: "Rule One", mlc_tablelogicalname: "account", statuscode: 1,
+          mlc_triggers: "1,4", mlc_ondemandscope: 2, [LOOKUP.ruleOfTableConfig]: ROOT, modifiedon: "2026-06-20T00:00:00Z",
           ["_modifiedby_value" + FV]: "A. Chen",
           [LOOKUP.ruleSetOfRule]: "cccccccc-cccc-cccc-cccc-cccccccccccc", [LOOKUP.ruleSetOfRule + FV]: "Finance" },
-        { asx_ruleid: RULE2, asx_name: "Rule Two", asx_tablelogicalname: "contact", statuscode: 753840000,
-          asx_triggers: "1", [LOOKUP.ruleOfTableConfig]: null, modifiedon: "2026-06-19T00:00:00Z" },
+        { mlc_ruleid: RULE2, mlc_name: "Rule Two", mlc_tablelogicalname: "contact", statuscode: 753840000,
+          mlc_triggers: "1", [LOOKUP.ruleOfTableConfig]: null, modifiedon: "2026-06-19T00:00:00Z" },
       ] };
       if (entity === ENTITY.action) return { entities: [
         { [LOOKUP.ruleOfAction]: RULE1 }, { [LOOKUP.ruleOfAction]: RULE1 },
       ] };
       if (entity === ENTITY.tableConfig) return { entities: [
-        { asx_tableconfigid: ROOT, asx_name: "Account tree", asx_tablelogicalname: "account",
-          asx_tableconfigtype: 1, [LOOKUP.parentTableOfConfig]: null, modifiedon: "2026-06-18T00:00:00Z" },
-        { asx_tableconfigid: CHILD, asx_name: "Contact", asx_tablelogicalname: "contact",
-          asx_tableconfigtype: 2, [LOOKUP.parentTableOfConfig]: ROOT, modifiedon: "2026-06-18T00:00:00Z" },
-        { asx_tableconfigid: ROOT2, asx_name: "Lead tree", asx_tablelogicalname: "lead",
-          asx_tableconfigtype: 1, [LOOKUP.parentTableOfConfig]: null, modifiedon: "2026-06-17T00:00:00Z" },
+        { mlc_tableconfigid: ROOT, mlc_name: "Account tree", mlc_tablelogicalname: "account",
+          mlc_tableconfigtype: 1, [LOOKUP.parentTableOfConfig]: null, modifiedon: "2026-06-18T00:00:00Z" },
+        { mlc_tableconfigid: CHILD, mlc_name: "Contact", mlc_tablelogicalname: "contact",
+          mlc_tableconfigtype: 2, [LOOKUP.parentTableOfConfig]: ROOT, modifiedon: "2026-06-18T00:00:00Z" },
+        { mlc_tableconfigid: ROOT2, mlc_name: "Lead tree", mlc_tablelogicalname: "lead",
+          mlc_tableconfigtype: 1, [LOOKUP.parentTableOfConfig]: null, modifiedon: "2026-06-17T00:00:00Z" },
       ] };
       if (entity === ENTITY.ruleSchedule) return { entities: [] };
       if (entity === ENTITY.ruleSet) return { entities: [
-        { asx_rulesetid: "s2", asx_name: "beta", asx_description: "Second", modifiedon: "2026-06-01T00:00:00Z",
-          ["_modifiedby_value" + FV]: "A. Chen", asx_lastimportedfrom: "src.zip", asx_lastimportedon: "2026-05-01T00:00:00Z" },
-        { asx_rulesetid: "s1", asx_name: "Alpha", modifiedon: "2026-06-02T00:00:00Z" },
+        { mlc_rulesetid: "s2", mlc_name: "beta", mlc_description: "Second", modifiedon: "2026-06-01T00:00:00Z",
+          ["_modifiedby_value" + FV]: "A. Chen", mlc_lastimportedfrom: "src.zip", mlc_lastimportedon: "2026-05-01T00:00:00Z" },
+        { mlc_rulesetid: "s1", mlc_name: "Alpha", modifiedon: "2026-06-02T00:00:00Z" },
       ] };
       throw new Error("unexpected " + entity);
     },
@@ -93,7 +93,7 @@ describe("loadHubData", () => {
     expect(r2.rootConfigName).toBeNull();
     expect(r2.modifiedBy).toBeNull();
   });
-  it("returns ruleSets mapped from asx_rulesets, and [] when that query fails", async () => {
+  it("returns ruleSets mapped from mlc_rulesets, and [] when that query fails", async () => {
     const loaded = await loadHubData(port());
     const { ruleSets } = loaded;
     expect(loaded.ruleSetsFailed).toBeUndefined();
@@ -131,8 +131,8 @@ describe("loadHubData", () => {
       },
     };
     const { rules } = await loadHubData(capturing);
-    expect(ruleOptions).toContain("_asx_ruleset_value");
-    expect(ruleOptions).toContain("_asx_draftof_value eq null");
+    expect(ruleOptions).toContain("_mlc_ruleset_value");
+    expect(ruleOptions).toContain("_mlc_draftof_value eq null");
     const r1 = rules.find((r) => r.id === RULE1)!;
     expect(r1.ruleSetId).toBe("cccccccc-cccc-cccc-cccc-cccccccccccc");
     expect(r1.ruleSetName).toBe("Finance");
@@ -140,7 +140,7 @@ describe("loadHubData", () => {
     expect(r2.ruleSetId).toBeNull();
     expect(r2.ruleSetName).toBeNull();
   });
-  it("selects asx_ondemandscope on the rule query and maps RuleListItem.onDemandScope", async () => {
+  it("selects mlc_ondemandscope on the rule query and maps RuleListItem.onDemandScope", async () => {
     let ruleOptions = "";
     const base = port();
     const capturing: WebApiPort = {
@@ -151,25 +151,25 @@ describe("loadHubData", () => {
       },
     };
     const { rules } = await loadHubData(capturing);
-    expect(ruleOptions).toContain("asx_ondemandscope");
+    expect(ruleOptions).toContain("mlc_ondemandscope");
     expect(rules.find((r) => r.id === RULE1)!.onDemandScope).toBe(2);
     expect(rules.find((r) => r.id === RULE2)!.onDemandScope).toBeNull();
   });
 
-  it("has no scheduled rules when the rule has no On asx_ruleschedule row", async () => {
+  it("has no scheduled rules when the rule has no On mlc_ruleschedule row", async () => {
     const { rules } = await loadHubData(port());
     expect(rules.every((r) => !r.scheduled)).toBe(true);
     expect(rules.every((r) => r.scheduleSummary === undefined)).toBe(true);
   });
 
-  it("maps scheduled + scheduleSummary from an On asx_ruleschedule row", async () => {
+  it("maps scheduled + scheduleSummary from an On mlc_ruleschedule row", async () => {
     const base = port();
     const scheduledPort: WebApiPort = {
       ...base,
       retrieveMultipleRecords: async (entity, options) => {
         if (entity === ENTITY.ruleSchedule) return { entities: [
-          { [LOOKUP.ruleOfSchedule]: RULE1, asx_pattern: 4, asx_every: null, asx_timeofday: "09:00",
-            asx_daysofweek: "1,3", asx_dayofmonth: null },
+          { [LOOKUP.ruleOfSchedule]: RULE1, mlc_pattern: 4, mlc_every: null, mlc_timeofday: "09:00",
+            mlc_daysofweek: "1,3", mlc_dayofmonth: null },
         ] };
         return base.retrieveMultipleRecords(entity, options);
       },
@@ -189,7 +189,7 @@ describe("loadHubData", () => {
     const failingPort: WebApiPort = {
       ...base,
       retrieveMultipleRecords: async (entity, options) => {
-        if (entity === ENTITY.ruleSchedule) throw new Error("asx_ruleschedule does not exist");
+        if (entity === ENTITY.ruleSchedule) throw new Error("mlc_ruleschedule does not exist");
         return base.retrieveMultipleRecords(entity, options);
       },
     };
@@ -200,7 +200,7 @@ describe("loadHubData", () => {
     expect(truncated).toBe(false);
   });
 
-  it("selects asx_on eq true and the pattern fields on the schedule query", async () => {
+  it("selects mlc_on eq true and the pattern fields on the schedule query", async () => {
     let scheduleOptions = "";
     const base = port();
     const capturing: WebApiPort = {
@@ -211,9 +211,9 @@ describe("loadHubData", () => {
       },
     };
     await loadHubData(capturing);
-    expect(scheduleOptions).toContain("asx_on eq true");
+    expect(scheduleOptions).toContain("mlc_on eq true");
     expect(scheduleOptions).toContain(LOOKUP.ruleOfSchedule);
-    expect(scheduleOptions).toContain("asx_pattern");
+    expect(scheduleOptions).toContain("mlc_pattern");
   });
 
   it("assembles configs (roots only) with node and used-by counts", async () => {
@@ -257,19 +257,19 @@ describe("retrieveAll (nextLink paging)", () => {
   }
 
   it("follows nextLink to exhaustion and concatenates every page", async () => {
-    const r = await retrieveAll(pagedPort(3), "asx_rule", "?$select=x");
+    const r = await retrieveAll(pagedPort(3), "mlc_rule", "?$select=x");
     expect(r.entities.map((e: any) => e.n)).toEqual([1, 2, 3]);
     expect(r.truncated).toBe(false);
   });
 
   it("single page needs no follow and is not truncated", async () => {
-    const r = await retrieveAll(pagedPort(1), "asx_rule", "?$select=x");
+    const r = await retrieveAll(pagedPort(1), "mlc_rule", "?$select=x");
     expect(r.entities.length).toBe(1);
     expect(r.truncated).toBe(false);
   });
 
   it("stops at the page ceiling and flags truncation instead of looping", async () => {
-    const r = await retrieveAll(pagedPort(Number.MAX_SAFE_INTEGER), "asx_rule", "?$select=x");
+    const r = await retrieveAll(pagedPort(Number.MAX_SAFE_INTEGER), "mlc_rule", "?$select=x");
     expect(r.entities.length).toBe(MAX_PAGES);
     expect(r.truncated).toBe(true);
   });
@@ -315,7 +315,7 @@ describe("loadSchedulerStatus", () => {
   });
 
   it("reports the last-seen timestamp from the (single) status row", async () => {
-    const status = await loadSchedulerStatus(statusPort([{ asx_lastseenon: "2026-09-29T12:00:00Z" }]));
+    const status = await loadSchedulerStatus(statusPort([{ mlc_lastseenon: "2026-09-29T12:00:00Z" }]));
     expect(status).toEqual({ lastSeenOn: "2026-09-29T12:00:00Z", installed: true });
   });
 });
@@ -362,7 +362,7 @@ describe("schedulerChip", () => {
 
 describe("loadHubData · published rules at scale", () => {
   // An org with more published rules than Dataverse's 100 concurrent requests: one
-  // asx_ReadPublishedRule per rule, all at once, failed the whole hub.
+  // mlc_ReadPublishedRule per rule, all at once, failed the whole hub.
   it("reads 120 published definitions in 5 bulk revision queries, with no per-rule requests", async () => {
     const n = 120;
     const id = (i: number) => `${String(i).padStart(8, "0")}-0000-0000-0000-000000000000`;
@@ -374,16 +374,16 @@ describe("loadHubData · published rules at scale", () => {
       readPublishedRule,
       retrieveMultipleRecords: async (entity, options) => {
         if (entity === ENTITY.rule) return { entities: Array.from({ length: n }, (_, i) => ({
-          asx_ruleid: id(i), asx_name: `Row name ${i}`, asx_tablelogicalname: "account", statuscode: 753840000,
-          asx_triggers: "1", _asx_publishedrevision_value: rev(i), modifiedon: "2026-10-01T00:00:00Z" })) };
-        if (entity === "asx_rulerevision") {
+          mlc_ruleid: id(i), mlc_name: `Row name ${i}`, mlc_tablelogicalname: "account", statuscode: 753840000,
+          mlc_triggers: "1", _mlc_publishedrevision_value: rev(i), modifiedon: "2026-10-01T00:00:00Z" })) };
+        if (entity === "mlc_rulerevision") {
           revisionQueries.push(options ?? "");
           const ids = [...(options ?? "").matchAll(/'([0-9-]{36})'/g)].map((m) => m[1]);
           return { entities: ids.map((r) => {
             const i = Number(r.slice(0, 8));
             // Rule 7's revision doesn't parse: that rule falls back to its own row.
             const definition = i === 7 ? "{not json" : publishedDefinition.split(publishedRuleId).join(id(i));
-            return { asx_rulerevisionid: r, asx_definition: definition };
+            return { mlc_rulerevisionid: r, mlc_definition: definition };
           }) };
         }
         if (entity === ENTITY.action || entity === ENTITY.tableConfig || entity === ENTITY.ruleSchedule) return { entities: [] };
@@ -406,22 +406,22 @@ describe("loadHubData · draft rows", () => {
   it("a rule's working draft row never replaces its stable row in the hub", async () => {
     const DRAFT = "dddddddd-dddd-dddd-dddd-dddddddddddd";
     let ruleOptions = "";
-    const stable = { asx_ruleid: RULE1, asx_name: "Rule One", asx_tablelogicalname: "account", statuscode: 1,
-      asx_triggers: "1", modifiedon: "2026-10-01T00:00:00Z", _asx_draftof_value: null,
+    const stable = { mlc_ruleid: RULE1, mlc_name: "Rule One", mlc_tablelogicalname: "account", statuscode: 1,
+      mlc_triggers: "1", modifiedon: "2026-10-01T00:00:00Z", _mlc_draftof_value: null,
       [LOOKUP.ruleSetOfRule]: "cccccccc-cccc-cccc-cccc-cccccccccccc", [LOOKUP.ruleSetOfRule + FV]: "Finance" };
-    const draft = { asx_ruleid: DRAFT, asx_name: "Rule One", asx_tablelogicalname: "account", statuscode: 1,
-      asx_triggers: "1", modifiedon: "2026-10-02T00:00:00Z", _asx_draftof_value: RULE1, [LOOKUP.ruleSetOfRule]: null };
+    const draft = { mlc_ruleid: DRAFT, mlc_name: "Rule One", mlc_tablelogicalname: "account", statuscode: 1,
+      mlc_triggers: "1", modifiedon: "2026-10-02T00:00:00Z", _mlc_draftof_value: RULE1, [LOOKUP.ruleSetOfRule]: null };
     const base = port();
     const api: WebApiPort = {
       ...base,
       retrieveMultipleRecords: async (entity, options) => {
         if (entity !== ENTITY.rule) return base.retrieveMultipleRecords(entity, options);
         ruleOptions = options ?? "";
-        return { entities: ruleOptions.includes("_asx_draftof_value eq null") ? [stable] : [draft, stable] };
+        return { entities: ruleOptions.includes("_mlc_draftof_value eq null") ? [stable] : [draft, stable] };
       },
     };
     const { rules } = await loadHubData(api);
-    expect(ruleOptions).toContain("$filter=_asx_draftof_value eq null");
+    expect(ruleOptions).toContain("$filter=_mlc_draftof_value eq null");
     expect(rules.map((r) => r.id)).toEqual([RULE1]);
     expect(rules[0].ruleSetId).toBe("cccccccc-cccc-cccc-cccc-cccccccccccc");
     expect(rules[0].ruleSetName).toBe("Finance");
@@ -437,10 +437,10 @@ describe("loadHubData · rule set on a published rule", () => {
       ...port(),
       retrieveMultipleRecords: async (entity) => {
         if (entity === ENTITY.rule) return { entities: [{
-          asx_ruleid: publishedRuleId, asx_name: "Row name", asx_tablelogicalname: "account", statuscode: 753840000,
-          asx_triggers: "1", _asx_publishedrevision_value: rev, modifiedon: "2026-10-01T00:00:00Z",
+          mlc_ruleid: publishedRuleId, mlc_name: "Row name", mlc_tablelogicalname: "account", statuscode: 753840000,
+          mlc_triggers: "1", _mlc_publishedrevision_value: rev, modifiedon: "2026-10-01T00:00:00Z",
           [LOOKUP.ruleSetOfRule]: "cccccccc-cccc-cccc-cccc-cccccccccccc", [LOOKUP.ruleSetOfRule + FV]: "Finance" }] };
-        if (entity === "asx_rulerevision") return { entities: [{ asx_rulerevisionid: rev, asx_definition: publishedDefinition }] };
+        if (entity === "mlc_rulerevision") return { entities: [{ mlc_rulerevisionid: rev, mlc_definition: publishedDefinition }] };
         if (entity === ENTITY.action || entity === ENTITY.tableConfig || entity === ENTITY.ruleSchedule) return { entities: [] };
         throw new Error("unexpected " + entity);
       },

@@ -7,16 +7,16 @@ import { hubDeepLink } from "./devHelpers";
 // hub SearchBox first so a uniquely-named ZZ fixture is immune to paging (page size 10).
 
 export function editorFrame(page: Page): FrameLocator {
-  return page.frameLocator("iframe[src*='asx_ruleeditor']");
+  return page.frameLocator("iframe[src*='mlc_ruleeditor']");
 }
 
 // The real Frame (not a FrameLocator), needed for evaluate()-based work.
 // Match on the URL PATH: the top main.aspx frame's QUERY also contains
-// "asx_ruleeditor" (webresourceName=…), so a substring test on the full URL
+// "mlc_ruleeditor" (webresourceName=…), so a substring test on the full URL
 // grabs the wrong frame and evaluate() then mutates main.aspx itself.
 export function getEditorFrame(page: Page): Frame {
   const f = page.frames().find((fr) => {
-    try { return new URL(fr.url()).pathname.includes("asx_ruleeditor"); } catch { return false; }
+    try { return new URL(fr.url()).pathname.includes("mlc_ruleeditor"); } catch { return false; }
   });
   if (!f) throw new Error("Editor frame not found — did the hub load?");
   return f;
@@ -228,7 +228,7 @@ export async function pickValueSource(frame: FrameLocator, label: string): Promi
 // The condition panel's collapsed "More" section holds the Condition name. Its header button is
 // named "More" plus, while collapsed, its summary ("Name: automatic" / "Name: <name>"); the
 // pattern keeps it clear of "More actions", "More run options" and the "More info: …" tips.
-// Open state persists per tab session (sessionStorage asx.inspector.condition-more), so only
+// Open state persists per tab session (sessionStorage mlc.inspector.condition-more), so only
 // click when it isn't already open.
 export async function openConditionMore(frame: FrameLocator): Promise<void> {
   const header = frame.getByRole("button", { name: /^More(\s*Name:.*)?$/ });

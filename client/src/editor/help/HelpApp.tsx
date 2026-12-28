@@ -10,7 +10,7 @@ import { viewHref } from "../ui/router";
 // Problems are reported on the public issue tracker, which is the single tracker for
 // the project. Opened in a new tab so an in-progress rule edit is never discarded.
 export const REPORT_PROBLEM_URL =
-  "https://github.com/ascentix-software/Ascentix-Rules-Engine/issues";
+  "https://github.com/Matt-LaCasse/Rules-Engine/issues";
 
 function slugFromUrl(): string {
   const p = new URLSearchParams(window.location.search).get("page");

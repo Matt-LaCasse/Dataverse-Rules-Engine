@@ -14,8 +14,8 @@ value (``load_env`` uses setdefault), so the script can be pointed at another or
 Tier-C trial org) without editing .env:
     DATAVERSE_URL=https://<org>.crm3.dynamics.com/ python scripts/sample-app/create-schema.py
 
-Everything lands in the ``RulesEngineSampleApp`` solution (publisher ``ascentixsample``, prefix
-``sample``) — never in ``AscentixRulesEngine`` (fixture schema must not ship).
+Everything lands in the ``RulesEngineSampleApp`` solution (publisher ``mlcsample``, prefix
+``sample``) — never in ``mlc_RulesEngine`` (fixture schema must not ship).
 """
 import os
 import sys
@@ -47,8 +47,8 @@ def ensure_publisher():
         print(f"[skip] publisher (prefix sample) {pid}")
         return pid
     pid = post("publishers", {
-        "uniquename": "ascentixsample",
-        "friendlyname": "Ascentix Sample",
+        "uniquename": "mlcsample",
+        "friendlyname": "MLC Sample",
         "customizationprefix": "sample",
         "customizationoptionvalueprefix": 20000,
     }, solution=False)

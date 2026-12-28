@@ -4,7 +4,7 @@
   "publisher": "AscentixSoftware",
   "version": "0.1.1",
   "name": "Rules Transport Tasks",
-  "description": "Export and import Ascentix Rules Engine rules between Dataverse environments from Azure Pipelines.",
+  "description": "Export and import Rules Engine rules between Dataverse environments from Azure Pipelines.",
   "public": true,
   "categories": [
     "Azure Pipelines"
@@ -36,15 +36,15 @@
       "uri": "https://ascentix.ca/power-platform/rules-engine"
     },
     "support": {
-      "uri": "https://github.com/ascentix-software/Ascentix-Rules-Engine/issues"
+      "uri": "https://github.com/Matt-LaCasse/Rules-Engine/issues"
     },
     "license": {
-      "uri": "https://github.com/ascentix-software/Ascentix-Rules-Engine/blob/main/LICENSE"
+      "uri": "https://github.com/Matt-LaCasse/Rules-Engine/blob/main/LICENSE"
     }
   },
   "repository": {
     "type": "git",
-    "uri": "https://github.com/ascentix-software/Ascentix-Rules-Engine"
+    "uri": "https://github.com/Matt-LaCasse/Rules-Engine"
   },
   "files": [
     {

@@ -27,12 +27,12 @@ import {
 // So this spec authors both actions in the browser and then asks the FORM whether they worked.
 //
 // What that measures against DEV today, and what this spec therefore holds:
-//   * SetRequired with the switch toggled ON  -> asx_valuebool = true,  applies correctly.
-//   * SetVisible with the switch left at its default OFF -> asx_valuebool = NULL, and the field
+//   * SetRequired with the switch toggled ON  -> mlc_valuebool = true,  applies correctly.
+//   * SetVisible with the switch left at its default OFF -> mlc_valuebool = NULL, and the field
 //     stays VISIBLE through 45s of polling. The rule saves, validates, publishes, and does
 //     nothing.
 // `reducer.ts:29` starts an action at `value: null`; the Switch (`checked={!!action.value}`) only
-// patches on a user toggle; `diff.ts:72` maps `asx_valuebool: a.value` straight through. So the
+// patches on a user toggle; `diff.ts:72` maps `mlc_valuebool: a.value` straight through. So the
 // editor cannot express "hide a field" (the single most common form action) at all.
 
 // Poll a form-state read THROUGH a transient missing control.
@@ -151,21 +151,21 @@ test("SetVisible and SetRequired authored in the editor actually change the live
     const actions = await api.retrieveMultipleRecords(
       ENTITY_SET.action,
       `?$filter=${LOOKUP.ruleOfAction} eq ${rule.ruleId}` +
-      `&$select=asx_actiontype,asx_targetcolumn,asx_valuebool,asx_ruleactionid&$orderby=asx_order asc`,
+      `&$select=mlc_actiontype,mlc_targetcolumn,mlc_valuebool,mlc_ruleactionid&$orderby=mlc_order asc`,
     );
     expect(actions.entities.length).toBe(2);
     const [hide, require_] = actions.entities as Record<string, unknown>[];
-    expect(hide.asx_actiontype).toBe(1); // SetVisible
-    expect(hide.asx_targetcolumn).toBe(VISIBLE_COL);
-    expect(require_.asx_actiontype).toBe(2); // SetRequired
-    expect(require_.asx_targetcolumn).toBe(REQUIRED_COL);
-    expect(require_.asx_valuebool).toBe(true);
+    expect(hide.mlc_actiontype).toBe(1); // SetVisible
+    expect(hide.mlc_targetcolumn).toBe(VISIBLE_COL);
+    expect(require_.mlc_actiontype).toBe(2); // SetRequired
+    expect(require_.mlc_targetcolumn).toBe(REQUIRED_COL);
+    expect(require_.mlc_valuebool).toBe(true);
 
     // When (fires-when tree): each action is a root ALL with one test, "the outcome is true" (the old On Match).
     const [outcome] = await outcomesOf(rule.ruleId);
     expect(outcome, "the editor persisted no outcome").toBeTruthy();
     for (const action of [hide, require_]) {
-      const firesWhen = await readFiresWhen(String(action.asx_ruleactionid));
+      const firesWhen = await readFiresWhen(String(action.mlc_ruleactionid));
       expect(firesWhen.groups.length).toBe(1);
       expect(firesWhen.groups[0].op).toBe(1); // ALL
       expect(firesWhen.tests.length).toBe(1);
@@ -175,7 +175,7 @@ test("SetVisible and SetRequired authored in the editor actually change the live
 
     // The untouched-switch case: FALSE must be persisted, not null (see the header). Today this
     // reads null, and the form assertions below then measure the consequence.
-    expect(hide.asx_valuebool, "SetVisible 'hide' persisted a null value instead of false").toBe(false);
+    expect(hide.mlc_valuebool, "SetVisible 'hide' persisted a null value instead of false").toBe(false);
 
     // ---- And the live form obeys both -----------------------------------------------------
     // On a FRESH page in the same context (same storage state, so no re-login). Navigating the

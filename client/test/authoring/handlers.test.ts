@@ -3,101 +3,101 @@ import { createMockXrm } from "../mockXrm";
 import { GRID } from "../../src/authoring/visibility";
 import { applyMap, registerCondition, registerAction, registerTableConfig } from "../../src/authoring/index";
 
-// asx_conditiontype: FieldComparison=1, RowCount=2, RegexMatch=3
-// asx_comparisonvaluesource: Literal=1, FieldReference=2
-// asx_actiontype: SetVisible=1, SetRequired=2, ShowMessage=3, Block=4, CreateRecord=5
-// asx_tableconfigtype: RootTable=1, LookupTable=2, ChildTable=3
+// mlc_conditiontype: FieldComparison=1, RowCount=2, RegexMatch=3
+// mlc_comparisonvaluesource: Literal=1, FieldReference=2
+// mlc_actiontype: SetVisible=1, SetRequired=2, ShowMessage=3, Block=4, CreateRecord=5
+// mlc_tableconfigtype: RootTable=1, LookupTable=2, ChildTable=3
 
 describe("applyMap", () => {
   it("applies controls + sections through the adapter", () => {
-    const xrm = createMockXrm({ tableLogicalName: "asx_rulecondition", recordId: null,
+    const xrm = createMockXrm({ tableLogicalName: "mlc_rulecondition", recordId: null,
       sections: ["comparison", "rowcount"],
-      attributes: { asx_minexpectedrows: { type: "integer", value: null, control: true } } });
-    applyMap(xrm, { controls: { asx_minexpectedrows: false }, sections: { rowcount: false } });
-    expect(xrm.getControlVisible("asx_minexpectedrows")).toBe(false);
+      attributes: { mlc_minexpectedrows: { type: "integer", value: null, control: true } } });
+    applyMap(xrm, { controls: { mlc_minexpectedrows: false }, sections: { rowcount: false } });
+    expect(xrm.getControlVisible("mlc_minexpectedrows")).toBe(false);
     expect(xrm.sectionVisibility().rowcount).toBe(false);
   });
 });
 
 describe("registerCondition", () => {
   it("applies on load and re-applies on driving-field change", () => {
-    const xrm = createMockXrm({ tableLogicalName: "asx_rulecondition", recordId: null,
+    const xrm = createMockXrm({ tableLogicalName: "mlc_rulecondition", recordId: null,
       sections: ["comparison", "rowcount"],
       attributes: {
-        asx_conditiontype: { type: "optionset", value: 2, control: true },          // RowCount=2
-        asx_comparisonvaluesource: { type: "optionset", value: 1, control: true },  // Literal=1
-        asx_minexpectedrows: { type: "integer", value: null, control: true },
-        asx_comparisoncolumn: { type: "string", value: null, control: true },
+        mlc_conditiontype: { type: "optionset", value: 2, control: true },          // RowCount=2
+        mlc_comparisonvaluesource: { type: "optionset", value: 1, control: true },  // Literal=1
+        mlc_minexpectedrows: { type: "integer", value: null, control: true },
+        mlc_comparisoncolumn: { type: "string", value: null, control: true },
       } });
     registerCondition(xrm);
-    expect(xrm.getControlVisible("asx_minexpectedrows")).toBe(true);   // RowCount on load
-    (xrm as any).__setValue("asx_conditiontype", 1);                   // FieldComparison=1
-    xrm.fireOnChange("asx_conditiontype");
-    expect(xrm.getControlVisible("asx_minexpectedrows")).toBe(false);  // recomputed
-    expect(xrm.getControlVisible("asx_comparisoncolumn")).toBe(true);
+    expect(xrm.getControlVisible("mlc_minexpectedrows")).toBe(true);   // RowCount on load
+    (xrm as any).__setValue("mlc_conditiontype", 1);                   // FieldComparison=1
+    xrm.fireOnChange("mlc_conditiontype");
+    expect(xrm.getControlVisible("mlc_minexpectedrows")).toBe(false);  // recomputed
+    expect(xrm.getControlVisible("mlc_comparisoncolumn")).toBe(true);
   });
 
   // Contract-locking test: numeric getValue() drives visibility correctly end-to-end.
   // This ensures the regression (string label comparison) cannot silently re-appear.
   it("numeric optionset value drives correct visibility (contract lock)", () => {
-    const xrm = createMockXrm({ tableLogicalName: "asx_rulecondition", recordId: null,
+    const xrm = createMockXrm({ tableLogicalName: "mlc_rulecondition", recordId: null,
       sections: ["comparison", "rowcount"],
       attributes: {
-        asx_conditiontype: { type: "optionset", value: 1, control: true },          // FieldComparison=1
-        asx_comparisonvaluesource: { type: "optionset", value: 2, control: true },  // FieldReference=2
-        asx_comparisoncolumn: { type: "string", value: null, control: true },
-        asx_comparisonoperator: { type: "optionset", value: null, control: true },
-        asx_comparisonvalue: { type: "string", value: null, control: true },
-        asx_comparisonvaluecolumn: { type: "string", value: null, control: true },
-        asx_comparisonvaluenode: { type: "string", value: null, control: true },
-        asx_minexpectedrows: { type: "integer", value: null, control: true },
-        asx_maxexpectedrows: { type: "integer", value: null, control: true },
+        mlc_conditiontype: { type: "optionset", value: 1, control: true },          // FieldComparison=1
+        mlc_comparisonvaluesource: { type: "optionset", value: 2, control: true },  // FieldReference=2
+        mlc_comparisoncolumn: { type: "string", value: null, control: true },
+        mlc_comparisonoperator: { type: "optionset", value: null, control: true },
+        mlc_comparisonvalue: { type: "string", value: null, control: true },
+        mlc_comparisonvaluecolumn: { type: "string", value: null, control: true },
+        mlc_comparisonvaluenode: { type: "string", value: null, control: true },
+        mlc_minexpectedrows: { type: "integer", value: null, control: true },
+        mlc_maxexpectedrows: { type: "integer", value: null, control: true },
       } });
     registerCondition(xrm);
     // FieldComparison+FieldReference: comparison section visible, ref controls visible
     expect(xrm.sectionVisibility().comparison).toBe(true);
     expect(xrm.sectionVisibility().rowcount).toBe(false);
-    expect(xrm.getControlVisible("asx_comparisoncolumn")).toBe(true);
-    expect(xrm.getControlVisible("asx_comparisonvalue")).toBe(false);     // ref overrides
-    expect(xrm.getControlVisible("asx_comparisonvaluecolumn")).toBe(true);
-    expect(xrm.getControlVisible("asx_comparisonvaluenode")).toBe(true);
-    expect(xrm.getControlVisible("asx_minexpectedrows")).toBe(false);
+    expect(xrm.getControlVisible("mlc_comparisoncolumn")).toBe(true);
+    expect(xrm.getControlVisible("mlc_comparisonvalue")).toBe(false);     // ref overrides
+    expect(xrm.getControlVisible("mlc_comparisonvaluecolumn")).toBe(true);
+    expect(xrm.getControlVisible("mlc_comparisonvaluenode")).toBe(true);
+    expect(xrm.getControlVisible("mlc_minexpectedrows")).toBe(false);
   });
 });
 
 describe("registerAction", () => {
   it("applies on load and recomputes on actiontype change", () => {
-    const xrm = createMockXrm({ tableLogicalName: "asx_ruleaction", recordId: null, sections: [],
+    const xrm = createMockXrm({ tableLogicalName: "mlc_ruleaction", recordId: null, sections: [],
       attributes: {
-        asx_actiontype: { type: "optionset", value: 3, control: true },  // ShowMessage=3
-        asx_message: { type: "string", value: null, control: true },
-        asx_targettable: { type: "lookup", value: null, control: true },
+        mlc_actiontype: { type: "optionset", value: 3, control: true },  // ShowMessage=3
+        mlc_message: { type: "string", value: null, control: true },
+        mlc_targettable: { type: "lookup", value: null, control: true },
       } });
     registerAction(xrm);
-    expect(xrm.getControlVisible("asx_message")).toBe(true);       // ShowMessage
-    expect(xrm.getControlVisible("asx_targettable")).toBe(false);
-    (xrm as any).__setValue("asx_actiontype", 5);                  // CreateRecord=5
-    xrm.fireOnChange("asx_actiontype");
-    expect(xrm.getControlVisible("asx_targettable")).toBe(true);   // recomputed
-    expect(xrm.getControlVisible("asx_message")).toBe(false);
+    expect(xrm.getControlVisible("mlc_message")).toBe(true);       // ShowMessage
+    expect(xrm.getControlVisible("mlc_targettable")).toBe(false);
+    (xrm as any).__setValue("mlc_actiontype", 5);                  // CreateRecord=5
+    xrm.fireOnChange("mlc_actiontype");
+    expect(xrm.getControlVisible("mlc_targettable")).toBe(true);   // recomputed
+    expect(xrm.getControlVisible("mlc_message")).toBe(false);
   });
 });
 
 describe("registerTableConfig", () => {
   it("applies on load and recomputes on tableconfigtype change", () => {
-    const xrm = createMockXrm({ tableLogicalName: "asx_tableconfig", recordId: null, sections: [],
+    const xrm = createMockXrm({ tableLogicalName: "mlc_tableconfig", recordId: null, sections: [],
       attributes: {
-        asx_tableconfigtype: { type: "optionset", value: 2, control: true },  // LookupTable=2
-        asx_lookupcolumnlogicalname: { type: "string", value: null, control: true },
-        asx_childlinkfield: { type: "string", value: null, control: true },
+        mlc_tableconfigtype: { type: "optionset", value: 2, control: true },  // LookupTable=2
+        mlc_lookupcolumnlogicalname: { type: "string", value: null, control: true },
+        mlc_childlinkfield: { type: "string", value: null, control: true },
       } });
     registerTableConfig(xrm);
-    expect(xrm.getControlVisible("asx_lookupcolumnlogicalname")).toBe(true);  // LookupTable
-    expect(xrm.getControlVisible("asx_childlinkfield")).toBe(false);
-    (xrm as any).__setValue("asx_tableconfigtype", 3);                        // ChildTable=3
-    xrm.fireOnChange("asx_tableconfigtype");
-    expect(xrm.getControlVisible("asx_childlinkfield")).toBe(true);  // recomputed
-    expect(xrm.getControlVisible("asx_lookupcolumnlogicalname")).toBe(false);
+    expect(xrm.getControlVisible("mlc_lookupcolumnlogicalname")).toBe(true);  // LookupTable
+    expect(xrm.getControlVisible("mlc_childlinkfield")).toBe(false);
+    (xrm as any).__setValue("mlc_tableconfigtype", 3);                        // ChildTable=3
+    xrm.fireOnChange("mlc_tableconfigtype");
+    expect(xrm.getControlVisible("mlc_childlinkfield")).toBe(true);  // recomputed
+    expect(xrm.getControlVisible("mlc_lookupcolumnlogicalname")).toBe(false);
   });
 });
 
@@ -107,14 +107,14 @@ describe("registerTableConfig", () => {
 // which is meaningless without an attribute, stays gated on hasAttribute.
 describe("attribute-less controls (subgrids)", () => {
   const conditionForm = (conditionType: number) =>
-    createMockXrm({ tableLogicalName: "asx_rulecondition", recordId: null,
+    createMockXrm({ tableLogicalName: "mlc_rulecondition", recordId: null,
       sections: ["comparison", "rowcount"],
       controlsWithoutAttributes: [GRID.conditionSearchCriteria],
       attributes: {
-        asx_conditiontype: { type: "optionset", value: conditionType, control: true },
-        asx_comparisonvaluesource: { type: "optionset", value: 1, control: true },
-        asx_minexpectedrows: { type: "integer", value: null, control: true },
-        asx_comparisoncolumn: { type: "string", value: null, control: true },
+        mlc_conditiontype: { type: "optionset", value: conditionType, control: true },
+        mlc_comparisonvaluesource: { type: "optionset", value: 1, control: true },
+        mlc_minexpectedrows: { type: "integer", value: null, control: true },
+        mlc_comparisoncolumn: { type: "string", value: null, control: true },
       } });
 
   it("the mock reports a subgrid as a control with no attribute", () => {
@@ -139,24 +139,24 @@ describe("attribute-less controls (subgrids)", () => {
     const xrm = conditionForm(3);
     registerCondition(xrm);
     expect(xrm.getControlVisible(GRID.conditionSearchCriteria)).toBe(false);
-    (xrm as any).__setValue("asx_conditiontype", 2);   // RowCount=2
-    xrm.fireOnChange("asx_conditiontype");
+    (xrm as any).__setValue("mlc_conditiontype", 2);   // RowCount=2
+    xrm.fireOnChange("mlc_conditiontype");
     expect(xrm.getControlVisible(GRID.conditionSearchCriteria)).toBe(true);
   });
 
   it("never writes a required level for a control that has no attribute", () => {
-    const xrm = createMockXrm({ tableLogicalName: "asx_rulecondition", recordId: null,
+    const xrm = createMockXrm({ tableLogicalName: "mlc_rulecondition", recordId: null,
       sections: [], controlsWithoutAttributes: [GRID.conditionSearchCriteria],
-      attributes: { asx_minexpectedrows: { type: "integer", value: null, control: true } } });
+      attributes: { mlc_minexpectedrows: { type: "integer", value: null, control: true } } });
     const spy = vi.spyOn(xrm, "setRequiredLevel");
     applyMap(xrm, {
       controls: { [GRID.conditionSearchCriteria]: true },
       sections: {},
-      required: { [GRID.conditionSearchCriteria]: true, asx_minexpectedrows: true },
+      required: { [GRID.conditionSearchCriteria]: true, mlc_minexpectedrows: true },
     });
     // the real attribute is set; the subgrid is skipped entirely
-    expect(spy.mock.calls).toEqual([["asx_minexpectedrows", "required"]]);
-    expect(xrm.getRequiredLevel("asx_minexpectedrows")).toBe("required");
+    expect(spy.mock.calls).toEqual([["mlc_minexpectedrows", "required"]]);
+    expect(xrm.getRequiredLevel("mlc_minexpectedrows")).toBe("required");
     // ...while its visibility still gets applied
     expect(xrm.getControlVisible(GRID.conditionSearchCriteria)).toBe(true);
   });

@@ -146,7 +146,7 @@ const SAMPLE: RuleGraph = {
       isActive: true, localizedMessages: [] },
     { id: "a4", name: "", order: 4, actionType: "UpdateRecord", firesWhen: always(), targetColumn: null,
       targetTable: null, targetNodeId: "root", message: null,
-      fieldMapping: '{"asx_needsreview": true}', value: null, applyInverseWhenNotFired: null,
+      fieldMapping: '{"mlc_needsreview": true}', value: null, applyInverseWhenNotFired: null,
       severity: null, isActive: true, localizedMessages: [] },
   ],
 };
@@ -181,7 +181,7 @@ const TC_USAGE = {
 };
 
 const host = document.getElementById("root");
-// ?view=help: the docs viewer. Screenshots load from /WebResources/asx_/docs/images/ on the
+// ?view=help: the docs viewer. Screenshots load from /WebResources/mlc_/docs/images/ on the
 // server serving this page (copy docs/guide/images there).
 if (host && new URLSearchParams(location.search).get("view") === "help") {
   createRoot(host).render(<HelpApp getClientUrl={() => ""} />);

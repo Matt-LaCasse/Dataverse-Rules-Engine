@@ -10,7 +10,7 @@ const status = (done: boolean, latestStatus?: number) => ({
 
 describe("data update driver", () => {
   it("parses an item-failed error's token, even when wrapped", () => {
-    expect(parseItemFailure("Wrapped: asx_ApplyDataUpdates:item-failed:1/abc-1:It broke: badly"))
+    expect(parseItemFailure("Wrapped: mlc_ApplyDataUpdates:item-failed:1/abc-1:It broke: badly"))
       .toEqual({ item: "1/abc-1", message: "It broke: badly" });
     expect(parseItemFailure("Something else")).toBeNull();
   });
@@ -18,7 +18,7 @@ describe("data update driver", () => {
   it("calls Apply until done and re-calls with a failed item", async () => {
     const api = { applyDataUpdates: vi.fn()
       .mockResolvedValueOnce(status(false))
-      .mockRejectedValueOnce(new Error("asx_ApplyDataUpdates:item-failed:1/i2:boom"))
+      .mockRejectedValueOnce(new Error("mlc_ApplyDataUpdates:item-failed:1/i2:boom"))
       .mockResolvedValueOnce(status(false))
       .mockResolvedValueOnce(status(true)) };
     const progress = vi.fn();
@@ -31,7 +31,7 @@ describe("data update driver", () => {
 
   it("keeps sending a retry until a call succeeds", async () => {
     const api = { applyDataUpdates: vi.fn()
-      .mockRejectedValueOnce(new Error("asx_ApplyDataUpdates:item-failed:1/i1:boom"))
+      .mockRejectedValueOnce(new Error("mlc_ApplyDataUpdates:item-failed:1/i1:boom"))
       .mockResolvedValueOnce(status(true)) };
     await driveDataUpdates(api, 1, () => {}, new AbortController().signal);
     expect(api.applyDataUpdates).toHaveBeenNthCalledWith(1, "Apply", { retry: 1 });
@@ -40,9 +40,9 @@ describe("data update driver", () => {
 
   it("stops when the same item fails again right after it was reported", async () => {
     const api = { applyDataUpdates: vi.fn()
-      .mockRejectedValueOnce(new Error("asx_ApplyDataUpdates:item-failed:1/i2:boom"))
+      .mockRejectedValueOnce(new Error("mlc_ApplyDataUpdates:item-failed:1/i2:boom"))
       .mockResolvedValueOnce(status(false))
-      .mockRejectedValueOnce(new Error("asx_ApplyDataUpdates:item-failed:1/i2:boom again"))
+      .mockRejectedValueOnce(new Error("mlc_ApplyDataUpdates:item-failed:1/i2:boom again"))
       .mockRejectedValue(new Error("called again")) };
     await expect(driveDataUpdates(api, undefined, () => {}, new AbortController().signal))
       .rejects.toThrow("Data update item 1/i2 keeps failing: boom again");
@@ -51,10 +51,10 @@ describe("data update driver", () => {
 
   it("carries on when an item fails again after other work succeeded", async () => {
     const api = { applyDataUpdates: vi.fn()
-      .mockRejectedValueOnce(new Error("asx_ApplyDataUpdates:item-failed:1/i2:boom"))
+      .mockRejectedValueOnce(new Error("mlc_ApplyDataUpdates:item-failed:1/i2:boom"))
       .mockResolvedValueOnce(status(false))
       .mockResolvedValueOnce(status(false))
-      .mockRejectedValueOnce(new Error("asx_ApplyDataUpdates:item-failed:1/i2:boom"))
+      .mockRejectedValueOnce(new Error("mlc_ApplyDataUpdates:item-failed:1/i2:boom"))
       .mockResolvedValueOnce(status(false))
       .mockResolvedValueOnce(status(true)) };
     const last = await driveDataUpdates(api, undefined, () => {}, new AbortController().signal);

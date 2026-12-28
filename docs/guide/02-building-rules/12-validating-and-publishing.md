@@ -115,7 +115,7 @@ never has shows **Preview**. **Run** (or **Preview on a record…** in **More ru
    rows run in place of the live rule) or **Live vN**. A rule that isn't published previews its
    draft only. With unsaved edits it says *Previews the saved draft. Save to include your latest
    edits.*
-4. Click **Run preview**. Nothing is saved; it's the same evaluation as `asx_RunRules` (*Custom
+4. Click **Run preview**. Nothing is saved; it's the same evaluation as `mlc_RunRules` (*Custom
    APIs*).
 
 | Verdict | Means |

@@ -53,7 +53,7 @@ describe("mock XrmAdapter", () => {
 
   it("tracks section visibility via setSectionVisible", () => {
     const xrm = createMockXrm({
-      tableLogicalName: "asx_rulecondition", recordId: null,
+      tableLogicalName: "mlc_rulecondition", recordId: null,
       attributes: {}, sections: ["comparison", "rowcount"],
     });
     xrm.setSectionVisible("rowcount", false);

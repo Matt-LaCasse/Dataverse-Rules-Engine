@@ -3,7 +3,7 @@
   "id": "2d604db4-5d2e-4e71-89df-fe02d4d52357",
   "name": "RulesTransportImport",
   "friendlyName": "Rules Transport Import",
-  "description": "Imports Ascentix Rules Engine rules from a rule package file into a Dataverse environment.",
+  "description": "Imports Rules Engine rules from a rule package file into a Dataverse environment.",
   "helpMarkDown": "Imports each rule in the package one at a time and reports created, updated, unchanged, conflicting and colliding rules.",
   "category": "Utility",
   "author": "Ascentix",
@@ -22,7 +22,7 @@
       "type": "filePath",
       "label": "Package file",
       "required": true,
-      "helpMarkDown": "The .asxrules.json package to import."
+      "helpMarkDown": "The .rulespackage.json package to import."
     },
     {
       "name": "ruleSets",

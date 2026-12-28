@@ -45,7 +45,7 @@ jobs:
         run: dotnet build ValidationEngine.slnx --configuration Release
 
       - name: Test
-        run: dotnet test tests/Ascentix.RulesEngine.Tests/Ascentix.RulesEngine.Tests.csproj --configuration Release --no-build
+        run: dotnet test tests/MLC.RulesEngine.Tests/MLC.RulesEngine.Tests.csproj --configuration Release --no-build
 
   client:
     runs-on: ubuntu-latest

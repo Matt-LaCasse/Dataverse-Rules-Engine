@@ -210,7 +210,7 @@ describe("reducer — two-state action value", () => {
 
   it("seeds `false` when the action type becomes SetVisible", () => {
     // The inspector's Switch only patches on a toggle, so an untouched (hide) switch must
-    // already carry `false`: a null asx_valuebool makes the applier skip the action.
+    // already carry `false`: a null mlc_valuebool makes the applier skip the action.
     const g = updateAction(addAction(emptyGraph()), "new-1", { actionType: "SetVisible" });
     expect(g.actions[0].value).toBe(false);
   });

@@ -5,7 +5,7 @@ import type { WebApiPort } from "../../src/editor/webapi";
 import { ENTITY } from "../../src/editor/load/odata";
 import { rawRule, rawGroups, rawCondition, rawAction, rawTableConfig } from "./fixtures";
 
-// Raw asx_nodefiltergroup rows (with expanded asx_nodefiltergroup_criterion) mirroring a Web
+// Raw mlc_nodefiltergroup rows (with expanded mlc_nodefiltergroup_criterion) mirroring a Web
 // API response: condition A owns TWO top-level (parentless) groups: one targeting NODE_1 with
 // a nested child group (targeting NODE_2, engine-ignored but persisted per the block's target),
 // the other targeting NODE_3 directly, plus an unrelated root group owned by condition B.
@@ -17,39 +17,39 @@ const NODE_3 = "node-3";
 const VALUE_NODE = "node-ref";
 
 const rootGroupA = {
-  asx_nodefiltergroupid: "grp-root-a",
-  asx_logicaloperator: 1, // And
-  _asx_rulecondition_value: CONDITION_A,
-  _asx_tableconfignode_value: NODE_1,
-  _asx_parentfiltergroup_value: null,
-  asx_nodefiltergroup_criterion: [
+  mlc_nodefiltergroupid: "grp-root-a",
+  mlc_logicaloperator: 1, // And
+  _mlc_rulecondition_value: CONDITION_A,
+  _mlc_tableconfignode_value: NODE_1,
+  _mlc_parentfiltergroup_value: null,
+  mlc_nodefiltergroup_criterion: [
     {
-      asx_nodefiltercriterionid: "crit-root-a",
-      asx_fieldname: "statuscode",
-      asx_operator: "eq",
-      asx_value: "1",
-      asx_comparisonvaluesource: 1,
-      asx_comparisonvaluecolumn: null,
-      _asx_comparisonvaluenode_value: null,
+      mlc_nodefiltercriterionid: "crit-root-a",
+      mlc_fieldname: "statuscode",
+      mlc_operator: "eq",
+      mlc_value: "1",
+      mlc_comparisonvaluesource: 1,
+      mlc_comparisonvaluecolumn: null,
+      _mlc_comparisonvaluenode_value: null,
     },
   ],
 };
 
 const childGroupA = {
-  asx_nodefiltergroupid: "grp-child-a",
-  asx_logicaloperator: 2, // Or
-  _asx_rulecondition_value: CONDITION_A,
-  _asx_tableconfignode_value: NODE_2,
-  _asx_parentfiltergroup_value: "grp-root-a",
-  asx_nodefiltergroup_criterion: [
+  mlc_nodefiltergroupid: "grp-child-a",
+  mlc_logicaloperator: 2, // Or
+  _mlc_rulecondition_value: CONDITION_A,
+  _mlc_tableconfignode_value: NODE_2,
+  _mlc_parentfiltergroup_value: "grp-root-a",
+  mlc_nodefiltergroup_criterion: [
     {
-      asx_nodefiltercriterionid: "crit-child-a",
-      asx_fieldname: "name",
-      asx_operator: "contains",
-      asx_value: null,
-      asx_comparisonvaluesource: 2, // FieldReference
-      asx_comparisonvaluecolumn: "othername",
-      _asx_comparisonvaluenode_value: VALUE_NODE,
+      mlc_nodefiltercriterionid: "crit-child-a",
+      mlc_fieldname: "name",
+      mlc_operator: "contains",
+      mlc_value: null,
+      mlc_comparisonvaluesource: 2, // FieldReference
+      mlc_comparisonvaluecolumn: "othername",
+      _mlc_comparisonvaluenode_value: VALUE_NODE,
     },
   ],
 };
@@ -57,88 +57,88 @@ const childGroupA = {
 // A SECOND top-level group owned by condition A, targeting a different node. This is the
 // multi-node-filter case: the bug (only one root kept) must not regress.
 const rootGroup2A = {
-  asx_nodefiltergroupid: "grp-root2-a",
-  asx_logicaloperator: 1,
-  _asx_rulecondition_value: CONDITION_A,
-  _asx_tableconfignode_value: NODE_3,
-  _asx_parentfiltergroup_value: null,
-  asx_nodefiltergroup_criterion: [
+  mlc_nodefiltergroupid: "grp-root2-a",
+  mlc_logicaloperator: 1,
+  _mlc_rulecondition_value: CONDITION_A,
+  _mlc_tableconfignode_value: NODE_3,
+  _mlc_parentfiltergroup_value: null,
+  mlc_nodefiltergroup_criterion: [
     {
-      asx_nodefiltercriterionid: "crit-root2-a",
-      asx_fieldname: "amount",
-      asx_operator: "gt",
-      asx_value: "50",
-      asx_comparisonvaluesource: 1,
-      asx_comparisonvaluecolumn: null,
-      _asx_comparisonvaluenode_value: null,
+      mlc_nodefiltercriterionid: "crit-root2-a",
+      mlc_fieldname: "amount",
+      mlc_operator: "gt",
+      mlc_value: "50",
+      mlc_comparisonvaluesource: 1,
+      mlc_comparisonvaluecolumn: null,
+      _mlc_comparisonvaluenode_value: null,
     },
   ],
 };
 
 const rootGroupB = {
-  asx_nodefiltergroupid: "grp-root-b",
-  asx_logicaloperator: 1,
-  _asx_rulecondition_value: CONDITION_B,
-  _asx_tableconfignode_value: NODE_1,
-  _asx_parentfiltergroup_value: null,
-  asx_nodefiltergroup_criterion: [
+  mlc_nodefiltergroupid: "grp-root-b",
+  mlc_logicaloperator: 1,
+  _mlc_rulecondition_value: CONDITION_B,
+  _mlc_tableconfignode_value: NODE_1,
+  _mlc_parentfiltergroup_value: null,
+  mlc_nodefiltergroup_criterion: [
     {
-      asx_nodefiltercriterionid: "crit-root-b",
-      asx_fieldname: "amount",
-      asx_operator: "not-null",
-      asx_value: null,
-      asx_comparisonvaluesource: null,
-      asx_comparisonvaluecolumn: null,
-      _asx_comparisonvaluenode_value: null,
+      mlc_nodefiltercriterionid: "crit-root-b",
+      mlc_fieldname: "amount",
+      mlc_operator: "not-null",
+      mlc_value: null,
+      mlc_comparisonvaluesource: null,
+      mlc_comparisonvaluecolumn: null,
+      _mlc_comparisonvaluenode_value: null,
     },
   ],
 };
 
 // EXISTS criterion: condition A owns a THIRD top-level group whose sole criterion is
-// an Exists predicate against a collection node: its sub-filter is a SEPARATE asx_nodefiltergroup
-// owned by the criterion (asx_owningcriterion), not by any condition. That ownership split is
+// an Exists predicate against a collection node: its sub-filter is a SEPARATE mlc_nodefiltergroup
+// owned by the criterion (mlc_owningcriterion), not by any condition. That ownership split is
 // what the load path has to get right.
 const EXISTS_CRITERION_ID = "crit-exists-a";
 const COLLECTION_NODE = "node-collection";
 
 const rootGroupExistsA = {
-  asx_nodefiltergroupid: "grp-root-exists-a",
-  asx_logicaloperator: 1,
-  _asx_rulecondition_value: CONDITION_A,
-  _asx_tableconfignode_value: NODE_1,
-  _asx_parentfiltergroup_value: null,
-  asx_nodefiltergroup_criterion: [
+  mlc_nodefiltergroupid: "grp-root-exists-a",
+  mlc_logicaloperator: 1,
+  _mlc_rulecondition_value: CONDITION_A,
+  _mlc_tableconfignode_value: NODE_1,
+  _mlc_parentfiltergroup_value: null,
+  mlc_nodefiltergroup_criterion: [
     {
-      asx_nodefiltercriterionid: EXISTS_CRITERION_ID,
-      asx_fieldname: null,
-      asx_operator: null,
-      asx_value: null,
-      asx_comparisonvaluesource: null,
-      asx_comparisonvaluecolumn: null,
-      _asx_comparisonvaluenode_value: null,
-      asx_criteriontype: 2, // Exists
-      _asx_collectionnode_value: COLLECTION_NODE,
-      asx_mincount: 1,
-      asx_maxcount: null,
+      mlc_nodefiltercriterionid: EXISTS_CRITERION_ID,
+      mlc_fieldname: null,
+      mlc_operator: null,
+      mlc_value: null,
+      mlc_comparisonvaluesource: null,
+      mlc_comparisonvaluecolumn: null,
+      _mlc_comparisonvaluenode_value: null,
+      mlc_criteriontype: 2, // Exists
+      _mlc_collectionnode_value: COLLECTION_NODE,
+      mlc_mincount: 1,
+      mlc_maxcount: null,
     },
   ],
 };
 
 const subFilterGroupForExists = {
-  asx_nodefiltergroupid: "grp-sub-exists-a",
-  asx_logicaloperator: 1,
-  _asx_owningcriterion_value: EXISTS_CRITERION_ID,
-  _asx_parentfiltergroup_value: null,
-  asx_nodefiltergroup_criterion: [
+  mlc_nodefiltergroupid: "grp-sub-exists-a",
+  mlc_logicaloperator: 1,
+  _mlc_owningcriterion_value: EXISTS_CRITERION_ID,
+  _mlc_parentfiltergroup_value: null,
+  mlc_nodefiltergroup_criterion: [
     {
-      asx_nodefiltercriterionid: "crit-sub-exists-a",
-      asx_fieldname: "statuscode",
-      asx_operator: "eq",
-      asx_value: "1",
-      asx_comparisonvaluesource: 1,
-      asx_comparisonvaluecolumn: null,
-      _asx_comparisonvaluenode_value: null,
-      asx_criteriontype: 1, // Comparison (scalar-only sub-filter)
+      mlc_nodefiltercriterionid: "crit-sub-exists-a",
+      mlc_fieldname: "statuscode",
+      mlc_operator: "eq",
+      mlc_value: "1",
+      mlc_comparisonvaluesource: 1,
+      mlc_comparisonvaluecolumn: null,
+      _mlc_comparisonvaluenode_value: null,
+      mlc_criteriontype: 1, // Comparison (scalar-only sub-filter)
     },
   ],
 };
@@ -251,8 +251,8 @@ describe("mapNodeFilterTrees with an EXISTS criterion", () => {
     expect(existsNode.sub.rules).toEqual([]);
   });
 
-  it("a criterion with no asx_criteriontype (or Comparison=1) still maps to a plain leaf, not an exists node", () => {
-    const byCondition = mapNodeFilterTrees([rootGroupA]); // rootGroupA's criterion has no asx_criteriontype field
+  it("a criterion with no mlc_criteriontype (or Comparison=1) still maps to a plain leaf, not an exists node", () => {
+    const byCondition = mapNodeFilterTrees([rootGroupA]); // rootGroupA's criterion has no mlc_criteriontype field
     const block = byCondition[CONDITION_A].find((b) => b.root.id === "grp-root-a")!;
     expect(block.root.rules[0].kind).toBe("rule");
   });
@@ -273,20 +273,20 @@ describe("loadRuleGraph node-filter attach", () => {
   // rawCondition (fixtures.ts) lives on rawGroups' validation root (g2); this exercises the
   // full query-and-attach wiring in load/index.ts, not just the mapper in isolation.
   const filterGroupForRawCondition = {
-    asx_nodefiltergroupid: "grp-1",
-    asx_logicaloperator: 1,
-    _asx_rulecondition_value: rawCondition.asx_ruleconditionid,
-    _asx_tableconfignode_value: "node-x",
-    _asx_parentfiltergroup_value: null,
-    asx_nodefiltergroup_criterion: [
+    mlc_nodefiltergroupid: "grp-1",
+    mlc_logicaloperator: 1,
+    _mlc_rulecondition_value: rawCondition.mlc_ruleconditionid,
+    _mlc_tableconfignode_value: "node-x",
+    _mlc_parentfiltergroup_value: null,
+    mlc_nodefiltergroup_criterion: [
       {
-        asx_nodefiltercriterionid: "crit-1",
-        asx_fieldname: "statecode",
-        asx_operator: "eq",
-        asx_value: "0",
-        asx_comparisonvaluesource: 1,
-        asx_comparisonvaluecolumn: null,
-        _asx_comparisonvaluenode_value: null,
+        mlc_nodefiltercriterionid: "crit-1",
+        mlc_fieldname: "statecode",
+        mlc_operator: "eq",
+        mlc_value: "0",
+        mlc_comparisonvaluesource: 1,
+        mlc_comparisonvaluecolumn: null,
+        _mlc_comparisonvaluenode_value: null,
       },
     ],
   };
@@ -303,7 +303,7 @@ describe("loadRuleGraph node-filter attach", () => {
   ): WebApiPort {
     return {
       retrieveRecord: async (entity, id) => {
-        if (entity === ENTITY.rule) return { ...rawRule, asx_ruleid: id };
+        if (entity === ENTITY.rule) return { ...rawRule, mlc_ruleid: id };
         if (entity === ENTITY.tableConfig) return rawTableConfig;
         throw new Error("unexpected retrieveRecord " + entity);
       },
@@ -314,11 +314,11 @@ describe("loadRuleGraph node-filter attach", () => {
         if (entity === ENTITY.tableConfig) return { entities: [] };
         if (entity === ENTITY.nodeFilterGroup) {
           const opt = options ?? "";
-          if (opt.includes("_asx_owningcriterion_value eq")) return { entities: subFilterRootRows };
-          if (opt.includes("_asx_parentfiltergroup_value eq")) {
-            const parentIds = [...opt.matchAll(/_asx_parentfiltergroup_value eq ([^ &]+)/g)].map((m) => m[1]);
+          if (opt.includes("_mlc_owningcriterion_value eq")) return { entities: subFilterRootRows };
+          if (opt.includes("_mlc_parentfiltergroup_value eq")) {
+            const parentIds = [...opt.matchAll(/_mlc_parentfiltergroup_value eq ([^ &]+)/g)].map((m) => m[1]);
             return {
-              entities: subFilterDescendantRows.filter((r) => parentIds.includes(r._asx_parentfiltergroup_value)),
+              entities: subFilterDescendantRows.filter((r) => parentIds.includes(r._mlc_parentfiltergroup_value)),
             };
           }
           return { entities: nodeFilterRows };
@@ -335,9 +335,9 @@ describe("loadRuleGraph node-filter attach", () => {
   }
 
   it("attaches the rebuilt filter block list onto the owning condition", async () => {
-    const g = await loadRuleGraph(fakePort([filterGroupForRawCondition]), rawRule.asx_ruleid);
+    const g = await loadRuleGraph(fakePort([filterGroupForRawCondition]), rawRule.mlc_ruleid);
     const condition = g.validationGroups[0].conditions[0];
-    expect(condition.id).toBe(rawCondition.asx_ruleconditionid);
+    expect(condition.id).toBe(rawCondition.mlc_ruleconditionid);
     expect(condition.filter).not.toBeNull();
     expect(condition.filter).toHaveLength(1);
     expect(condition.filter![0].targetNodeId).toBe("node-x");
@@ -346,7 +346,7 @@ describe("loadRuleGraph node-filter attach", () => {
   });
 
   it("sets filter to null when the condition owns no node-filter group", async () => {
-    const g = await loadRuleGraph(fakePort([]), rawRule.asx_ruleid);
+    const g = await loadRuleGraph(fakePort([]), rawRule.mlc_ruleid);
     const condition = g.validationGroups[0].conditions[0];
     expect(condition.filter).toBeNull();
   });
@@ -355,42 +355,42 @@ describe("loadRuleGraph node-filter attach", () => {
   // loadRuleGraph must issue a SECOND retrieveMultipleRecords call scoped by owningcriterion and
   // attach its result as the exists node's `sub`.
   const filterGroupWithExists = {
-    asx_nodefiltergroupid: "grp-exists-root",
-    asx_logicaloperator: 1,
-    _asx_rulecondition_value: rawCondition.asx_ruleconditionid,
-    _asx_tableconfignode_value: "node-x",
-    _asx_parentfiltergroup_value: null,
-    asx_nodefiltergroup_criterion: [
+    mlc_nodefiltergroupid: "grp-exists-root",
+    mlc_logicaloperator: 1,
+    _mlc_rulecondition_value: rawCondition.mlc_ruleconditionid,
+    _mlc_tableconfignode_value: "node-x",
+    _mlc_parentfiltergroup_value: null,
+    mlc_nodefiltergroup_criterion: [
       {
-        asx_nodefiltercriterionid: "crit-exists-1",
-        asx_fieldname: null,
-        asx_operator: null,
-        asx_value: null,
-        asx_comparisonvaluesource: null,
-        asx_comparisonvaluecolumn: null,
-        _asx_comparisonvaluenode_value: null,
-        asx_criteriontype: 2,
-        _asx_collectionnode_value: "node-collection",
-        asx_mincount: 1,
-        asx_maxcount: null,
+        mlc_nodefiltercriterionid: "crit-exists-1",
+        mlc_fieldname: null,
+        mlc_operator: null,
+        mlc_value: null,
+        mlc_comparisonvaluesource: null,
+        mlc_comparisonvaluecolumn: null,
+        _mlc_comparisonvaluenode_value: null,
+        mlc_criteriontype: 2,
+        _mlc_collectionnode_value: "node-collection",
+        mlc_mincount: 1,
+        mlc_maxcount: null,
       },
     ],
   };
   const subFilterGroupForCondition = {
-    asx_nodefiltergroupid: "grp-exists-sub",
-    asx_logicaloperator: 1,
-    _asx_owningcriterion_value: "crit-exists-1",
-    _asx_parentfiltergroup_value: null,
-    asx_nodefiltergroup_criterion: [
+    mlc_nodefiltergroupid: "grp-exists-sub",
+    mlc_logicaloperator: 1,
+    _mlc_owningcriterion_value: "crit-exists-1",
+    _mlc_parentfiltergroup_value: null,
+    mlc_nodefiltergroup_criterion: [
       {
-        asx_nodefiltercriterionid: "crit-exists-sub-1",
-        asx_fieldname: "statuscode",
-        asx_operator: "eq",
-        asx_value: "1",
-        asx_comparisonvaluesource: 1,
-        asx_comparisonvaluecolumn: null,
-        _asx_comparisonvaluenode_value: null,
-        asx_criteriontype: 1,
+        mlc_nodefiltercriterionid: "crit-exists-sub-1",
+        mlc_fieldname: "statuscode",
+        mlc_operator: "eq",
+        mlc_value: "1",
+        mlc_comparisonvaluesource: 1,
+        mlc_comparisonvaluecolumn: null,
+        _mlc_comparisonvaluenode_value: null,
+        mlc_criteriontype: 1,
       },
     ],
   };
@@ -398,7 +398,7 @@ describe("loadRuleGraph node-filter attach", () => {
   it("issues a separate owningcriterion fetch and attaches the rebuilt sub-filter onto the exists node", async () => {
     const g = await loadRuleGraph(
       fakePort([filterGroupWithExists], [subFilterGroupForCondition]),
-      rawRule.asx_ruleid,
+      rawRule.mlc_ruleid,
     );
     const condition = g.validationGroups[0].conditions[0];
     expect(condition.filter).toHaveLength(1);
@@ -417,32 +417,32 @@ describe("loadRuleGraph node-filter attach", () => {
 
   // NESTED sub-filter, the load-time data-loss case: the Exists sub-filter's ROOT group carries
   // owningcriterion, but it has a NESTED child group (owningcriterion NULL, linked only via
-  // _asx_parentfiltergroup_value) holding the actual scalar criterion. A single flat
-  // `_asx_owningcriterion_value eq <id>` query cannot fetch that child (its owningcriterion is
+  // _mlc_parentfiltergroup_value) holding the actual scalar criterion. A single flat
+  // `_mlc_owningcriterion_value eq <id>` query cannot fetch that child (its owningcriterion is
   // null) and would silently drop it on load, so it must be reached via the
   // BFS-by-parentfiltergroup follow-up fetch(es) in load/index.ts.
   const subFilterRootForNestedExists = {
-    asx_nodefiltergroupid: "grp-exists-sub-root",
-    asx_logicaloperator: 1, // And
-    _asx_owningcriterion_value: "crit-exists-1",
-    _asx_parentfiltergroup_value: null,
-    asx_nodefiltergroup_criterion: [],
+    mlc_nodefiltergroupid: "grp-exists-sub-root",
+    mlc_logicaloperator: 1, // And
+    _mlc_owningcriterion_value: "crit-exists-1",
+    _mlc_parentfiltergroup_value: null,
+    mlc_nodefiltergroup_criterion: [],
   };
   const subFilterChildForNestedExists = {
-    asx_nodefiltergroupid: "grp-exists-sub-child",
-    asx_logicaloperator: 2, // Or
-    _asx_owningcriterion_value: null,
-    _asx_parentfiltergroup_value: "grp-exists-sub-root",
-    asx_nodefiltergroup_criterion: [
+    mlc_nodefiltergroupid: "grp-exists-sub-child",
+    mlc_logicaloperator: 2, // Or
+    _mlc_owningcriterion_value: null,
+    _mlc_parentfiltergroup_value: "grp-exists-sub-root",
+    mlc_nodefiltergroup_criterion: [
       {
-        asx_nodefiltercriterionid: "crit-exists-sub-child-1",
-        asx_fieldname: "statuscode",
-        asx_operator: "eq",
-        asx_value: "1",
-        asx_comparisonvaluesource: 1,
-        asx_comparisonvaluecolumn: null,
-        _asx_comparisonvaluenode_value: null,
-        asx_criteriontype: 1,
+        mlc_nodefiltercriterionid: "crit-exists-sub-child-1",
+        mlc_fieldname: "statuscode",
+        mlc_operator: "eq",
+        mlc_value: "1",
+        mlc_comparisonvaluesource: 1,
+        mlc_comparisonvaluecolumn: null,
+        _mlc_comparisonvaluenode_value: null,
+        mlc_criteriontype: 1,
       },
     ],
   };
@@ -450,7 +450,7 @@ describe("loadRuleGraph node-filter attach", () => {
   it("BFS-descends the Exists sub-filter's nested AND/OR group via parentfiltergroup — the nested group is NOT dropped (owningcriterion is root-only)", async () => {
     const g = await loadRuleGraph(
       fakePort([filterGroupWithExists], [subFilterRootForNestedExists], [subFilterChildForNestedExists]),
-      rawRule.asx_ruleid,
+      rawRule.mlc_ruleid,
     );
     const condition = g.validationGroups[0].conditions[0];
     const existsNode = condition.filter![0].root.rules.find((n) => n.kind === "exists") as any;
@@ -471,7 +471,7 @@ describe("loadRuleGraph node-filter attach", () => {
   });
 
   it("skips the owningcriterion fetch entirely when no criterion is Exists-kind (no regression to the plain-comparison path)", async () => {
-    const g = await loadRuleGraph(fakePort([filterGroupForRawCondition]), rawRule.asx_ruleid);
+    const g = await loadRuleGraph(fakePort([filterGroupForRawCondition]), rawRule.mlc_ruleid);
     const condition = g.validationGroups[0].conditions[0];
     expect(condition.filter![0].root.rules[0]).toMatchObject({ kind: "rule", id: "crit-1" });
   });

@@ -1,7 +1,7 @@
 # Rules Engine Sample App
 
 Provisions a disposable Order-domain sample (5 `sample_` tables + model-driven app + seed data +
-six `asx_` rules) for testing the rules engine and the client form library. The fixture schema is
+six `mlc_` rules) for testing the rules engine and the client form library. The fixture schema is
 summarised in `docs/Schema.md` §8.
 
 `create-schema.py` is the **complete fixture-schema provisioning script for a fresh org**: it
@@ -33,7 +33,7 @@ every step.
 ```
 python scripts/sample-app/create-schema.py     # publisher, solution, 5 tables (incl. sample_shipment), columns (incl. sample_orderline.sample_notes), relationships
 python scripts/sample-app/seed-data.py          # customers, products, orders, lines
-python scripts/sample-app/author-rules.py       # tableconfig graph + six asx_ rules
+python scripts/sample-app/author-rules.py       # tableconfig graph + six mlc_ rules
 python scripts/sample-app/create-app.py         # model-driven app "Rules Engine Sample" + sitemap
 python scripts/sample-app/build-order-form.py   # Order form: fields + hidden Handling Instructions + Order Lines subgrid
 ```

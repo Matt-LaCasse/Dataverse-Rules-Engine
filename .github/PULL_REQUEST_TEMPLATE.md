@@ -16,11 +16,11 @@ Closes #
 
 # Checklist
 
-- [ ] `dotnet test tests/Ascentix.RulesEngine.Tests/Ascentix.RulesEngine.Tests.csproj` is green
+- [ ] `dotnet test tests/MLC.RulesEngine.Tests/MLC.RulesEngine.Tests.csproj` is green
 - [ ] `npm test` and `npm run typecheck` are green (client changes; typecheck covers all three tsconfigs)
 - [ ] New or changed behaviour has a test
 - [ ] Any skipped test carries a `// SKIP(<reason>, <issue>, expires: YYYY-MM-DD)` annotation
-- [ ] Documentation updated if behaviour changed: `docs/guide/**` for customer-visible behaviour, `docs/Schema.md` + `Ascentix.RulesEngine.Core/Schema/SchemaNames.cs` for any schema change
+- [ ] Documentation updated if behaviour changed: `docs/guide/**` for customer-visible behaviour, `docs/Schema.md` + `MLC.RulesEngine.Core/Schema/SchemaNames.cs` for any schema change
 - [ ] `Solutions/` not hand-edited
 - [ ] No credentials, tokens, environment URLs, or customer data in the diff
 

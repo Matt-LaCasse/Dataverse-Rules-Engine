@@ -1,4 +1,4 @@
-// Packages the private test extension (AscentixSoftware.ascentix-rules-transport) from the built
+// Packages the private test extension (MattLaCasse.rules-transport-tasks-dev) from the built
 // public tasks. It keeps the private extension's own task ids, task names and contribution ids, so
 // both extensions can be installed in one organization and existing test pipelines keep working.
 // Run after `npm run build`. Optional argument: the output folder (default dist).

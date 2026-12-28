@@ -22,7 +22,7 @@ export async function createZzRootConfig(name: string, table: string): Promise<{
   const api = createDevApi();
   const cfgName = name.startsWith("ZZ_RB_") ? name : `ZZ_RB_${name}`;
   const id = await api.createRecord(ENTITY_SET.tableConfig, {
-    asx_name: cfgName, asx_tablelogicalname: table, asx_tableconfigtype: 1,
+    mlc_name: cfgName, mlc_tablelogicalname: table, mlc_tableconfigtype: 1,
   });
   const cleanup = async () => {
     // Depth-first: collect descendants, delete deepest-first.
@@ -30,10 +30,10 @@ export async function createZzRootConfig(name: string, table: string): Promise<{
     const walk = async (parentId: string) => {
       const r = await api.retrieveMultipleRecords(
         ENTITY_SET.tableConfig,
-        `?$filter=${LOOKUP.parentTableOfConfig} eq ${parentId}&$select=asx_tableconfigid`,
+        `?$filter=${LOOKUP.parentTableOfConfig} eq ${parentId}&$select=mlc_tableconfigid`,
       );
       for (const e of r.entities) {
-        const childId = e.asx_tableconfigid as string;
+        const childId = e.mlc_tableconfigid as string;
         await walk(childId);
         all.push(childId);
       }
@@ -49,20 +49,20 @@ export async function resolveAppId(): Promise<string> {
   const api = createDevApi();
   const r = await api.retrieveMultipleRecords(
     "appmodules",
-    "?$filter=uniquename eq 'asx_AscentixDataverseRulesEngine'&$select=appmoduleid",
+    "?$filter=uniquename eq 'mlc_RulesEngine'&$select=appmoduleid",
   );
-  if (!r.entities.length) throw new Error("App 'asx_AscentixDataverseRulesEngine' not found in DEV.");
+  if (!r.entities.length) throw new Error("App 'mlc_RulesEngine' not found in DEV.");
   return r.entities[0].appmoduleid as string;
 }
 
 // The app-frame hub URL. NOTE: a `&data=<ruleId>` deep-link does NOT open the rule
 // editor: resolveRoute (src/editor/ui/router.ts) only returns the "rule" view when the
-// URL carries `?view=rule` or `?typename=asx_rule`; `data` alone sets the id but falls
+// URL carries `?view=rule` or `?typename=mlc_rule`; `data` alone sets the id but falls
 // through to the hub. So we open the hub and click the rule's row, which the hub's own
 // navigate("rule", id) turns into `?view=rule&id=…` (a real reload into the rule editor).
 export function hubDeepLink(appId: string): string {
   const { dataverseUrl } = readDevEnv();
-  const wr = encodeURIComponent("asx_/ruleeditor/asx_ruleeditor.html");
+  const wr = encodeURIComponent("mlc_/ruleeditor/mlc_ruleeditor.html");
   return `${dataverseUrl.replace(/\/+$/, "")}/main.aspx?appid=${appId}` +
     `&pagetype=webresource&webresourceName=${wr}`;
 }
@@ -107,20 +107,20 @@ export async function createRuleFixture(opts: RuleFixtureOpts = {}): Promise<{ r
     // createDevApi() is a raw REST client (unlike xrm.WebApi in the browser, which resolves a
     // singular logical name to its entity set itself): its createRecord needs the entity SET
     // name (plural) directly in the URL, confirmed by P2a's own bindNav.dev.test.ts. Passing
-    // ENTITY.* (singular) here 404s: "Resource not found for the segment 'asx_tableconfig'".
+    // ENTITY.* (singular) here 404s: "Resource not found for the segment 'mlc_tableconfig'".
     const cfgId = track(ENTITY_SET.tableConfig, await api.createRecord(ENTITY_SET.tableConfig, {
-      asx_name: `${stamp}_cfg`, asx_tablelogicalname: "account", asx_tableconfigtype: 1,
+      mlc_name: `${stamp}_cfg`, mlc_tablelogicalname: "account", mlc_tableconfigtype: 1,
     }));
     const ruleId = track(ENTITY_SET.rule, await api.createRecord(ENTITY_SET.rule, {
-      asx_name: ruleName, asx_tablelogicalname: "account",
-      asx_triggers: "3", // On demand only, never auto-fires
+      mlc_name: ruleName, mlc_tablelogicalname: "account",
+      mlc_triggers: "3", // On demand only, never auto-fires
       [`${BIND_NAV.ruleRootTableConfig}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${cfgId})`,
     }));
     if (opts.withGroup ?? true) {
       const groupId = track(ENTITY_SET.group, await api.createRecord(ENTITY_SET.group, {
         // An execution group ("Run only when"), not an outcome: it gates the rule. Kept within the
         // 100-character name column.
-        asx_name: `${stamp}_grp`.slice(0, 100), asx_logicaloperator: 1, asx_isexecutioncondition: true,
+        mlc_name: `${stamp}_grp`.slice(0, 100), mlc_logicaloperator: 1, mlc_isexecutioncondition: true,
         [`${BIND_NAV.groupRule}@odata.bind`]: `/${ENTITY_SET.rule}(${ruleId})`,
       }));
       const withCondition = opts.withCondition ?? true;
@@ -128,20 +128,20 @@ export async function createRuleFixture(opts: RuleFixtureOpts = {}): Promise<{ r
         // Column only, no operator/value: structurally present but invalid, for the
         // validation-failure e2e path.
         track(ENTITY_SET.condition, await api.createRecord(ENTITY_SET.condition, {
-          asx_name: `${stamp}_cond`, asx_conditiontype: 1,
-          asx_comparisoncolumn: "revenue",
+          mlc_name: `${stamp}_cond`, mlc_conditiontype: 1,
+          mlc_comparisoncolumn: "revenue",
           [`${BIND_NAV.conditionGroup}@odata.bind`]: `/${ENTITY_SET.group}(${groupId})`,
           [`${BIND_NAV.conditionTableConfig}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${cfgId})`,
         }));
       } else if (withCondition) {
         // One complete comparison condition: account.revenue >= 0 (always structurally valid).
-        // asx_comparisonoperator is a numeric Choice (docs/Schema.md §2.4; Core/Models/Enums.cs
+        // mlc_comparisonoperator is a numeric Choice (docs/Schema.md §2.4; Core/Models/Enums.cs
         // ComparisonOperator): GreaterThanOrEqual = 4, NOT the string "ge" (that token is only
         // used for node-filter-criterion operator tokens, a different field).
         track(ENTITY_SET.condition, await api.createRecord(ENTITY_SET.condition, {
-          asx_name: `${stamp}_cond`, asx_conditiontype: 1,
-          asx_comparisoncolumn: "revenue", asx_comparisonoperator: 4 /* GreaterThanOrEqual */,
-          asx_comparisonvaluesource: 1, asx_comparisonvalue: "0",
+          mlc_name: `${stamp}_cond`, mlc_conditiontype: 1,
+          mlc_comparisoncolumn: "revenue", mlc_comparisonoperator: 4 /* GreaterThanOrEqual */,
+          mlc_comparisonvaluesource: 1, mlc_comparisonvalue: "0",
           [`${BIND_NAV.conditionGroup}@odata.bind`]: `/${ENTITY_SET.group}(${groupId})`,
           [`${BIND_NAV.conditionTableConfig}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${cfgId})`,
         }));
@@ -150,14 +150,14 @@ export async function createRuleFixture(opts: RuleFixtureOpts = {}): Promise<{ r
     if (opts.withAction ?? true) {
       // One complete ShowMessage action (writes no data).
       const actionId = track(ENTITY_SET.action, await api.createRecord(ENTITY_SET.action, {
-        asx_name: `${stamp}_act`, asx_actiontype: 3 /* ShowMessage */, asx_order: 1,
-        asx_message: "E2E throwaway — safe to ignore.", asx_severity: 1,
+        mlc_name: `${stamp}_act`, mlc_actiontype: 3 /* ShowMessage */, mlc_order: 1,
+        mlc_message: "E2E throwaway — safe to ignore.", mlc_severity: 1,
         [`${BIND_NAV.actionRule}@odata.bind`]: `/${ENTITY_SET.rule}(${ruleId})`,
       }));
       // Fires when: an empty root ALL ("Always, when the rule runs"). An action with no tree never
       // fires and publish refuses it, so without this the fixture would not validate.
       track(ENTITY_SET.actionConditionGroup, await api.createRecord(ENTITY_SET.actionConditionGroup, {
-        asx_logicaloperator: 1 /* ALL */, asx_order: 1,
+        mlc_logicaloperator: 1 /* ALL */, mlc_order: 1,
         [`${BIND_NAV.actionConditionGroupAction}@odata.bind`]: `/${ENTITY_SET.action}(${actionId})`,
       }));
     }
@@ -193,10 +193,10 @@ export async function addChildNode(
 ): Promise<string> {
   const api = createDevApi();
   return api.createRecord(ENTITY_SET.tableConfig, {
-    asx_name: opts.name.startsWith("ZZ_RB_") ? opts.name : `ZZ_RB_${opts.name}`,
-    asx_tablelogicalname: opts.table,
-    asx_tableconfigtype: 3 /* ChildTable */,
-    asx_childlinkfield: opts.childLinkField,
+    mlc_name: opts.name.startsWith("ZZ_RB_") ? opts.name : `ZZ_RB_${opts.name}`,
+    mlc_tablelogicalname: opts.table,
+    mlc_tableconfigtype: 3 /* ChildTable */,
+    mlc_childlinkfield: opts.childLinkField,
     [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${parentId})`,
   });
 }
@@ -212,11 +212,11 @@ export async function addLookupNode(
 ): Promise<string> {
   const api = createDevApi();
   return api.createRecord(ENTITY_SET.tableConfig, {
-    asx_name: opts.name.startsWith("ZZ_RB_") ? opts.name : `ZZ_RB_${opts.name}`,
-    asx_tablelogicalname: opts.table,
-    asx_tableconfigtype: 2 /* LookupTable */,
-    asx_lookupcolumnlogicalname: opts.lookupColumnLogicalName,
-    asx_lookuptargetidattribute: opts.lookupTargetIdAttribute,
+    mlc_name: opts.name.startsWith("ZZ_RB_") ? opts.name : `ZZ_RB_${opts.name}`,
+    mlc_tablelogicalname: opts.table,
+    mlc_tableconfigtype: 2 /* LookupTable */,
+    mlc_lookupcolumnlogicalname: opts.lookupColumnLogicalName,
+    mlc_lookuptargetidattribute: opts.lookupTargetIdAttribute,
     [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${parentId})`,
   });
 }
@@ -247,9 +247,9 @@ export async function createRuleOnConfig(opts: {
   const api = createDevApi();
   const ruleName = `ZZ_RB_${opts.namePrefix}_${Math.random().toString(36).slice(2, 8)}_rule`;
   const ruleId = await api.createRecord(ENTITY_SET.rule, {
-    asx_name: ruleName,
-    asx_tablelogicalname: opts.table,
-    asx_triggers: opts.triggers ?? "3", // On demand only, never auto-fires
+    mlc_name: ruleName,
+    mlc_tablelogicalname: opts.table,
+    mlc_triggers: opts.triggers ?? "3", // On demand only, never auto-fires
     [`${BIND_NAV.ruleRootTableConfig}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${opts.rootConfigId})`,
   });
   return { ruleId, ruleName, cleanup: () => deleteRuleCascade(ruleId) };
@@ -264,15 +264,15 @@ export async function createRuleOnConfig(opts: {
 // `api` object, which (client/scripts/devOrg.mjs:254-321) has no `processRunPage` method at all,
 // despite createDevApi()'s EditorApi return type claiming one (a pre-existing type/implementation
 // mismatch in that script, not something this file works around by re-adding the method itself).
-// `processRunPage` is devOrg.mjs's own POST asx_ProcessRunPage wrapper (the same Custom API
+// `processRunPage` is devOrg.mjs's own POST mlc_ProcessRunPage wrapper (the same Custom API
 // runs/runDriver.ts's browser-side driveRun calls through Xrm.WebApi), already proven live by
 // test-dev/ruleRuns.dev.test.ts.
 
-// Creates an asx_rulerun for `ruleId`, scoped to `recordIds` when given.
+// Creates an mlc_rulerun for `ruleId`, scoped to `recordIds` when given.
 export async function createRuleRun(ruleId: string, recordIds?: string[]): Promise<string> {
   const api = createDevApi();
   const data: Record<string, unknown> = { [`${BIND_NAV.runRule}@odata.bind`]: `/${ENTITY_SET.rule}(${ruleId})` };
-  if (recordIds) data.asx_recordids = JSON.stringify(recordIds);
+  if (recordIds) data.mlc_recordids = JSON.stringify(recordIds);
   return api.createRecord(ENTITY_SET.ruleRun, data);
 }
 
@@ -280,7 +280,7 @@ export interface RunPageCounts {
   done: boolean; status: number; evaluated: number; changed: number; blocked: number; failed: number; skipped: number;
 }
 
-// Drives a run to completion by calling asx_ProcessRunPage in a loop. Unlike runDriver.ts's
+// Drives a run to completion by calling mlc_ProcessRunPage in a loop. Unlike runDriver.ts's
 // driveRun, this has no record-failed retry protocol: the e2e fixtures that use this only author
 // Update/Block actions, neither of which throws, so a rejected write is never in scope here.
 export async function driveRunToCompletion(runId: string, maxCalls = 50): Promise<RunPageCounts> {
@@ -292,9 +292,9 @@ export async function driveRunToCompletion(runId: string, maxCalls = 50): Promis
 }
 
 // ---- Fires when oracle ---------------------------------------------------------------------
-// The tree the editor persisted for one action (asx_actionconditiongroup + asx_actionconditiontest,
+// The tree the editor persisted for one action (mlc_actionconditiongroup + mlc_actionconditiontest,
 // docs/Schema.md 2.18-2.19), read back flat so a spec can assert its shape. `op` is the raw
-// asx_logicaloperator (ALL = 1, ANY = 2); a null `parentId` marks the root.
+// mlc_logicaloperator (ALL = 1, ANY = 2); a null `parentId` marks the root.
 export interface PersistedFiresWhen {
   groups: { id: string; op: number; order: number; parentId: string | null }[];
   tests: { groupId: string; outcomeId: string | null; expected: boolean; order: number }[];
@@ -305,36 +305,36 @@ export async function readFiresWhen(actionId: string): Promise<PersistedFiresWhe
   const g = await api.retrieveMultipleRecords(
     ENTITY_SET.actionConditionGroup,
     `?$filter=${LOOKUP.acgAction} eq ${actionId}` +
-    `&$select=asx_actionconditiongroupid,asx_logicaloperator,asx_order,${LOOKUP.acgParent}&$orderby=asx_order asc`,
+    `&$select=mlc_actionconditiongroupid,mlc_logicaloperator,mlc_order,${LOOKUP.acgParent}&$orderby=mlc_order asc`,
   );
   const groups = g.entities.map((e) => ({
-    id: String(e.asx_actionconditiongroupid),
-    op: e.asx_logicaloperator as number,
-    order: e.asx_order as number,
+    id: String(e.mlc_actionconditiongroupid),
+    op: e.mlc_logicaloperator as number,
+    order: e.mlc_order as number,
     parentId: (e[LOOKUP.acgParent] as string | null) ?? null,
   }));
   if (groups.length === 0) return { groups, tests: [] };
   const t = await api.retrieveMultipleRecords(
     ENTITY_SET.actionConditionTest,
     `?$filter=${groups.map((x) => `${LOOKUP.actGroup} eq ${x.id}`).join(" or ")}` +
-    `&$select=asx_expected,asx_order,${LOOKUP.actGroup},${LOOKUP.actOutcome}&$orderby=asx_order asc`,
+    `&$select=mlc_expected,mlc_order,${LOOKUP.actGroup},${LOOKUP.actOutcome}&$orderby=mlc_order asc`,
   );
   const tests = t.entities.map((e) => ({
     groupId: String(e[LOOKUP.actGroup]),
     outcomeId: (e[LOOKUP.actOutcome] as string | null) ?? null,
-    expected: e.asx_expected as boolean,
-    order: e.asx_order as number,
+    expected: e.mlc_expected as boolean,
+    order: e.mlc_order as number,
   }));
   return { groups, tests };
 }
 
-// The rule's outcomes: its top-level validation groups (asx_isexecutioncondition false, no parent).
+// The rule's outcomes: its top-level validation groups (mlc_isexecutioncondition false, no parent).
 export async function outcomesOf(ruleId: string): Promise<{ id: string; name: string }[]> {
   const api = createDevApi();
   const r = await api.retrieveMultipleRecords(
     ENTITY_SET.group,
-    `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId} and asx_isexecutioncondition eq false and ${LOOKUP.parentGroup} eq null` +
-    `&$select=asx_conditiongroupid,asx_name`,
+    `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId} and mlc_isexecutioncondition eq false and ${LOOKUP.parentGroup} eq null` +
+    `&$select=mlc_conditiongroupid,mlc_name`,
   );
-  return r.entities.map((e) => ({ id: String(e.asx_conditiongroupid), name: String(e.asx_name) }));
+  return r.entities.map((e) => ({ id: String(e.mlc_conditiongroupid), name: String(e.mlc_name) }));
 }

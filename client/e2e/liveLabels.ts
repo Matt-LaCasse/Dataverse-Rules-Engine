@@ -17,7 +17,7 @@
 //    shipped labels can DIVERGE, and a spec that types the token silently never matches an
 //    option: the symptom is a 3-minute timeout on an expanded dropdown rather than an
 //    assertion failure. Source of truth = the org, read from DEV:
-//      node -e "GlobalOptionSetDefinitions(Name='asx_severity')"  (see scripts/devOrg.mjs)
+//      node -e "GlobalOptionSetDefinitions(Name='mlc_severity')"  (see scripts/devOrg.mjs)
 export const CHOICE = {
   // The "Condition type" radiogroup's radios.
   conditionType: {

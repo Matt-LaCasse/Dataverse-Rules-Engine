@@ -1,0 +1,39 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using MLC.RulesEngine.Core.Loaders;
+using MLC.RulesEngine.Core.Models;
+using MLC.RulesEngine.Schema;
+using FakeXrmEasy;
+using Microsoft.Xrm.Sdk;
+using Xunit;
+
+namespace MLC.RulesEngine.Tests
+{
+    public class RuleActionLoaderNullActionTypeTests
+    {
+        private static string Q(string f) => SchemaNames.Qualify(f);
+
+        [Fact]
+        public void Null_actiontype_maps_without_NRE()
+        {
+            var ruleId = Guid.NewGuid();
+            var action = new Entity(Q(SchemaNames.RuleAction.Entity), Guid.NewGuid())
+            {
+                [Q(SchemaNames.RuleAction.Rule)] = new EntityReference(Q(SchemaNames.Rule.Entity), ruleId),
+                // mlc_actiontype deliberately omitted (null), and no "Fires when" tree
+                [Q(SchemaNames.RuleAction.Order)] = 1,
+                [Q(SchemaNames.RuleAction.IsActive)] = true,
+            };
+            var ctx = new XrmFakedContext();
+            ctx.Initialize(new List<Entity> { action });
+
+            var byRule = new RuleActionLoader(ctx.GetOrganizationService())
+                .LoadActionsByRule(new[] { ruleId });
+
+            var mapped = byRule[ruleId].Single();
+            Assert.Equal(0, (int)mapped.ActionType);
+            Assert.Null(mapped.Condition);
+        }
+    }
+}

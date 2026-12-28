@@ -10,7 +10,7 @@ docs/perf/reports/<date>-<label>-<scenario>.md / .csv / .json and the combined
 
 Each step: reset the data (reset-data.py), generate the step's data and rules (generate.py), drive
 the scenario, record pass or fail with its error, per-stage timings and counters. S2 and S3 read each
-save's diagnostics from its asx_rulediagnostic row, so they switch the asx_CaptureDiagnostics
+save's diagnostics from its mlc_rulediagnostic row, so they switch the mlc_CaptureDiagnostics
 environment variable on for the run. At the end, even on an error or Ctrl+C, the data is reset and
 (S2, S3) the switch is put back exactly as it was. Refuses to run unless the target is the DEV
 environment in .env. Never prints secrets. Never switches the scheduler add-on's flow on or off: S5
@@ -56,7 +56,7 @@ SYNC_TARGET_MS = 2000          # S1, S6
 SCHEDULER_BUDGET_MS = 60000    # S5
 SCHEDULER_WINDOW_MINUTES = 20  # another caller's heartbeat younger than this blocks S5
 SCHEDULER_FLOW = "Rules Engine Scheduler"
-CAPTURE_SWITCH = "asx_CaptureDiagnostics"  # Boolean environment variable: saves write asx_rulediagnostic rows
+CAPTURE_SWITCH = "mlc_CaptureDiagnostics"  # Boolean environment variable: saves write mlc_rulediagnostic rows
 CAPTURE_ON = "yes"             # Dataverse stores a Boolean environment variable's value as yes/no
 DEFAULT_SETTLE_SECONDS = 600   # the whole enforcement wait, pauses included: then the step fails
 DEFAULT_SETTLE_PAUSE = 120     # wait after publishing before the first probe save
@@ -65,7 +65,7 @@ DEFAULT_SETTLE_PROBES = 5      # probe saves in a row that must each write their
 PROBE_POLL_SECONDS = 15        # how long one probe save's diagnostics row is looked for before it counts as missed
 DIAG_READ_SECONDS = 60         # how long the measured saves' rows are looked for after the last save
 DIAG_POLL_INTERVAL = 5
-RECORD_FAILED = re.compile(r"asx_ProcessRunPage:record-failed:([0-9a-fA-F-]{36}):([^\r\n]*)")
+RECORD_FAILED = re.compile(r"mlc_ProcessRunPage:record-failed:([0-9a-fA-F-]{36}):([^\r\n]*)")
 S4_VARIANTS = (("no-writes", "PERF-RULE-S4-READ"), ("set-update", "PERF-RULE-S4-WRITE"))
 REPO_ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 REPORTS_DIR = os.path.join(REPO_ROOT, "docs", "perf", "reports")
@@ -163,7 +163,7 @@ def target_note(scenario, summary):
 
 
 def parse_diagnostics(text):
-    """An asx_rulediagnostic row's diagnostics JSON as a dict, or None when it doesn't parse as a JSON
+    """An mlc_rulediagnostic row's diagnostics JSON as a dict, or None when it doesn't parse as a JSON
     object (so the row counts as missing)."""
     try:
         diag = json.loads(text or "")
@@ -180,12 +180,12 @@ def diagnostics_per_save(rows, exclude=()):
     best = {}
     duplicates = 0
     for row in rows:
-        if row.get("asx_rulediagnosticid") in exclude:
+        if row.get("mlc_rulediagnosticid") in exclude:
             continue
-        diag = parse_diagnostics(row.get("asx_diagnostics"))
+        diag = parse_diagnostics(row.get("mlc_diagnostics"))
         if diag is None:
             continue
-        key = (row.get("asx_recordid") or "").lower()
+        key = (row.get("mlc_recordid") or "").lower()
         if key not in best:
             best[key] = diag
             continue
@@ -201,7 +201,7 @@ def record_failed(text):
 
 
 def drive_run(call, run_id, max_pages):
-    """Calls asx_ProcessRunPage until Done, as the scheduler flow does: a record-failed error is
+    """Calls mlc_ProcessRunPage until Done, as the scheduler flow does: a record-failed error is
     reported on the next call; a repeated one, any other error, or too many calls ends the run.
     The report call processes no records, so its diagnostics are not a page sample (only its Done counts).
     call(payload) returns the response body or raises. Returns (per-page diagnostics, error or None)."""
@@ -234,7 +234,7 @@ def _parse_time(text):
 
 
 def scheduler_busy(last_seen_on, last_seen_by, me, now, window_minutes=SCHEDULER_WINDOW_MINUTES):
-    """True when another caller (the scheduler add-on's flow) called asx_StartDueSchedules recently:
+    """True when another caller (the scheduler add-on's flow) called mlc_StartDueSchedules recently:
     it would start the S5 schedules before the driver does."""
     if not last_seen_on or (last_seen_by or "").lower() == (me or "").lower():
         return False
@@ -443,7 +443,7 @@ class DataverseOps:
                     ("perf_child2", "perf_name", "PERF"), ("perf_child3", "perf_name", "PERF"),
                     ("perf_lookup1", "perf_name", "PERF"), ("perf_lookup2", "perf_name", "PERF"),
                     ("perf_lookup3", "perf_name", "PERF"), ("perf_followup", "perf_name", "PERF"),
-                    ("asx_rule", "asx_name", "PERF-RULE"))
+                    ("mlc_rule", "mlc_name", "PERF-RULE"))
 
     def _perf_counts(self):
         """PERF rows per table and PERF rules on DEV right now (FetchXML aggregate counts)."""
@@ -494,7 +494,7 @@ class DataverseOps:
         if restored:
             self.log(f"  restored perf_text on {restored} child row(s) the last set-update run changed")
 
-    # -- S2, S3: the asx_CaptureDiagnostics switch ---------------------------------
+    # -- S2, S3: the mlc_CaptureDiagnostics switch ---------------------------------
 
     def read_capture_switch(self):
         """The switch's state to restore: its definition id and default, and its value row's id and value
@@ -560,14 +560,14 @@ class DataverseOps:
     def _drive_run_rules(self, scenario, step, sample):
         samples = []
         for root in self._roots(roots_for_step(scenario, step, sample)):
-            body = self._call("POST", "asx_RunRules", {"TableName": "perf_root", "RecordId": root["perf_rootid"],
+            body = self._call("POST", "mlc_RunRules", {"TableName": "perf_root", "RecordId": root["perf_rootid"],
                                                        "Triggers": "OnUpdate", "IncludeDiagnostics": True})[1]
             samples.append(json.loads(body["Diagnostics"]))
         summary = aggregate.summarize_saves(samples)
         return [aggregate.step_result(scenario, step, summary, bound_error(scenario, summary),
                                       note=target_note(scenario, summary))]
 
-    # -- S2, S3: real saves, diagnostics read back from asx_rulediagnostic ----------
+    # -- S2, S3: real saves, diagnostics read back from mlc_rulediagnostic ----------
 
     def _drive_saves(self, scenario, step, sample):
         roots = self._roots(roots_for_step(scenario, step, sample), ",_perf_lookup1id_value")
@@ -638,7 +638,7 @@ class DataverseOps:
         Counts into probe (saves made, best streak). Returns (the last probe row's createdon, every row id
         of the sampled roots by then), or None."""
         root, ids = roots[0], [r["perf_rootid"] for r in roots]
-        known = {r["asx_rulediagnosticid"] for r in self._diagnostic_rows([root["perf_rootid"]])}
+        known = {r["mlc_rulediagnosticid"] for r in self._diagnostic_rows([root["perf_rootid"]])}
         deadline = self._clock() + self.settle_seconds
         if self._reused:
             self.log("  reused step: the rules were published by an earlier run, no wait before probing")
@@ -655,7 +655,7 @@ class DataverseOps:
             look_until = min(deadline, self._clock() + PROBE_POLL_SECONDS)
             while True:
                 probe_rows = [r for r in self._diagnostic_rows([root["perf_rootid"]])
-                              if r["asx_rulediagnosticid"] not in known]
+                              if r["mlc_rulediagnosticid"] not in known]
                 if probe_rows or self._clock() >= look_until:
                     break
                 self._sleep(DIAG_POLL_INTERVAL)
@@ -666,23 +666,23 @@ class DataverseOps:
                 streak = 0
                 self._sleep(pause)
                 continue
-            known |= {r["asx_rulediagnosticid"] for r in probe_rows}
+            known |= {r["mlc_rulediagnosticid"] for r in probe_rows}
             streak += 1
             probe["best"] = max(probe["best"], streak)
             self.log(f"  probe save {attempt}: captured ({streak} of {self.settle_probes} in a row)")
             if streak >= self.settle_probes:
-                seen = {r["asx_rulediagnosticid"] for r in self._diagnostic_rows(ids)}
+                seen = {r["mlc_rulediagnosticid"] for r in self._diagnostic_rows(ids)}
                 return max(r["createdon"] for r in probe_rows), seen
         return None
 
     def _diagnostic_rows(self, record_ids, since=None):
-        """asx_rulediagnostic rows of saved perf_root records with these ids, created from (ge) since when
+        """mlc_rulediagnostic rows of saved perf_root records with these ids, created from (ge) since when
         given, oldest first."""
         if not record_ids:
             return []
-        match = " or ".join(f"asx_recordid eq '{rid}'" for rid in record_ids)
-        flt = f"asx_tablelogicalname eq 'perf_root' and ({match})" + (f" and createdon ge {since}" if since else "")
-        return self._get("asx_rulediagnostics?$select=asx_rulediagnosticid,asx_recordid,asx_diagnostics,createdon"
+        match = " or ".join(f"mlc_recordid eq '{rid}'" for rid in record_ids)
+        flt = f"mlc_tablelogicalname eq 'perf_root' and ({match})" + (f" and createdon ge {since}" if since else "")
+        return self._get("mlc_rulediagnostics?$select=mlc_rulediagnosticid,mlc_recordid,mlc_diagnostics,createdon"
                          f"&$filter={urllib.parse.quote(flt)}&$orderby=createdon%20asc")["value"]
 
     def _read_diagnostics(self, record_ids, since, seen):
@@ -697,22 +697,22 @@ class DataverseOps:
                 return per_save, duplicates
             self._sleep(DIAG_POLL_INTERVAL)
 
-    # -- S4: Rule Runs paged by asx_ProcessRunPage ----------------------------
+    # -- S4: Rule Runs paged by mlc_ProcessRunPage ----------------------------
 
     def _rule_id(self, name):
-        flt = urllib.parse.quote(f"asx_name eq '{name}'")
-        rows = self._get(f"asx_rules?$select=asx_ruleid&$filter={flt}")["value"]
+        flt = urllib.parse.quote(f"mlc_name eq '{name}'")
+        rows = self._get(f"mlc_rules?$select=mlc_ruleid&$filter={flt}")["value"]
         if len(rows) != 1:
             raise RuntimeError(f"expected one rule named {name}, found {len(rows)}")
-        return rows[0]["asx_ruleid"]
+        return rows[0]["mlc_ruleid"]
 
     def _drive_runs(self, step):
         results = []
-        nav_rule = self._dv.resolve_nav_property("asx_rulerun", "asx_rule", "asx_rule")
+        nav_rule = self._dv.resolve_nav_property("mlc_rulerun", "mlc_rule", "mlc_rule")
         for variant, name in S4_VARIANTS:
-            headers, _ = self._call("POST", "asx_ruleruns", {f"{nav_rule}@odata.bind": f"/asx_rules({self._rule_id(name)})"})
+            headers, _ = self._call("POST", "mlc_ruleruns", {f"{nav_rule}@odata.bind": f"/mlc_rules({self._rule_id(name)})"})
             run_id = headers.get("OData-EntityId", "").split("(")[-1].rstrip(")")
-            pages, error = drive_run(lambda payload: self._call("POST", "asx_ProcessRunPage", payload, timeout=150)[1],
+            pages, error = drive_run(lambda payload: self._call("POST", "mlc_ProcessRunPage", payload, timeout=150)[1],
                                      run_id, step // 500 * 3 + 10)
             results.append(aggregate.step_result("S4", f"{step}:{variant}", aggregate.summarize_pages(pages), error))
             if error:
@@ -724,17 +724,17 @@ class DataverseOps:
     def check_scheduler_idle(self):
         """Refuse S5 while another caller's scheduler heartbeat is fresh. The driver never switches the
         flow itself: only its owner can switch it back on."""
-        rows = self._get("asx_schedulerstatuses?$select=asx_lastseenon,_asx_lastseenby_value&$top=1")["value"]
-        if rows and scheduler_busy(rows[0].get("asx_lastseenon"), rows[0].get("_asx_lastseenby_value"), self._me,
+        rows = self._get("mlc_schedulerstatuses?$select=mlc_lastseenon,_mlc_lastseenby_value&$top=1")["value"]
+        if rows and scheduler_busy(rows[0].get("mlc_lastseenon"), rows[0].get("_mlc_lastseenby_value"), self._me,
                                    self._now()):
-            raise RuntimeError(f"another caller called asx_StartDueSchedules in the last {SCHEDULER_WINDOW_MINUTES} "
+            raise RuntimeError(f"another caller called mlc_StartDueSchedules in the last {SCHEDULER_WINDOW_MINUTES} "
                                f"minutes: turn the \"{SCHEDULER_FLOW}\" flow off for S5 (and back on afterwards), "
                                f"then wait {SCHEDULER_WINDOW_MINUTES} minutes")
 
     def _drive_scheduler(self, step):
         self.check_scheduler_idle()
         self._wait_until_due(step)
-        body = self._call("POST", "asx_StartDueSchedules", {"IncludeDiagnostics": True}, timeout=150)[1]
+        body = self._call("POST", "mlc_StartDueSchedules", {"IncludeDiagnostics": True}, timeout=150)[1]
         summary = aggregate.summarize_saves([json.loads(body["Diagnostics"])])
         return [aggregate.step_result("S5", step, summary, bound_error("S5", summary, expected=step),
                                       note=target_note("S5", summary))]
@@ -742,13 +742,13 @@ class DataverseOps:
     def _wait_until_due(self, expected, cap_minutes=20):
         """Wait until every PERF schedule is due (a minute past the latest Next run on). A null Next run
         on is not yet due: keep reading until the cap."""
-        flt = urllib.parse.quote("startswith(asx_name,'PERF-RULE') and asx_on eq true")
+        flt = urllib.parse.quote("startswith(mlc_name,'PERF-RULE') and mlc_on eq true")
         deadline = self._clock() + cap_minutes * 60
         while True:
-            rows = self._get(f"asx_ruleschedules?$select=asx_nextrunon&$filter={flt}")["value"]
+            rows = self._get(f"mlc_ruleschedules?$select=mlc_nextrunon&$filter={flt}")["value"]
             if len(rows) < expected:
                 raise RuntimeError(f"expected {expected} PERF schedules, found {len(rows)}")
-            pending = sum(1 for r in rows if not r.get("asx_nextrunon"))
+            pending = sum(1 for r in rows if not r.get("mlc_nextrunon"))
             remaining = deadline - self._clock()
             if pending:
                 if remaining <= 0:
@@ -757,7 +757,7 @@ class DataverseOps:
                 wait = min(60, remaining)
                 self.log(f"  {pending} schedule(s) have no Next run on yet; reading again in {int(wait)} s")
             else:
-                latest = max(_parse_time(r["asx_nextrunon"]) for r in rows)
+                latest = max(_parse_time(r["mlc_nextrunon"]) for r in rows)
                 due_in = (latest - self._now()).total_seconds() + 60
                 if due_in <= 0:
                     return

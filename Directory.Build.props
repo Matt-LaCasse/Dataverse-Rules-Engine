@@ -7,7 +7,7 @@
     to stay stable across releases: a different key produces a different public key token,
     and an installed solution cannot be upgraded across that change.
 
-    A build therefore needs a key, and this repository commits one: Ascentix.Dev.snk, the
+    A build therefore needs a key, and this repository commits one: MLC.Dev.snk, the
     DEVELOPMENT key, which is what the default below points at. It is deliberately worthless
     — its only job is to give ordinary builds a valid signature, so that a clean clone builds,
     the whole test suite runs, and Core's InternalsVisibleTo declaration (which names this
@@ -31,7 +31,7 @@
     compiled into the plug-in assembly as linked source rather than shipped as its own DLL.
   -->
   <PropertyGroup>
-    <SigningKeyFile Condition="'$(SigningKeyFile)' == ''">$(MSBuildThisFileDirectory)Ascentix.RulesEngine.Plugin/Ascentix.Dev.snk</SigningKeyFile>
+    <SigningKeyFile Condition="'$(SigningKeyFile)' == ''">$(MSBuildThisFileDirectory)MLC.RulesEngine.Plugin/MLC.Dev.snk</SigningKeyFile>
   </PropertyGroup>
 
 </Project>

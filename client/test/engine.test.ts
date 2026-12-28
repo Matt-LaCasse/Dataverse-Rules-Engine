@@ -236,7 +236,7 @@ describe("bootstrap failure paths", () => {
       // (a) the product saw its own failure. Matching on the library prefix, not on "Error":
       // an unhandled rejection also reaches the console, and would otherwise read as a pass.
       const logged = errors.mock.calls.map((c) => String(c[0]));
-      expect(logged.some((m) => m.includes("Ascentix RulesEngine"))).toBe(true);
+      expect(logged.some((m) => m.includes("MLC RulesEngine"))).toBe(true);
       // (b) and it did not wipe the form on the way (atomicity, through the real wiring).
       expect(xrm.formNotifications().map((n) => n.message)).toEqual(["Needs approval"]);
     } finally {
@@ -266,7 +266,7 @@ describe("bootstrap failure paths", () => {
     }
   });
 
-  it("a 200 asx_RunRules with no Results retains the last state instead of wiping it", async () => {
+  it("a 200 mlc_RunRules with no Results retains the last state instead of wiping it", async () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
       const xrm = createMockXrm(bannerState());
@@ -274,7 +274,7 @@ describe("bootstrap failure paths", () => {
       // The REAL api module, so this exercises api.ts's rejection rather than a stub of it.
       const execute = vi.fn(async (req: any) => {
         const op = req.getMetadata().operationName;
-        if (op === "asx_ReadRules") return { json: async () => ({ Rules: JSON.stringify(bannerEnv) }) };
+        if (op === "mlc_ReadRules") return { json: async () => ({ Rules: JSON.stringify(bannerEnv) }) };
         runCalls++;
         // Cycle 1 healthy; every later cycle is the degraded shape: Results, IsValid and
         // FailedRuleCount all absent, which is what a partially-failed custom API returns.
@@ -293,7 +293,7 @@ describe("bootstrap failure paths", () => {
       expect(runCalls).toBeGreaterThanOrEqual(2); // the degraded response really was served
       expect(xrm.formNotifications().map((n) => n.message)).toEqual(["Needs approval"]);
       const logged = errors.mock.calls.map((c) => String(c[0]));
-      expect(logged.some((m) => m.includes("Ascentix RulesEngine"))).toBe(true);
+      expect(logged.some((m) => m.includes("MLC RulesEngine"))).toBe(true);
     } finally {
       errors.mockRestore();
     }

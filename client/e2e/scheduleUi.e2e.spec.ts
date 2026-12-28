@@ -12,7 +12,7 @@ import { openRuleFromHub, openHub, toolbar, headerMenu, saveRule } from "./edito
 // both the Web API row and the hub's own indicators (docs/guide/03-administering — Scheduling
 // rules; client/src/editor/ui/HubApp.tsx's clock icon + scheduler chip). This never waits for
 // the schedule to actually come due (see ruleSchedules.dev.test.ts for that): it only proves the
-// UI reads/writes the same asx_ruleschedule row the engine acts on.
+// UI reads/writes the same mlc_ruleschedule row the engine acts on.
 
 test.beforeAll(async () => { await sweepRuleBehaviorOrphans(); });
 
@@ -23,9 +23,9 @@ async function makeScheduleFixture(): Promise<{ ruleId: string; ruleName: string
   const api = createDevApi();
   const stamp = Math.random().toString(36).slice(2, 8);
   const rootId = await api.createRecord(ENTITY_SET.tableConfig, {
-    asx_name: `ZZ_RB_schedUi_${stamp}_root`,
-    asx_tablelogicalname: "sample_order",
-    asx_tableconfigtype: 1, // Root
+    mlc_name: `ZZ_RB_schedUi_${stamp}_root`,
+    mlc_tablelogicalname: "sample_order",
+    mlc_tableconfigtype: 1, // Root
   });
   const rule = await authorRule({
     name: `schedUi_${stamp}`, // -> ZZ_RB_schedUi_<stamp>
@@ -40,7 +40,7 @@ async function makeScheduleFixture(): Promise<{ ruleId: string; ruleName: string
     ruleId: rule.ruleId,
     ruleName: rule.ruleName,
     cleanup: async () => {
-      await rule.cleanup(); // asx_DeleteRule cascade: the rule + its owned group/condition/action + its schedule
+      await rule.cleanup(); // mlc_DeleteRule cascade: the rule + its owned group/condition/action + its schedule
       await deleteDevRecord(ENTITY_SET.tableConfig, rootId).catch(() => {}); // not owned by the rule
     },
   };
@@ -75,14 +75,14 @@ test("Schedule: set Daily at 02:00, verify via the API, reload, and see it in th
     const rows = await api.retrieveMultipleRecords(
       ENTITY_SET.ruleSchedule,
       `?$filter=${LOOKUP.ruleOfSchedule} eq ${fixture.ruleId}` +
-        "&$select=asx_on,asx_pattern,asx_timeofday,asx_nextrunon",
+        "&$select=mlc_on,mlc_pattern,mlc_timeofday,mlc_nextrunon",
     );
     expect(rows.entities).toHaveLength(1);
     const row = rows.entities[0];
-    expect(row.asx_on).toBe(true);
-    expect(row.asx_pattern).toBe(3); // Daily
-    expect(row.asx_timeofday).toBe("02:00");
-    expect(row.asx_nextrunon).toBeTruthy();
+    expect(row.mlc_on).toBe(true);
+    expect(row.mlc_pattern).toBe(3); // Daily
+    expect(row.mlc_timeofday).toBe("02:00");
+    expect(row.mlc_nextrunon).toBeTruthy();
 
     // Reload: the card shows the saved values and a "Next" line in its footer.
     await headerMenu(frame, /Reload from server/);

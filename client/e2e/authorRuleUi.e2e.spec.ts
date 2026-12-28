@@ -92,7 +92,7 @@ test("the browser save wins after another author changes the same field", async 
 
     // Another author edits the rule while it is open.
     const apiName = `${fixture.ruleName} (api)`;
-    await updateDevRecord(ENTITY_SET.rule, fixture.ruleId, { asx_name: apiName });
+    await updateDevRecord(ENTITY_SET.rule, fixture.ruleId, { mlc_name: apiName });
 
     // The browser save should apply the latest user intent without a version veto.
     await frame.getByRole("button", { name: "Rename rule" }).click();
@@ -106,8 +106,8 @@ test("the browser save wins after another author changes the same field", async 
 
     // Read back the persisted value, independently of the success banner.
     const api = createDevApi();
-    const r = await api.retrieveMultipleRecords(ENTITY_SET.rule, `?$filter=asx_ruleid eq ${fixture.ruleId}&$select=asx_name`);
-    expect(r.entities[0].asx_name).toBe(`${fixture.ruleName} (ui)`);
+    const r = await api.retrieveMultipleRecords(ENTITY_SET.rule, `?$filter=mlc_ruleid eq ${fixture.ruleId}&$select=mlc_name`);
+    expect(r.entities[0].mlc_name).toBe(`${fixture.ruleName} (ui)`);
   } finally {
     await fixture.cleanup();
   }

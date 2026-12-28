@@ -17,7 +17,7 @@ test("navigating to a nonexistent rule shows the load-failure panel, not a blank
   await getEditorFrame(page).evaluate((id) => {
     window.location.search = `?view=rule&id=${id}`;
   }, GONE_ID);
-  const frame = page.frameLocator("iframe[src*='asx_ruleeditor']");
+  const frame = page.frameLocator("iframe[src*='mlc_ruleeditor']");
   await expect(frame.getByText(/The rule could not load/)).toBeVisible({ timeout: 60_000 });
   await expect(frame.getByText(/\[object Object\]/)).toHaveCount(0);
 });
@@ -27,7 +27,7 @@ test("navigating to a nonexistent rule shows the load-failure panel, not a blank
 // the documented message and the open-from-the-app hint, never a blank page.
 test("opening the raw web-resource URL standalone shows the no-Xrm degradation panel", async ({ page }) => {
   const { dataverseUrl } = readDevEnv();
-  await page.goto(`${dataverseUrl}/WebResources/asx_/ruleeditor/asx_ruleeditor.html?id=${GONE_ID}`);
+  await page.goto(`${dataverseUrl}/WebResources/mlc_/ruleeditor/mlc_ruleeditor.html?id=${GONE_ID}`);
   const panel = page.getByTestId("error-panel");
   await expect(panel).toBeVisible({ timeout: 30_000 });
   await expect(panel).toContainText("The editor could not start.");

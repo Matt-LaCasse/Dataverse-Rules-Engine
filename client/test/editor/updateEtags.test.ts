@@ -144,23 +144,23 @@ describe("load mappers — child row versions", () => {
   const etag = 'W/"777"';
 
   it("condition, action, localized message and table-config rows all carry @odata.etag", () => {
-    expect(mapConditionRecord({ asx_ruleconditionid: "c1", "@odata.etag": etag }).etag).toBe(etag);
-    expect(mapActionRecord({ asx_ruleactionid: "a1", "@odata.etag": etag }).etag).toBe(etag);
-    expect(mapLocalizedMessage({ asx_localizedmessageid: "m1", "@odata.etag": etag }).etag).toBe(etag);
-    expect(mapTableConfig({ asx_tableconfigid: "n1", "@odata.etag": etag }).etag).toBe(etag);
+    expect(mapConditionRecord({ mlc_ruleconditionid: "c1", "@odata.etag": etag }).etag).toBe(etag);
+    expect(mapActionRecord({ mlc_ruleactionid: "a1", "@odata.etag": etag }).etag).toBe(etag);
+    expect(mapLocalizedMessage({ mlc_localizedmessageid: "m1", "@odata.etag": etag }).etag).toBe(etag);
+    expect(mapTableConfig({ mlc_tableconfigid: "n1", "@odata.etag": etag }).etag).toBe(etag);
   });
 
   it("condition groups carry it through buildGroupTrees", () => {
-    const { validationGroups } = buildGroupTrees([{ asx_conditiongroupid: "g1", "@odata.etag": etag }]);
+    const { validationGroups } = buildGroupTrees([{ mlc_conditiongroupid: "g1", "@odata.etag": etag }]);
     expect(validationGroups[0].etag).toBe(etag);
   });
 
   it("filter groups, scalar criteria and exists criteria carry it", () => {
     const trees = mapNodeFilterTrees([{
-      asx_nodefiltergroupid: "fg1", "@odata.etag": 'W/"g"', _asx_rulecondition_value: "c1",
-      asx_nodefiltergroup_criterion: [
-        { asx_nodefiltercriterionid: "fc1", "@odata.etag": 'W/"c"', asx_fieldname: "x", asx_operator: "eq" },
-        { asx_nodefiltercriterionid: "fx1", "@odata.etag": 'W/"e"', asx_criteriontype: 2 },
+      mlc_nodefiltergroupid: "fg1", "@odata.etag": 'W/"g"', _mlc_rulecondition_value: "c1",
+      mlc_nodefiltergroup_criterion: [
+        { mlc_nodefiltercriterionid: "fc1", "@odata.etag": 'W/"c"', mlc_fieldname: "x", mlc_operator: "eq" },
+        { mlc_nodefiltercriterionid: "fx1", "@odata.etag": 'W/"e"', mlc_criteriontype: 2 },
       ],
     }]);
     const root = trees.c1[0].root;
@@ -169,6 +169,6 @@ describe("load mappers — child row versions", () => {
   });
 
   it("a row with no @odata.etag maps to null, not undefined-in-disguise", () => {
-    expect(mapConditionRecord({ asx_ruleconditionid: "c1" }).etag).toBeNull();
+    expect(mapConditionRecord({ mlc_ruleconditionid: "c1" }).etag).toBeNull();
   });
 });

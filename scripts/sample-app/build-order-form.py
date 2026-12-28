@@ -120,8 +120,8 @@ def build_formxml():
 # Contract is docs/Client-Form-Library.md section 3.3: add the web resource as a form library and
 # register exactly ONE OnLoad handler, with the execution context passed. The library registers
 # its own OnChange handlers at runtime from inside onLoad, and registers no OnSave handler.
-LIBRARY = "$webresource:asx_/rulesengine/asx_rulesengine.js"
-ONLOAD_FN = "Ascentix.RulesEngine.onLoad"
+LIBRARY = "$webresource:mlc_/rulesengine/mlc_rulesengine.js"
+ONLOAD_FN = "MLC.RulesEngine.onLoad"
 
 
 def form_libraries():
@@ -163,7 +163,7 @@ def main():
               # The form library and its OnLoad handler. Without these the bundle never loads and
               # no rule is ever applied, while the form itself still looks perfectly correct --
               # which is exactly how this went unnoticed once already.
-              + ["asx_rulesengine.js", ONLOAD_FN, 'passExecutionContext="true"'])
+              + ["mlc_rulesengine.js", ONLOAD_FN, 'passExecutionContext="true"'])
     missing = [c for c in checks if c not in xml]
     print("[verify] formxml length", len(xml), "| missing:", missing or "none")
     if missing:

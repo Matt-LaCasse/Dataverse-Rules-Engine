@@ -24,11 +24,11 @@ describe("Fires-when model", () => {
 
 describe("mapFiresWhenTrees", () => {
   const g = (id: string, action: string, op: number, order: number, parent?: string) =>
-    ({ asx_actionconditiongroupid: id, _asx_ruleaction_value: action, asx_logicaloperator: op, asx_order: order, _asx_parentgroup_value: parent ?? null });
+    ({ mlc_actionconditiongroupid: id, _mlc_ruleaction_value: action, mlc_logicaloperator: op, mlc_order: order, _mlc_parentgroup_value: parent ?? null });
   const t = (id: string, group: string, outcome: string | null, expected: boolean, order: number) =>
-    ({ asx_actionconditiontestid: id, _asx_actionconditiongroup_value: group, _asx_outcome_value: outcome, asx_expected: expected, asx_order: order });
+    ({ mlc_actionconditiontestid: id, _mlc_actionconditiongroup_value: group, _mlc_outcome_value: outcome, mlc_expected: expected, mlc_order: order });
 
-  it("builds nested trees per action with children in asx_order", () => {
+  it("builds nested trees per action with children in mlc_order", () => {
     const trees = mapFiresWhenTrees(
       [g("r1", "a1", 1, 1), g("c1", "a1", 2, 1, "r1"), g("r2", "a2", 1, 1)],
       [t("t2", "r1", "o2", false, 2), t("t1", "r1", "o1", true, 1), t("t3", "c1", "o3", true, 1)],

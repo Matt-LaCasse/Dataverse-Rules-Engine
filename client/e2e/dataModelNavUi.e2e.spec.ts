@@ -11,8 +11,8 @@ import { openHub, openConfigFromHub, openRuleFromHub, hubRow, toolbar, toast } f
 //
 //  - The node panel's own "Add related table" picker, taking the LOOKUP branch. That branch is
 //    a different code path from the CHILD one tableConfigEditor.e2e drives: manyToOne
-//    relationships, persisting asx_lookupcolumnlogicalname + asx_lookuptargetidattribute rather
-//    than asx_childlinkfield.
+//    relationships, persisting mlc_lookupcolumnlogicalname + mlc_lookuptargetidattribute rather
+//    than mlc_childlinkfield.
 //  - The rule editor's data-model chip ("Edit data model" in its popover) and the hub row's "uses <config>" link, the
 //    two ways an author crosses from a rule to its tree.
 //  - Duplicating a configuration from the hub, and whether the copy brings the node tree with it.
@@ -28,8 +28,8 @@ const nodesUnder = async (parentId: string) => {
   const r = await api.retrieveMultipleRecords(
     ENTITY_SET.tableConfig,
     `?$filter=${LOOKUP.parentTableOfConfig} eq ${parentId}` +
-    `&$select=asx_tableconfigid,asx_name,asx_tableconfigtype,asx_lookupcolumnlogicalname,` +
-    `asx_lookuptargetidattribute,asx_childlinkfield,asx_tablelogicalname`,
+    `&$select=mlc_tableconfigid,mlc_name,mlc_tableconfigtype,mlc_lookupcolumnlogicalname,` +
+    `mlc_lookuptargetidattribute,mlc_childlinkfield,mlc_tablelogicalname`,
   );
   return r.entities as Record<string, unknown>[];
 };
@@ -38,8 +38,8 @@ test("lookup node added from the node inspector persists the lookup column and t
   const appId = await resolveAppId();
   const cfg = await createZzRootConfig(`dmnav_lk_${Math.random().toString(36).slice(2, 6)}`, "sample_order");
   const cfgName = (await createDevApi().retrieveMultipleRecords(
-    ENTITY_SET.tableConfig, `?$filter=asx_tableconfigid eq ${cfg.id}&$select=asx_name`,
-  )).entities[0].asx_name as string;
+    ENTITY_SET.tableConfig, `?$filter=mlc_tableconfigid eq ${cfg.id}&$select=mlc_name`,
+  )).entities[0].mlc_name as string;
   try {
     const frame = await openConfigFromHub(page, appId, cfgName);
 
@@ -66,13 +66,13 @@ test("lookup node added from the node inspector persists the lookup column and t
     const children = await nodesUnder(cfg.id);
     expect(children.length).toBe(1);
     const [node] = children;
-    expect(node.asx_name).toBe("ZZ_RB_dmnav_customer");
-    expect(node.asx_tableconfigtype).toBe(2);                        // LookupTable
-    expect(node.asx_lookupcolumnlogicalname).toBe("sample_customerid");
+    expect(node.mlc_name).toBe("ZZ_RB_dmnav_customer");
+    expect(node.mlc_tableconfigtype).toBe(2);                        // LookupTable
+    expect(node.mlc_lookupcolumnlogicalname).toBe("sample_customerid");
     // The lookup branch also has to capture the TARGET table's primary id attribute. The
     // child branch has no equivalent, which is why it needs its own case.
-    expect(node.asx_lookuptargetidattribute).toBeTruthy();
-    expect(node.asx_childlinkfield ?? null).toBeNull();
+    expect(node.mlc_lookuptargetidattribute).toBeTruthy();
+    expect(node.mlc_childlinkfield ?? null).toBeNull();
   } finally {
     await cfg.cleanup(); // walks descendants depth-first
   }
@@ -125,20 +125,20 @@ test("duplicating a configuration from the hub copies its whole node tree", asyn
     // duplicateConfig navigates straight into the copy.
     await expect(frame.getByRole("button", { name: "Rename data model" })).toBeVisible({ timeout: 30_000 });
 
-    copyId = await findIdByName(ENTITY_SET.tableConfig, "asx_name", "asx_tableconfigid", copyName);
+    copyId = await findIdByName(ENTITY_SET.tableConfig, "mlc_name", "mlc_tableconfigid", copyName);
     expect(copyId, `expected a configuration named "${copyName}"`).toBeTruthy();
 
     // A duplicate is only useful if the CHILDREN came with it: a shallow copy would produce a
     // root that no rule condition could traverse.
     const copies = await nodesUnder(copyId!);
     expect(copies.length).toBe(1);
-    expect(copies[0].asx_tablelogicalname).toBe("sample_orderline");
-    expect(copies[0].asx_tableconfigtype).toBe(3);
-    expect(copies[0].asx_childlinkfield).toBe("sample_orderid");
+    expect(copies[0].mlc_tablelogicalname).toBe("sample_orderline");
+    expect(copies[0].mlc_tableconfigtype).toBe(3);
+    expect(copies[0].mlc_childlinkfield).toBe("sample_orderid");
   } finally {
     if (copyId) {
       for (const child of await nodesUnder(copyId)) {
-        await deleteDevRecord(ENTITY_SET.tableConfig, child.asx_tableconfigid as string).catch(() => {});
+        await deleteDevRecord(ENTITY_SET.tableConfig, child.mlc_tableconfigid as string).catch(() => {});
       }
       await deleteDevRecord(ENTITY_SET.tableConfig, copyId).catch(() => {});
     }

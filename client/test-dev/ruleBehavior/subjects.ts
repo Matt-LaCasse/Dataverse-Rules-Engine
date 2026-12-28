@@ -96,7 +96,7 @@ function tableOf(entitySet: string): string {
   return entitySet.replace(/s$/, "");
 }
 
-// An update the rule must NOT block. Waits for the engine's own read-only verdict (asx_RunRules
+// An update the rule must NOT block. Waits for the engine's own read-only verdict (mlc_RunRules
 // with the update's values overlaid) to agree the rule does not fire -- the data-settle oracle
 // described below -- then performs the real update once. A rule that genuinely fires still fails,
 // at the cap, with the per-node row counts.
@@ -191,13 +191,13 @@ export async function expectBlockedOnUpdate(
 // its own: a single attempt against a stale read fails intermittently, and the failure moves
 // between runs, which reads like an engine defect and is not one.
 //
-// asx_RunRules is the engine's own read-only verdict over the identical evaluation path, which
+// mlc_RunRules is the engine's own read-only verdict over the identical evaluation path, which
 // makes it the honest oracle: poll it until it agrees with the state the test just established,
 // then assert enforcement. A rule that genuinely disagrees still fails (at the cap, with a
 // message that says so), so this waits out a race without ever masking a wrong verdict.
 //
 // Adapter over settle.ts's dataVisible (the named data-settle probe); the timeout message carries
-// the per-node row counts the traversal actually saw (asx_RunRules IncludeDiagnostics).
+// the per-node row counts the traversal actually saw (mlc_RunRules IncludeDiagnostics).
 export async function awaitEngineVerdict(
   tableName: string,
   recordId: string,

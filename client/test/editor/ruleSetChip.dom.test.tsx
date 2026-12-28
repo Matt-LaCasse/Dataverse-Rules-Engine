@@ -68,7 +68,7 @@ function makeApi(over: Partial<EditorApi> = {}) {
   return {
     getClientUrl: () => "https://org.crm.dynamics.com",
     retrieveRecord: vi.fn(async (_entity: string, id: string) => ({
-      asx_ruleid: id, _asx_ruleset_value: "set-1", [`_asx_ruleset_value${FV}`]: "Billing",
+      mlc_ruleid: id, _mlc_ruleset_value: "set-1", [`_mlc_ruleset_value${FV}`]: "Billing",
     })),
     retrieveMultipleRecords: vi.fn(async () => ({ entities: [] })),
     listRuleSets: vi.fn(async () => SETS),
@@ -114,11 +114,11 @@ describe("Rule set chip in the editor", () => {
     const api = makeApi();
     renderApp(api);
     expect(await chip("Billing")).toHaveTextContent("Rule set Billing");
-    expect(api.retrieveRecord).toHaveBeenCalledWith("asx_rule", ACTIVE_ID, expect.stringContaining("_asx_ruleset_value"));
+    expect(api.retrieveRecord).toHaveBeenCalledWith("mlc_rule", ACTIVE_ID, expect.stringContaining("_mlc_ruleset_value"));
   });
 
   it("shows None when the rule has no set", async () => {
-    const api = makeApi({ retrieveRecord: vi.fn(async (_e: string, id: string) => ({ asx_ruleid: id, _asx_ruleset_value: null })) });
+    const api = makeApi({ retrieveRecord: vi.fn(async (_e: string, id: string) => ({ mlc_ruleid: id, _mlc_ruleset_value: null })) });
     renderApp(api);
     expect(await chip("None")).toHaveTextContent("Rule set None");
     const popover = await openChip("None");
