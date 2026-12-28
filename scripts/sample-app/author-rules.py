@@ -45,11 +45,11 @@ def build_tableconfig():
         "mlc_tablelogicalname": "sample_order", "mlc_tableconfigtype": 1})
     customer = ensure("mlc_tableconfigs", "SAMPLE Customer (lookup)", {
         "mlc_tablelogicalname": "sample_customer", "mlc_tableconfigtype": 2,
-        "mlc_lookupcolumnlogicalname": "sample_customerid",
+        "mlc_lookupcolumnlogicalname": "sample_customerid", "mlc_lookuptargetidattribute": "sample_customerid",
         f"{NAV_TC_PARENT}@odata.bind": f"/mlc_tableconfigs({order})"})
     parent = ensure("mlc_tableconfigs", "SAMPLE Parent Customer (lookup)", {
         "mlc_tablelogicalname": "sample_customer", "mlc_tableconfigtype": 2,
-        "mlc_lookupcolumnlogicalname": "sample_parentcustomerid",
+        "mlc_lookupcolumnlogicalname": "sample_parentcustomerid", "mlc_lookuptargetidattribute": "sample_customerid",
         f"{NAV_TC_PARENT}@odata.bind": f"/mlc_tableconfigs({customer})"})
     line = ensure("mlc_tableconfigs", "SAMPLE Order Line (child)", {
         "mlc_tablelogicalname": "sample_orderline", "mlc_tableconfigtype": 3,
@@ -57,7 +57,7 @@ def build_tableconfig():
         f"{NAV_TC_PARENT}@odata.bind": f"/mlc_tableconfigs({order})"})
     product = ensure("mlc_tableconfigs", "SAMPLE Product (lookup)", {
         "mlc_tablelogicalname": "sample_product", "mlc_tableconfigtype": 2,
-        "mlc_lookupcolumnlogicalname": "sample_productid",
+        "mlc_lookupcolumnlogicalname": "sample_productid", "mlc_lookuptargetidattribute": "sample_productid",
         f"{NAV_TC_PARENT}@odata.bind": f"/mlc_tableconfigs({line})"})
     return {"order": order, "customer": customer, "parent": parent, "line": line, "product": product}
 

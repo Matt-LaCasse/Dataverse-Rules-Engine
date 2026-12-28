@@ -87,6 +87,14 @@ def test_the_email_rule_is_a_regex_match():
     assert (email["mlc_conditiontype"], email["mlc_comparisonvalue"]) == (3, r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
+def test_lookup_nodes_name_their_target_id_column():
+    # A rule that uses a lookup node without it cannot be published.
+    run("fresh")
+    lookups = [c[2] for c in calls if c[1] == "mlc_tableconfigs" and c[2]["mlc_tableconfigtype"] == 2]
+    assert [c.get("mlc_lookuptargetidattribute") for c in lookups] == [c["mlc_tablelogicalname"] + "id" for c in lookups]
+    assert len(lookups) == 3
+
+
 def test_every_action_gets_a_root_and_a_test_before_publishing():
     run("fresh")
     roots = [c for c in calls if c[1] == "mlc_actionconditiongroups"]
@@ -109,6 +117,7 @@ if __name__ == "__main__":
     test_rules_are_created_as_drafts_and_published_last()
     test_severity_is_sent_on_actions_only()
     test_the_email_rule_is_a_regex_match()
+    test_lookup_nodes_name_their_target_id_column()
     test_every_action_gets_a_root_and_a_test_before_publishing()
     test_a_rerun_skips_the_trees_of_published_rules()
     print("OK")
