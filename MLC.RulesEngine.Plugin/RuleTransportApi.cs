@@ -68,6 +68,9 @@ namespace MLC.RulesEngine.Plugin
                 OwnerTeamId = team,
                 Updates = DataUpdateRegistry.All
             });
+            // A caller importing inside its own transaction needs a refusal to roll that transaction back.
+            if (inputs.TryGetValue("FailOnRefusal", out var fail) && fail is bool failOnRefusal && failOnRefusal && result.Refused)
+                throw new InvalidPluginExecutionException(string.Join(" ", result.Messages));
             context.OutputParameters["Result"] = result.Serialize();
         }
 

@@ -77,12 +77,13 @@ namespace MLC.RulesEngine.Tests
             return RuleTransportExportTests.Export(context, ruleId);
         }
 
-        private static ImportResult Import(TransactionalPluginContext context, TransportEntry entry, bool validateOnly = false, bool overwrite = false, Guid? team = null)
+        private static ImportResult Import(TransactionalPluginContext context, TransportEntry entry, bool validateOnly = false, bool overwrite = false, Guid? team = null, bool? failOnRefusal = null)
         {
             var inputs = new ParameterCollection { { "Entry", entry.Serialize() }, { "SourceEnvironment", "https://source.crm.dynamics.com" } };
             if (validateOnly) inputs["ValidateOnly"] = true;
             if (overwrite) inputs["OverwriteTargetChanges"] = true;
             if (team != null) inputs["OwnerTeamId"] = team.ToString();
+            if (failOnRefusal != null) inputs["FailOnRefusal"] = failOnRefusal.Value;
             var request = new XrmFakedPluginExecutionContext { Stage = 30, MessageName = "mlc_ImportRule", InitiatingUserId = Caller,
                 InputParameters = inputs, OutputParameters = new ParameterCollection() };
             context.ExecuteTransactional<RuleTransportApi>(request);
@@ -247,6 +248,59 @@ namespace MLC.RulesEngine.Tests
             // The same name in another rule set is a different rule.
             service.Update(new Entity("mlc_rule", other.Id) { ["mlc_ruleset"] = null });
             Assert.Equal("created", Import(context, entry).Outcome);
+        }
+
+        // A target where importing the returned entry collides with another rule named Live in Billing.
+        private static TransactionalPluginContext Colliding(out TransportEntry entry, out Entity billing)
+        {
+            billing = new Entity("mlc_ruleset", Guid.NewGuid()) { ["mlc_name"] = "Billing" };
+            entry = Source(); entry.RuleSet = "Billing";
+            return Target(billing, new Entity("mlc_rule", Guid.NewGuid()) { ["mlc_name"] = "Live", ["mlc_tablelogicalname"] = "account",
+                ["statuscode"] = new OptionSetValue(1), ["mlc_ruleset"] = billing.ToEntityReference() });
+        }
+
+        [Fact]
+        public void Fail_on_refusal_throws_on_a_collision_and_writes_nothing()
+        {
+            var context = Colliding(out var entry, out var billing); var service = context.GetOrganizationService();
+
+            var error = Assert.Throws<InvalidPluginExecutionException>(() => Import(context, entry, failOnRefusal: true));
+
+            Assert.Contains("Another rule named", error.Message);
+            Assert.DoesNotContain(All(service, "mlc_rule"), rule => rule.Id == entry.Id);
+            Assert.Null(service.Retrieve("mlc_ruleset", billing.Id, new ColumnSet(true)).GetAttributeValue<DateTime?>("mlc_lastimportedon"));
+        }
+
+        [Fact]
+        public void Fail_on_refusal_throws_on_a_conflict_and_leaves_the_rule()
+        {
+            var entry = Source();
+            var context = Target(); var service = context.GetOrganizationService();
+            Import(context, entry);
+            RuleRevisionTests.Freeze(service, entry.Id, 2); // a publish made in the target carries no source hash
+
+            var error = Assert.Throws<InvalidPluginExecutionException>(() => Import(context, Changed(entry), failOnRefusal: true));
+
+            Assert.Contains("was published in this environment, not imported", error.Message);
+            Assert.Equal(2, Header(service, entry.Id).GetAttributeValue<int>("mlc_publishedversion"));
+        }
+
+        [Fact]
+        public void Fail_on_refusal_does_not_affect_an_import_that_succeeds()
+        {
+            var entry = Source();
+            var context = Target();
+
+            Assert.Equal("created", Import(context, entry, failOnRefusal: true).Outcome);
+            Assert.Equal("unchanged", Import(context, entry, failOnRefusal: true).Outcome);
+        }
+
+        [Fact]
+        public void Fail_on_refusal_false_returns_the_outcome()
+        {
+            var context = Colliding(out var entry, out _);
+
+            Assert.Equal("collision", Import(context, entry, failOnRefusal: false).Outcome);
         }
 
         [Fact]

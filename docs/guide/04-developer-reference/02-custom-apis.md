@@ -592,6 +592,7 @@ entry's `Hash` and `RecordReferences` are ignored.
 | `ValidateOnly` | Boolean | Yes | `true` runs every check before the first write (validation, record ids, conflicts, a pending data update) and writes nothing. Default `false` |
 | `OverwriteTargetChanges` | Boolean | Yes | `true` imports over an open working draft, a version published in this environment, or an archived or unpublished rule. Default `false` |
 | `OwnerTeamId` | String | Yes | GUID of the team that owns new rules. Default: the caller |
+| `FailOnRefusal` | Boolean | Yes | `true` raises an error instead of returning `conflict` or `collision`, so a surrounding transaction rolls back. Default `false` |
 
 | Response | Type | Notes |
 |---|---|---|

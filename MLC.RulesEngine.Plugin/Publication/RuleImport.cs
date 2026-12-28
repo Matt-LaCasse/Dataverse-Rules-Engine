@@ -35,6 +35,8 @@ namespace MLC.RulesEngine.Plugin.Publication
         [DataMember] public List<string> Messages { get; set; } = new List<string>();
         /// <summary>The rule's published version in this environment after the import; null when it has none.</summary>
         [DataMember] public int? TargetVersion { get; set; }
+        /// <summary>The import was left undone because of what this environment already holds.</summary>
+        public bool Refused => Outcome == "conflict" || Outcome == "collision";
 
         public string Serialize()
         {
