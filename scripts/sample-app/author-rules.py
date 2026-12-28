@@ -66,11 +66,9 @@ RULES = []  # every rule authored this run; published at the end, once its tree 
 LOCKED = set()  # rules already Published or with a published revision: the guard refuses writes to their rows
 
 
-def rule(name, severity=None):
+def rule(name):
     # Created as a Draft (the revision guard refuses a rule created Published); main() publishes it last.
     payload = {"mlc_tablelogicalname": "sample_order", "mlc_triggers": TRIG_ONFORM_CREATE_UPDATE}
-    if severity:
-        payload["mlc_severity"] = severity
     rule_id = ensure("mlc_rules", name, payload)
     RULES.append((name, rule_id))
     state = get(f"mlc_rules({rule_id})?$select=statuscode,_mlc_publishedrevision_value")
@@ -163,7 +161,7 @@ def main():
            mlc_applyinversewhennotfired=True)
 
     # R3 — contact email must be valid (root EmailAddress validator, Block)
-    r3 = rule("SAMPLE R3 Contact email valid", severity=3)
+    r3 = rule("SAMPLE R3 Contact email valid")
     g3 = group("SAMPLE R3 group", r3)
     condition("SAMPLE R3 cond", g3, tc["order"], mlc_conditiontype=4,  # EmailAddress
               mlc_comparisoncolumn="sample_contactemail", mlc_comparisonvaluesource=1)
@@ -172,7 +170,7 @@ def main():
            mlc_message="Contact email is not a valid email address.", mlc_severity=3)
 
     # R4 — order must have >=1 line (RowCount on child, Block)
-    r4 = rule("SAMPLE R4 Order needs a line", severity=3)
+    r4 = rule("SAMPLE R4 Order needs a line")
     g4 = group("SAMPLE R4 group", r4)
     condition("SAMPLE R4 cond", g4, tc["line"], mlc_conditiontype=2,  # RowCount
               mlc_minexpectedrows=1, mlc_comparisonvaluesource=1)
@@ -180,7 +178,7 @@ def main():
            mlc_message="An order must have at least one order line.", mlc_severity=3)
 
     # R5 — total <= customer credit limit (FieldReference to lookup node, Block)
-    r5 = rule("SAMPLE R5 Total within credit limit", severity=3)
+    r5 = rule("SAMPLE R5 Total within credit limit")
     g5 = group("SAMPLE R5 group", r5)
     condition("SAMPLE R5 cond", g5, tc["order"], mlc_conditiontype=1,
               mlc_comparisoncolumn="sample_ordertotal", mlc_comparisonoperator=6,  # LessThanOrEqual

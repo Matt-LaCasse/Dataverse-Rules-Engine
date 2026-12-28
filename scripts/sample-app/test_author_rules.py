@@ -71,6 +71,13 @@ def test_rules_are_created_as_drafts_and_published_last():
     assert min(patches) > last_post, "every rule is published only after all its rows are created"
 
 
+def test_severity_is_sent_on_actions_only():
+    # The rule table has no severity column (docs/Schema.md), so Dataverse refuses a rule that carries one.
+    run("fresh")
+    assert [c for c in calls if c[1] == "mlc_rules" and "mlc_severity" in c[2]] == []
+    assert len([c for c in calls if c[1] == "mlc_ruleactions" and "mlc_severity" in c[2]]) == 4
+
+
 def test_every_action_gets_a_root_and_a_test_before_publishing():
     run("fresh")
     roots = [c for c in calls if c[1] == "mlc_actionconditiongroups"]
@@ -91,6 +98,7 @@ def test_a_rerun_skips_the_trees_of_published_rules():
 
 if __name__ == "__main__":
     test_rules_are_created_as_drafts_and_published_last()
+    test_severity_is_sent_on_actions_only()
     test_every_action_gets_a_root_and_a_test_before_publishing()
     test_a_rerun_skips_the_trees_of_published_rules()
     print("OK")
