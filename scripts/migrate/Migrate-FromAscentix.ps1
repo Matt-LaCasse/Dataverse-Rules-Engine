@@ -1,9 +1,42 @@
 #Requires -Version 7.4
+<#
+.SYNOPSIS
+  Moves published rules from Ascentix Rules Engine v0.1.0.5 to Rules Engine in the same environment.
+.DESCRIPTION
+  Without -Apply, nothing in the environment changes. Each published rule is exported, converted and
+  checked against the new version, and the result is written to a CSV report.
+
+  Requires v0.1.0.5 exactly, Rules Engine 0.2.0.0 or later, the author role of both versions, and the
+  Az.Accounts PowerShell module.
+
+  Not carried over: working drafts, archived and unpublished rules, revision and run history,
+  diagnostics, environment variable values, role assignments, rule owners, and your own forms or code
+  that call the old version.
+.PARAMETER EnvironmentUrl
+  The environment, for example https://contoso.crm.dynamics.com
+.PARAMETER ReportPath
+  Where to write the CSV report. Default: rules-engine-migration-<date and time>.csv in the current folder.
+.PARAMETER TenantId
+  The Microsoft Entra tenant to sign in to, when your account belongs to more than one.
+.PARAMETER Send
+  Replaces the web request. Used by the tests.
+.EXAMPLE
+  ./Migrate-FromAscentix.ps1 -EnvironmentUrl https://contoso.crm.dynamics.com
+
+  Checks every published rule and writes the report.
+#>
 [CmdletBinding()]
 param(
-  [Parameter(Mandatory)] [ValidatePattern('^https://')] [string] $EnvironmentUrl
+  [Parameter(Mandatory)] [ValidatePattern('^https://[^/]+/?$')] [string] $EnvironmentUrl,
+  [string] $ReportPath,
+  [string] $TenantId,
+  [scriptblock] $Send
 )
 $ErrorActionPreference = 'Stop'
+$EnvironmentUrl = $EnvironmentUrl.TrimEnd('/')
+$Published = 753840000
+$Archived = 2
+$OnFormTrigger = '2'
 
 function ConvertTo-JsonText($Node) {
   $options = [System.Text.Json.JsonSerializerOptions]::new()
@@ -51,4 +84,197 @@ function Get-OldTable([string] $Entry) {
   return @($tables | Where-Object { $_ -like 'asx_*' } | Sort-Object -Unique)
 }
 
+function Get-Token {
+  $tenant = if ($TenantId) { @{ TenantId = $TenantId } } else { @{} }
+  if (!(Get-AzContext)) { Connect-AzAccount @tenant | Out-Null }
+  $token = (Get-AzAccessToken -ResourceUrl $EnvironmentUrl -AsSecureString @tenant).Token
+  return $token -is [securestring] ? (ConvertFrom-SecureString $token -AsPlainText) : $token
+}
+
+# One request. Returns any HTTP answer, and throws only when there is none.
+$WebSend = {
+  param($Method, $Path, $Body, $Headers)
+  $request = @{
+    Method = $Method; Uri = "$EnvironmentUrl/api/data/v9.2/$Path"; SkipHttpErrorCheck = $true; TimeoutSec = 600; MaximumRedirection = 0
+    Headers = @{ Authorization = "Bearer $(Get-Token)"; Accept = 'application/json'; 'OData-Version' = '4.0'; 'OData-MaxVersion' = '4.0' }
+    ContentType = 'application/json; charset=utf-8'
+  }
+  foreach ($name in $Headers.Keys) { if ($name -eq 'Content-Type') { $request.ContentType = $Headers[$name] } else { $request.Headers[$name] = $Headers[$name] } }
+  if ($Body) { $request.Body = [Text.Encoding]::UTF8.GetBytes($Body) }
+  $ProgressPreference = 'SilentlyContinue'
+  $response = Invoke-WebRequest @request
+  return @{ Status = [int]$response.StatusCode; Headers = $response.Headers; Text = [Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray()) }
+}
+if (!$Send) { $Send = $WebSend }
+
+# Sends a request and waits out throttling. -Once is for a request that must not be repeated when its outcome is unknown.
+function Send-Request([string] $Method, [string] $Path, [string] $Body, [hashtable] $Headers = @{}, [switch] $Once) {
+  $throttled = 0; $failed = 0
+  while ($true) {
+    $response = $null; $lost = $null
+    try { $response = & $Send $Method $Path $Body $Headers } catch { $lost = $_ }
+    if ($response -and $response.Status -eq 429 -and $throttled -lt 5) {
+      $throttled++
+      $wait = "$(@($response.Headers['Retry-After'])[0])" -as [int]
+      Start-Sleep -Seconds ($wait ? $wait : 10)
+    }
+    elseif (!$Once -and ($lost -or $response.Status -in 502, 503, 504) -and $failed -lt 3) { $failed++; Start-Sleep -Seconds (5 * $failed) }
+    elseif ($lost) { throw $lost }
+    else { return $response }
+  }
+}
+
+# The message in a failed answer, wherever the error is nested.
+function Get-ErrorText($Response) {
+  $match = [regex]::Match($Response.Text, '"message"\s*:\s*("(?:[^"\\]|\\.)*")')
+  if ($match.Success) { return [System.Text.Json.Nodes.JsonNode]::Parse($match.Groups[1].Value).ToString() }
+  return "The environment answered with HTTP status $($Response.Status)."
+}
+
+function Invoke-Dataverse([string] $Method, [string] $Path, $Body) {
+  $json = if ($Body) { ConvertTo-Json $Body -Depth 5 -Compress } else { '' }
+  $response = Send-Request $Method $Path $json
+  if ($response.Status -ge 400) {
+    $failure = [InvalidOperationException]::new((Get-ErrorText $response))
+    $failure.Data['Status'] = $response.Status
+    throw $failure
+  }
+  return , [System.Text.Json.Nodes.JsonNode]::Parse($response.Text)
+}
+
+function Get-Row([string] $Path) {
+  $marker = '/api/data/v9.2/'
+  while ($Path) {
+    $page = Invoke-Dataverse GET $Path
+    foreach ($row in $page['value']) { , $row }
+    $next = "$($page['@odata.nextLink'])"
+    $Path = $next ? $next.Substring($next.IndexOf($marker) + $marker.Length) : ''
+  }
+}
+
+function Assert-Ready {
+  $versions = @{}
+  foreach ($row in Get-Row "solutions?`$select=uniquename,version&`$filter=uniquename eq 'AscentixRulesEngine' or uniquename eq 'mlc_RulesEngine'") {
+    $versions["$($row['uniquename'])"] = "$($row['version'])"
+  }
+  $old = $versions['AscentixRulesEngine']; $new = $versions['mlc_RulesEngine']
+  if (!$old) { throw 'The AscentixRulesEngine solution was not found in this environment.' }
+  if ($old -ne '0.1.0.5') { throw "AscentixRulesEngine is at version $old. Update it to 0.1.0.5 first." }
+  if (!$new) { throw 'The mlc_RulesEngine solution was not found in this environment. Install Rules Engine first.' }
+  if ([version]$new -lt [version]'0.2.0.0') { throw "mlc_RulesEngine is at version $new. Update it to 0.2.0.0 or later first." }
+  foreach ($side in @(@('asx', 'Ascentix Rules Engine'), @('mlc', 'Rules Engine'))) {
+    $status = Invoke-Dataverse POST "$($side[0])_ApplyDataUpdates" @{ Mode = 'Status' }
+    if ("$($status['Done'])" -ne 'true') { throw "$($side[1]) has a data update to apply. Open its Rule Builder and apply it first." }
+  }
+}
+
+# Both versions compare rule and rule set names without regard to case or accents.
+function Get-NameKey([string] $Name) {
+  $letters = $Name.Trim().Normalize('FormD').ToCharArray() | Where-Object { [Globalization.CharUnicodeInfo]::GetUnicodeCategory($_) -ne 'NonSpacingMark' }
+  return (-join $letters).ToUpperInvariant()
+}
+
+# Without a sign-in or a connection every rule would fail for the same reason, so the run stops instead.
+function Test-StopsRun($ErrorRecord) {
+  return $ErrorRecord.Exception.Data['Status'] -in $null, 401
+}
+
+function Test-Rule($Item, [hashtable] $Names) {
+  try {
+    $entry = "$((Invoke-Dataverse POST 'asx_ExportRule' @{ RuleId = $Item.RuleId })['Entry'])"
+  }
+  catch { if (Test-StopsRun $_) { throw }; $Item.Result = 'Failed'; $Item.Message = "Export: $($_.Exception.Message)"; return }
+  try { $node = Read-Entry $entry; $Item.Entry = ConvertTo-NewEntry $entry; $tables = @(Get-OldTable $entry) }
+  catch { $Item.Result = 'Failed'; $Item.Message = $_.Exception.Message; return }
+
+  $Item.RuleSet = "$($node['RuleSet'])"
+  $Item.Scheduled = "$($node['Schedule']?['On'])" -eq 'true'
+  $triggers = foreach ($row in $node['Definition']['Rows']) {
+    if ("$($row['Entity'])" -ceq 'asx_rule') {
+      foreach ($attribute in $row['Attributes']) { if ("$($attribute['Key'])" -ceq 'asx_triggers') { "$($attribute['Value']['Value'])" -split ',' } }
+    }
+  }
+  $Item.OnForm = $OnFormTrigger -in $triggers
+
+  if ($tables) { $Item.Result = 'Failed'; $Item.Message = "The rule uses $($tables -join ', '), which belongs to the old version."; return }
+  $key = "$(Get-NameKey $Item.RuleSet)`n$(Get-NameKey $Item.Name)"
+  if ($Names[$key]) { $Item.Result = 'Failed'; $Item.Message = "Rule $($Names[$key]) has the same name in the same rule set, or outside any set. Rename one of them."; return }
+
+  try {
+    $answer = Invoke-Dataverse POST 'mlc_ImportRule' @{ Entry = $Item.Entry; SourceEnvironment = $EnvironmentUrl; ValidateOnly = $true }
+    $result = [System.Text.Json.Nodes.JsonNode]::Parse("$($answer['Result'])")
+  }
+  catch { if (Test-StopsRun $_) { throw }; $Item.Result = 'Failed'; $Item.Message = "Import: $($_.Exception.Message)"; return }
+  $Item.Message = @($result['Messages'] | ForEach-Object { "$_" }) -join ' '
+  if ("$($result['Outcome'])" -in 'wouldCreate', 'wouldUpdate', 'unchanged') { $Item.Result = 'Ready'; $Names[$key] = $Item.RuleId }
+  else { $Item.Result = 'Failed' }
+}
+
+function Get-MigrationPlan {
+  $sets = @{}
+  foreach ($row in Get-Row 'asx_rulesets?$select=asx_name') { $sets["$($row['asx_rulesetid'])"] = "$($row['asx_name'])" }
+  $rows = @(Get-Row 'asx_rules?$select=asx_name,asx_tablelogicalname,statuscode,asx_publishedversion,_asx_draftof_value,_asx_ruleset_value')
+  $drafts = @{}
+  foreach ($row in $rows) { if ($row['_asx_draftof_value']) { $drafts["$($row['_asx_draftof_value'])"] = $true } }
+  $items = foreach ($row in $rows) {
+    if ($row['_asx_draftof_value']) { continue }
+    [pscustomobject]@{
+      RuleId = "$($row['asx_ruleid'])"; Name = "$($row['asx_name'])"; RuleSet = $sets["$($row['_asx_ruleset_value'])"]; Table = "$($row['asx_tablelogicalname'])"
+      Version = "$($row['asx_publishedversion'])"; OnForm = $null; Scheduled = $null; Result = $null; Message = $null
+      Status = [int]"$($row['statuscode'])"; ETag = "$($row['@odata.etag'])"; Entry = $null
+    }
+  }
+  $items = @($items | Sort-Object Name, RuleId)
+  $names = @{}; $done = 0
+  foreach ($item in $items) {
+    Write-Progress -Activity 'Checking rules' -Status $item.Name -PercentComplete (100 * $done++ / $items.Count)
+    if ($item.Status -ne $Published) { $item.Result = 'Not carried over'; $item.Message = $item.Status -eq $Archived ? 'The rule is archived.' : 'The rule is not published.' }
+    elseif ($drafts[$item.RuleId]) { $item.Result = 'Skipped'; $item.Message = 'Publish or discard its draft, then run this again.' }
+    else { Test-Rule $item $names }
+  }
+  Write-Progress -Activity 'Checking rules' -Completed
+  return $items
+}
+
+function Write-Report($Items) {
+  $Items | Select-Object RuleId, Name, RuleSet, Table, Version, OnForm, Scheduled, Result, Message | Export-Csv $ReportPath -Encoding utf8BOM
+}
+
+function Show-EnvironmentVariable {
+  $names = 'asx_BulkWrites', 'asx_CaptureDiagnostics'
+  try {
+    $rows = @(Get-Row "environmentvariabledefinitions?`$select=schemaname,defaultvalue&`$filter=schemaname eq '$($names[0])' or schemaname eq '$($names[1])'&`$expand=environmentvariabledefinition_environmentvariablevalue(`$select=value)")
+  }
+  catch { if (Test-StopsRun $_) { throw }; $rows = @() }
+  if ($rows.Count -ne $names.Count) { Write-Host 'Environment variable values were not checked.'; return }
+  foreach ($row in $rows) {
+    $value = "$(@($row['environmentvariabledefinition_environmentvariablevalue'])[0]?['value'])"
+    if ($value -and $value -ne "$($row['defaultvalue'])") {
+      $name = "$($row['schemaname'])"
+      Write-Host "$name is set to $value. Set $($name -replace '^asx_', 'mlc_') to the same value if you want to keep it."
+    }
+  }
+}
+
 if ($MyInvocation.InvocationName -eq '.') { return }
+
+if ($Send -eq $WebSend -and !(Get-Command Get-AzAccessToken -ErrorAction Ignore)) {
+  throw 'Install the Az.Accounts module: Install-Module Az.Accounts -Scope CurrentUser'
+}
+if (!$ReportPath) { $ReportPath = "rules-engine-migration-$(Get-Date -Format 'yyyyMMdd-HHmmss').csv" }
+$user = Invoke-Dataverse GET "systemusers($((Invoke-Dataverse GET 'WhoAmI')['UserId']))?`$select=domainname"
+Write-Host "Environment: $EnvironmentUrl"
+Write-Host "Signed in as: $($user['domainname'])"
+Assert-Ready
+$items = @(Get-MigrationPlan)
+Write-Report $items
+
+$items | Group-Object Result | Sort-Object Name | ForEach-Object { Write-Host "$($_.Name): $($_.Count)" }
+Show-EnvironmentVariable
+$needed = @()
+$ready = @($items | Where-Object Result -eq 'Ready')
+if ($ready.OnForm -contains $true) { $needed += '-FormsReady, after the new form library is on every form that has the old one' }
+if ($ready.Scheduled -contains $true) { $needed += '-SchedulerReady, after the new scheduler is installed and turned on' }
+foreach ($switch in $needed) { Write-Host "-Apply will need $switch." }
+Write-Host "Report: $ReportPath"
+exit (@($items | Where-Object Result -notin 'Ready', 'Not carried over').Count ? 1 : 0)

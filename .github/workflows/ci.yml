@@ -37,6 +37,10 @@ jobs:
         shell: pwsh
         run: ./tests/pipelines/Test-DeployWebResources.ps1
 
+      - name: Test the migration tool
+        shell: pwsh
+        run: ./tests/migrate/Test-MigrateFromAscentix.ps1
+
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
