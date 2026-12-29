@@ -277,7 +277,7 @@ stages:
           # edited on GitHub once the entry lands. Beta (0.x) versions are marked pre-release.
           # GitHubRelease@1 uploads the files after it creates the release, and an immutable
           # release takes no files once published. Publish the draft on GitHub.
-          # Uses the "github.com_ascentix-software" GitHub service connection in ADO.
+          # Uses the "github.com_Matt-LaCasse" GitHub service connection in ADO.
           - ${{ if ne(parameters.version, '0') }}:
               - pwsh: |
                   $v = "${{ parameters.version }}"
@@ -305,7 +305,7 @@ stages:
               - task: GitHubRelease@1
                 displayName: Create draft GitHub Release
                 inputs:
-                  gitHubConnection: 'github.com_ascentix-software'
+                  gitHubConnection: 'github.com_Matt-LaCasse'
                   repositoryName: $(Build.Repository.Name)
                   action: create
                   tagSource: userSpecifiedTag
