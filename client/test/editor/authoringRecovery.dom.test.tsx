@@ -111,7 +111,7 @@ describe("authoring lifecycle and recovery", () => {
     expect(screen.getByRole("button", { name: "Publish…" })).toBeEnabled();
     rename("Revised draft");
     fireEvent.click(toolbar().getByRole("button", { name: "Save" }));
-    await screen.findByText("Saved");
+    await screen.findByText("Saved", { selector: "[role=status]" });
     expect(JSON.stringify(vi.mocked(api.executeBatch).mock.calls)).toContain("draft-id");
     expect(screen.getByText(/Live · v/)).toBeInTheDocument();
     expect(api.unpublishRule).not.toHaveBeenCalled();
