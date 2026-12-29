@@ -15,12 +15,12 @@ import {
 const MAX_SUBFILTER_DEPTH = 25;
 
 // GOTCHA (mirrors the engine RuleLoader.LoadExistsSubFilters): an Exists criterion's sub-filter
-// ROOT group is owned by the CRITERION (asx_owningcriterion), not by a condition or action, so a
+// ROOT group is owned by the CRITERION (mlc_owningcriterion), not by a condition or action, so a
 // fetch scoped by the owner never retrieves it. Collect every Exists criterion id found in
 // `rows`, fetch their owned root sub-filter groups, then BFS-descend any nested AND/OR groups via
-// `_asx_parentfiltergroup_value`: owningcriterion is ROOT-ONLY (docs/Schema.md "Exists sub-filter
+// `_mlc_parentfiltergroup_value`: owningcriterion is ROOT-ONLY (docs/Schema.md "Exists sub-filter
 // root"), so a nested group's owningcriterion is null and it is reachable only by walking
-// parentfiltergroup down from the root, same shape as loadTableConfigTree's asx_parenttable BFS.
+// parentfiltergroup down from the root, same shape as loadTableConfigTree's mlc_parenttable BFS.
 // Without this, a nested group inside an Exists sub-filter is silently dropped on load. Shared by
 // the per-condition filter load and the per-action Rows filter load below.
 async function loadExistsSubFilterRows(api: WebApiPort, rows: any[]): Promise<any[]> {
@@ -37,11 +37,11 @@ async function loadExistsSubFilterRows(api: WebApiPort, rows: any[]): Promise<an
   );
   let subFilterRows: any[] = rootSubFilterResp.entities;
 
-  let frontier = subFilterRows.map((r) => r.asx_nodefiltergroupid);
+  let frontier = subFilterRows.map((r) => r.mlc_nodefiltergroupid);
   let depth = 0;
   while (frontier.length > 0) {
     if (++depth > MAX_SUBFILTER_DEPTH)
-      throw new Error("Exists sub-filter tree exceeds max depth: possible asx_parentfiltergroup cycle.");
+      throw new Error("Exists sub-filter tree exceeds max depth: possible mlc_parentfiltergroup cycle.");
     const childFilter = frontier.map((id) => `${LOOKUP.filterParentGroup} eq ${id}`).join(" or ");
     const childResp = await api.retrieveMultipleRecords(
       ENTITY.nodeFilterGroup,
@@ -49,7 +49,7 @@ async function loadExistsSubFilterRows(api: WebApiPort, rows: any[]): Promise<an
         `&$expand=${NAV.filterGroupCriteria}($select=${NODEFILTERCRITERION_SELECT})`,
     );
     subFilterRows = subFilterRows.concat(childResp.entities);
-    frontier = childResp.entities.map((r) => r.asx_nodefiltergroupid);
+    frontier = childResp.entities.map((r) => r.mlc_nodefiltergroupid);
   }
   return subFilterRows;
 }
@@ -68,7 +68,7 @@ export async function loadRuleGraph(api: WebApiPort, ruleId: string): Promise<Ru
 
   // Node filters are scoped per condition ("Only consider records where…") as a LIST of
   // single-target top-level groups (blocks). See model/nodeFilter.ts. Collect every condition id
-  // across both group trees, fetch each owned asx_nodefiltergroup (with criteria expanded), and
+  // across both group trees, fetch each owned mlc_nodefiltergroup (with criteria expanded), and
   // attach the rebuilt block list onto ConditionNode.filter.
   const condIds: string[] = [];
   const walkConditionIds = (groups: ConditionGroupNode[]) => {
@@ -101,17 +101,17 @@ export async function loadRuleGraph(api: WebApiPort, ruleId: string): Promise<Ru
   attachFilters(executionGroups);
   attachFilters(validationGroups);
 
-  // Intentionally no asx_isactive filter: the read-only viewer shows the full authored graph,
+  // Intentionally no mlc_isactive filter: the read-only viewer shows the full authored graph,
   // including inactive actions, so a later phase doesn't "fix" this unintentionally.
   const actionsResp = await api.retrieveMultipleRecords(
     ENTITY.action,
     `?$select=${ACTION_SELECT}&$filter=${LOOKUP.ruleOfAction} eq ${ruleId}` +
       `&$expand=${NAV.actionLocalizedMessages}($select=${LOCALIZEDMSG_SELECT})` +
-      `&$orderby=asx_order asc`,
+      `&$orderby=mlc_order asc`,
   );
   const actions = actionsResp.entities.map(mapActionRecord);
 
-  // A set action's Rows filter (asx_nodefiltergroup.asx_ruleaction): one top-level group per
+  // A set action's Rows filter (mlc_nodefiltergroup.mlc_ruleaction): one top-level group per
   // action, same denormalized-owner shape as the per-condition filters above.
   if (actions.length) {
     const actionFilter = actions.map((a) => `${LOOKUP.filterGroupAction} eq ${a.id}`).join(" or ");
@@ -126,7 +126,7 @@ export async function loadRuleGraph(api: WebApiPort, ruleId: string): Promise<Ru
     }
   }
 
-  // Each action's Fires when tree (asx_actionconditiongroup + asx_actionconditiontest), read in one
+  // Each action's Fires when tree (mlc_actionconditiongroup + mlc_actionconditiontest), read in one
   // request: every group of the rule (through its action's rule), with its tests expanded. An
   // action with no rows loads with firesWhen null: it never fires and publish refuses it.
   if (actions.length) {
@@ -147,7 +147,7 @@ export async function loadRuleGraph(api: WebApiPort, ruleId: string): Promise<Ru
   // node (including ones no condition references yet) is selectable in the editor.
   const rootId = rule.rootTableConfigId;
   if (!rootId)
-    throw new Error("Rule has no root table config (asx_roottableconfig is required).");
+    throw new Error("Rule has no root table config (mlc_roottableconfig is required).");
   const tableConfigs = await loadTableConfigTree(api, rootId);
 
   // Defensive safety net: resolve any referenced node not present in the tree

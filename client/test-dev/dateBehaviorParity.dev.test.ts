@@ -13,7 +13,7 @@ import { eventually } from "./ruleBehavior/settle";
 // digits, all read in the rule's time zone. Exact means a wrong value NARROWS the fetch, which the
 // in-memory re-application cannot recover, so every case is pinned the pushdown-parity way: per
 // case a LO rule (Row Count min = T, must NOT fire: count ≥ T) and a HI rule (min = T + 1, must
-// fire: count ≤ T), evaluated in ONE report-only asx_RunRules call. A wrong push changes the
+// fire: count ≤ T), evaluated in ONE report-only mlc_RunRules call. A wrong push changes the
 // count and trips a pin. Cases marked `pushed` must also raise no TRAV_PUSHDOWN, so the pinned
 // count proves the pushed path rather than an in-memory fallback.
 //

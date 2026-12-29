@@ -22,7 +22,7 @@ import { CHOICE } from "./liveLabels";
 //      mis-cased function name instead reaches Core/Execution/MathExpr.cs and fails at RUNTIME,
 //      not at Validate. Hence its own test.
 //
-// ORACLE: the persisted `asx_conditionexpression`, AND the same expression read back out of the
+// ORACLE: the persisted `mlc_conditionexpression`, AND the same expression read back out of the
 // editor's textarea after a hub reload. A save-only assertion would miss a serialization defect
 // on the load side (the expression is a free-text column, so nothing else would complain); the
 // round-trip is the point of the case.
@@ -38,14 +38,14 @@ test.describe.configure({ timeout: 180_000 });
 const conditionsOf = async (ruleId: string) => {
   const api = createDevApi();
   const groups = await api.retrieveMultipleRecords(
-    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=asx_conditiongroupid`,
+    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=mlc_conditiongroupid`,
   );
   const out: Record<string, unknown>[] = [];
   for (const g of groups.entities) {
     const r = await api.retrieveMultipleRecords(
       ENTITY_SET.condition,
-      `?$filter=_asx_conditiongroup_value eq ${g.asx_conditiongroupid}` +
-      `&$select=asx_conditiontype,asx_conditionexpression,asx_comparisonvalue`,
+      `?$filter=_mlc_conditiongroup_value eq ${g.mlc_conditiongroupid}` +
+      `&$select=mlc_conditiontype,mlc_conditionexpression,mlc_comparisonvalue`,
     );
     out.push(...(r.entities as Record<string, unknown>[]));
   }
@@ -129,8 +129,8 @@ test("Expression: avg, min and max authored from the Insert-aggregate menu survi
     await saveRule(frame);
 
     const [c] = await conditionsOf(rule.ruleId);
-    expect(c.asx_conditiontype).toBe(4); // Expression
-    expect(String(c.asx_conditionexpression).toLowerCase()).toBe(EXPECTED.toLowerCase());
+    expect(c.mlc_conditiontype).toBe(4); // Expression
+    expect(String(c.mlc_conditionexpression).toLowerCase()).toBe(EXPECTED.toLowerCase());
 
     // ROUND-TRIP. A save-only assertion proves the editor SERIALISED the three tokens; it says
     // nothing about whether the load path hands them back. Re-open from the hub (a real reload
@@ -173,9 +173,9 @@ test("Expression: Count authored from the Insert-aggregate menu takes a collecti
     await saveRule(frame);
 
     const [c] = await conditionsOf(rule.ruleId);
-    expect(c.asx_conditiontype).toBe(4);
-    expect(String(c.asx_conditionexpression).toLowerCase()).toBe(EXPECTED.toLowerCase());
-    expect(c.asx_comparisonvalue).toBe("2");
+    expect(c.mlc_conditiontype).toBe(4);
+    expect(String(c.mlc_conditionexpression).toLowerCase()).toBe(EXPECTED.toLowerCase());
+    expect(c.mlc_comparisonvalue).toBe("2");
 
     // Round-trip: the column-less form is the one most likely to be "helpfully" normalised by a
     // loader that assumes every aggregate has a column.

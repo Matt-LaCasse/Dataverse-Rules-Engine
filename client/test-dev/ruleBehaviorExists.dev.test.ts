@@ -42,7 +42,7 @@ async function seedOrderLineShipments(
 }
 
 describe("EXISTS predicate", () => {
-  // Pins that asx_ValidateRule accepts a valid EXISTS rule: the validator must seed the EXISTS
+  // Pins that mlc_ValidateRule accepts a valid EXISTS rule: the validator must seed the EXISTS
   // collection node, so a regression that stopped seeding it, and so falsely rejected the rule,
   // fails here. The hermetic counterpart is RuleValidationLoaderTests.
   it("EXISTS min 1: order has ≥1 shipment matching the sub-filter (Schema §2.7-2.8 / nestable-exists)", async () => {

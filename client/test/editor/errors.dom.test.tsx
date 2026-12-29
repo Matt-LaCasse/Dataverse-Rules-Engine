@@ -44,8 +44,8 @@ describe("isPrivilegeDeniedError", () => {
   });
 
   it("is true for an Xrm.WebApi missing-privilege message, which carries no status", () => {
-    expect(isPrivilegeDeniedError(new Error("Principal user is missing prvReadasx_RuleSchedule privilege"))).toBe(true);
-    expect(isPrivilegeDeniedError({ error: { message: "missing the asx_ruleschedule Read privilege" } })).toBe(true);
+    expect(isPrivilegeDeniedError(new Error("Principal user is missing prvReadmlc_RuleSchedule privilege"))).toBe(true);
+    expect(isPrivilegeDeniedError({ error: { message: "missing the mlc_ruleschedule Read privilege" } })).toBe(true);
   });
 
   it("is false for a plain failure: network error, 500, or any message without the word privilege", () => {

@@ -1,6 +1,6 @@
 import type { ActionTypeLabel } from "./types";
 
-// asx_triggers values (RuleTrigger in Ascentix.RulesEngine.Core/Models/Enums.cs).
+// mlc_triggers values (RuleTrigger in MLC.RulesEngine.Core/Models/Enums.cs).
 const ON_CREATE = 1;
 const ON_FORM = 2;
 const ON_DEMAND = 3;
@@ -13,7 +13,7 @@ const SERVER = [ON_CREATE, ON_UPDATE, ON_DELETE, ON_DEMAND];
  * The triggers under which each action type has an effect. Form changes and messages are
  * applied by the form library (applier.ts), and a save on the server ignores them
  * (ActionDispatcher.IsServerAction), so they need On form, or On demand, whose dry-run API
- * (asx_RunRules) returns them to any caller. Writes run on the server: on a save or an On demand
+ * (mlc_RunRules) returns them to any caller. Writes run on the server: on a save or an On demand
  * run. Block works everywhere: it stops a form save, a server save, or a record in a run.
  */
 const RUNS_ON: Record<ActionTypeLabel, number[]> = {

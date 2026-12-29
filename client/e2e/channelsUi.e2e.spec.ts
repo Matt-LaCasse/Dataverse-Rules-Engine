@@ -9,9 +9,9 @@ import { openRuleFromHub, unsavedCount, saveRule } from "./editorHarness";
 // replaced an earlier Interactive/Application split. This drives the AUTHORING path in a real
 // browser: multiselect → CSV encode → $batch → server, plus the "none = All" default the whole
 // gate rests on, and clearing every channel back to null. channelFormSave.e2e covers the other
-// side (the ENGINE honouring asx_channels), but it sets the column through the API.
+// side (the ENGINE honouring mlc_channels), but it sets the column through the API.
 //
-// Oracle: the persisted asx_channels CSV, plus the properties strip's own rendering of it.
+// Oracle: the persisted mlc_channels CSV, plus the properties strip's own rendering of it.
 
 test.beforeAll(async () => {
   test.setTimeout(180_000); // the sweep runs long after a red run leaves orphans behind
@@ -25,11 +25,11 @@ function stripChannels(frame: FrameLocator) {
   return frame.getByTestId("rule-settings-strip");
 }
 
-test("channels: default is All; Standard then +Portal persist as the asx_channels CSV", async ({ page }) => {
+test("channels: default is All; Standard then +Portal persist as the mlc_channels CSV", async ({ page }) => {
   const appId = await resolveAppId();
   const fixture = await createRuleFixture({ namePrefix: "ZZ_RB_chui" });
   const api = createDevApi();
-  const select = `?$filter=asx_ruleid eq ${fixture.ruleId}&$select=asx_channels`;
+  const select = `?$filter=mlc_ruleid eq ${fixture.ruleId}&$select=mlc_channels`;
   try {
     const frame = await openRuleFromHub(page, appId, fixture.ruleName);
 
@@ -49,7 +49,7 @@ test("channels: default is All; Standard then +Portal persist as the asx_channel
     await expect(unsavedCount(frame)).toBeVisible();
     await saveRule(frame);
 
-    expect(String((await api.retrieveMultipleRecords(ENTITY_SET.rule, select)).entities[0].asx_channels))
+    expect(String((await api.retrieveMultipleRecords(ENTITY_SET.rule, select)).entities[0].mlc_channels))
       .toBe("1");
 
     // --- Add Portal (multiselect keeps Standard) -------------------------------------------
@@ -61,7 +61,7 @@ test("channels: default is All; Standard then +Portal persist as the asx_channel
     await expect(stripChannels(frame)).toContainText("· Standard, Portal");
     await saveRule(frame);
 
-    const both = String((await api.retrieveMultipleRecords(ENTITY_SET.rule, select)).entities[0].asx_channels)
+    const both = String((await api.retrieveMultipleRecords(ENTITY_SET.rule, select)).entities[0].mlc_channels)
       .split(",").map((s) => s.trim()).sort();
     expect(both).toEqual(["1", "2"]);
   } finally {
@@ -74,7 +74,7 @@ test("channels: deselecting every channel writes null (back to All), not an empt
   // Seed a Standard-only rule so the UI starts from a selection and clears it.
   const fixture = await createRuleFixture({ namePrefix: "ZZ_RB_chclr" });
   const api = createDevApi();
-  await updateDevRecord(ENTITY_SET.rule, fixture.ruleId, { asx_channels: "1" });
+  await updateDevRecord(ENTITY_SET.rule, fixture.ruleId, { mlc_channels: "1" });
   try {
     const frame = await openRuleFromHub(page, appId, fixture.ruleName);
     // The strip's visible text ends with its Edit/Editing link; its name ends with the channels.
@@ -92,9 +92,9 @@ test("channels: deselecting every channel writes null (back to All), not an empt
     // encodeMultiSelect returns null for an empty list, because an empty STRING would make
     // ChannelFilter see a malformed gate rather than "unrestricted".
     const rec = (await api.retrieveMultipleRecords(
-      ENTITY_SET.rule, `?$filter=asx_ruleid eq ${fixture.ruleId}&$select=asx_channels`,
+      ENTITY_SET.rule, `?$filter=mlc_ruleid eq ${fixture.ruleId}&$select=mlc_channels`,
     )).entities[0];
-    expect(rec.asx_channels ?? null).toBeNull();
+    expect(rec.mlc_channels ?? null).toBeNull();
   } finally {
     await fixture.cleanup();
   }

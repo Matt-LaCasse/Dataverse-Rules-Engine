@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<SdkMessageProcessingStep Name="MLC.RulesEngine.Plugin.RuleRegistrationPlugin: Delete of mlc_rule" SdkMessageProcessingStepId="{cb49a33a-cb53-59a4-87ab-761a42117d13}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SdkMessageId>a1bdbb1b-ea3e-db11-86a7-000a3a5473e8</SdkMessageId>
+  <PluginTypeName>MLC.RulesEngine.Plugin.RuleRegistrationPlugin, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c</PluginTypeName>
+  <PluginTypeId>99c8a7b0-25cb-5a05-9995-313ff4517c38</PluginTypeId>
+  <PrimaryEntity>mlc_rule</PrimaryEntity>
+  <AsyncAutoDelete>0</AsyncAutoDelete>
+  <Description>MLC.RulesEngine.Plugin.RuleRegistrationPlugin: Delete of mlc_rule</Description>
+  <FilteringAttributes></FilteringAttributes>
+  <ImpersonatingUserIdName></ImpersonatingUserIdName>
+  <InvocationSource>1</InvocationSource>
+  <Mode>0</Mode>
+  <Rank>30</Rank>
+  <EventHandlerTypeCode>4602</EventHandlerTypeCode>
+  <Stage>20</Stage>
+  <IsCustomizable>1</IsCustomizable>
+  <IsHidden>0</IsHidden>
+  <SupportedDeployment>0</SupportedDeployment>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <SdkMessageProcessingStepImages>
+    <SdkMessageProcessingStepImage Name="PreImage">
+      <SdkMessageProcessingStepImageId>{1e0ea869-64e8-55c4-92a4-f31f26f45e64}</SdkMessageProcessingStepImageId>
+      <Attributes>mlc_tablelogicalname</Attributes>
+      <EntityAlias>PreImage</EntityAlias>
+      <ImageType>0</ImageType>
+      <MessagePropertyName>Target</MessagePropertyName>
+      <IsCustomizable>1</IsCustomizable>
+    </SdkMessageProcessingStepImage>
+  </SdkMessageProcessingStepImages>
+</SdkMessageProcessingStep>

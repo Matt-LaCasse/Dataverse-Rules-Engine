@@ -17,17 +17,17 @@ describe("resolveRoute", () => {
   });
 
   it("falls back to typename when no explicit view", () => {
-    expect(resolveRoute("?typename=asx_rule&id=abc")).toEqual({ view: "rule", id: "abc" });
-    expect(resolveRoute("?typename=asx_tableconfig&id=abc")).toEqual({ view: "tableconfig", id: "abc" });
+    expect(resolveRoute("?typename=mlc_rule&id=abc")).toEqual({ view: "rule", id: "abc" });
+    expect(resolveRoute("?typename=mlc_tableconfig&id=abc")).toEqual({ view: "tableconfig", id: "abc" });
   });
 
   it("accepts entityname as a typename alias and is case-insensitive", () => {
-    expect(resolveRoute("?entityname=ASX_RULE&id=abc")).toEqual({ view: "rule", id: "abc" });
+    expect(resolveRoute("?entityname=MLC_RULE&id=abc")).toEqual({ view: "rule", id: "abc" });
   });
 
   it("reads id from data when id is absent, and strips braces", () => {
-    expect(resolveRoute("?typename=asx_rule&data=abc")).toEqual({ view: "rule", id: "abc" });
-    expect(resolveRoute("?typename=asx_rule&id={abc}")).toEqual({ view: "rule", id: "abc" });
+    expect(resolveRoute("?typename=mlc_rule&data=abc")).toEqual({ view: "rule", id: "abc" });
+    expect(resolveRoute("?typename=mlc_rule&id={abc}")).toEqual({ view: "rule", id: "abc" });
   });
 
   it("defaults to hub for empty, garbage, unknown view, or bare id", () => {

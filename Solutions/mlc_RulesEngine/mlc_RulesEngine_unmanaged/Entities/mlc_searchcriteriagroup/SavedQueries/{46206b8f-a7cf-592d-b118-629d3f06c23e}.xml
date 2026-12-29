@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{46206b8f-a7cf-592d-b118-629d3f06c23e}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="mlc_name" select="1" preview="0" icon="1">
+        <row name="result" id="mlc_name">
+          <cell name="mlc_name" width="300" />
+          <cell name="mlc_logicaloperator" width="150" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch>
+        <entity name="mlc_searchcriteriagroup">
+          <attribute name="mlc_name" />
+          <attribute name="mlc_logicaloperator" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="MLC Search Criteria Group - Sub-groups" languagecode="1033" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

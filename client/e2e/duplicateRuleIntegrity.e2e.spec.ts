@@ -46,22 +46,22 @@ async function filterGroupsOfRule(ruleId: string) {
   const api = createDevApi();
   const groups = await api.retrieveMultipleRecords(
     ENTITY_SET.group,
-    `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=asx_conditiongroupid`,
+    `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=mlc_conditiongroupid`,
   );
-  const groupIds = groups.entities.map((g) => String(g.asx_conditiongroupid));
+  const groupIds = groups.entities.map((g) => String(g.mlc_conditiongroupid));
   if (!groupIds.length) return { conditionIds: [] as string[], filterGroups: [] as Record<string, unknown>[] };
 
   const conditions = await api.retrieveMultipleRecords(
     ENTITY_SET.condition,
-    `?$filter=${groupIds.map((id) => `_asx_conditiongroup_value eq ${id}`).join(" or ")}&$select=asx_ruleconditionid`,
+    `?$filter=${groupIds.map((id) => `_mlc_conditiongroup_value eq ${id}`).join(" or ")}&$select=mlc_ruleconditionid`,
   );
-  const conditionIds = conditions.entities.map((c) => String(c.asx_ruleconditionid));
+  const conditionIds = conditions.entities.map((c) => String(c.mlc_ruleconditionid));
   if (!conditionIds.length) return { conditionIds, filterGroups: [] };
 
   const filterGroups = await api.retrieveMultipleRecords(
     ENTITY_SET.nodeFilterGroup,
     `?$filter=${conditionIds.map((id) => `${LOOKUP.filterGroupCondition} eq ${id}`).join(" or ")}` +
-    `&$select=asx_nodefiltergroupid,${LOOKUP.filterGroupCondition}`,
+    `&$select=mlc_nodefiltergroupid,${LOOKUP.filterGroupCondition}`,
   );
   return { conditionIds, filterGroups: filterGroups.entities as Record<string, unknown>[] };
 }
@@ -95,7 +95,7 @@ test("duplicating a rule deep-copies it and leaves the ORIGINAL's node-filter ro
     // Snapshot the SOURCE's filter wiring before anyone touches it.
     const before = await filterGroupsOfRule(source.ruleId);
     expect(before.filterGroups.length, "fixture did not create a node-filter group").toBeGreaterThan(0);
-    const beforeIds = before.filterGroups.map((g) => String(g.asx_nodefiltergroupid)).sort();
+    const beforeIds = before.filterGroups.map((g) => String(g.mlc_nodefiltergroupid)).sort();
     const sourceConditionIds = new Set(before.conditionIds);
 
     // Duplicate from the hub, exactly as a user does.
@@ -108,7 +108,7 @@ test("duplicating a rule deep-copies it and leaves the ORIGINAL's node-filter ro
     await expect(frame.getByRole("button", { name: "Rename rule" })).toBeVisible({ timeout: 30_000 });
     await expect(frame.getByText(copyName).first()).toBeVisible();
 
-    copyId = await findIdByName(ENTITY_SET.rule, "asx_name", "asx_ruleid", copyName);
+    copyId = await findIdByName(ENTITY_SET.rule, "mlc_name", "mlc_ruleid", copyName);
     expect(copyId).not.toBeNull();
 
     const api = createDevApi();
@@ -116,17 +116,17 @@ test("duplicating a rule deep-copies it and leaves the ORIGINAL's node-filter ro
     // ---- 1. The copy is a DEEP copy -------------------------------------------------------
     const copyActions = await api.retrieveMultipleRecords(
       ENTITY_SET.action,
-      `?$filter=${LOOKUP.ruleOfAction} eq ${copyId}&$select=asx_actiontype,asx_message`,
+      `?$filter=${LOOKUP.ruleOfAction} eq ${copyId}&$select=mlc_actiontype,mlc_message`,
     );
     expect(copyActions.entities.length, "the copy carried no actions").toBe(1);
-    expect(copyActions.entities[0].asx_message).toBe("ZZ_RB dup integrity");
+    expect(copyActions.entities[0].mlc_message).toBe("ZZ_RB dup integrity");
 
     const after = await filterGroupsOfRule(copyId!);
     expect(after.conditionIds.length, "the copy carried no conditions").toBe(1);
     expect(after.filterGroups.length, "the copy carried no node-filter group").toBe(1);
 
     // ---- 2. The copy's filter rows are NEW rows -------------------------------------------
-    const copyFilterId = String(after.filterGroups[0].asx_nodefiltergroupid);
+    const copyFilterId = String(after.filterGroups[0].mlc_nodefiltergroupid);
     expect(
       beforeIds.includes(copyFilterId),
       "the copy REUSED the source's node-filter group row instead of cloning it",
@@ -140,7 +140,7 @@ test("duplicating a rule deep-copies it and leaves the ORIGINAL's node-filter ro
     // ---- 3. THE CORRUPTION CHECK: the source is unchanged ---------------------------------
     const sourceAfter = await filterGroupsOfRule(source.ruleId);
     expect(
-      sourceAfter.filterGroups.map((g) => String(g.asx_nodefiltergroupid)).sort(),
+      sourceAfter.filterGroups.map((g) => String(g.mlc_nodefiltergroupid)).sort(),
       "duplicating the rule changed which node-filter groups belong to the ORIGINAL",
     ).toEqual(beforeIds);
     for (const g of sourceAfter.filterGroups) {

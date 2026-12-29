@@ -20,10 +20,10 @@ export async function loadPublishedGraph(definition: string, ruleId: string) {
   });
   const children = (entity: string, field: string, id: string) => records.filter(r => r.entity === entity && r.raw[field] === id).map(r => r.raw);
   for (const row of records) {
-    if (row.entity === ENTITY.group) row.raw[NAV.groupConditions] = children(ENTITY.condition, "_asx_conditiongroup_value", row.id);
-    if (row.entity === ENTITY.action) row.raw[NAV.actionLocalizedMessages] = children(ENTITY.localizedMessage, "_asx_ruleaction_value", row.id);
-    if (row.entity === ENTITY.nodeFilterGroup) row.raw[NAV.filterGroupCriteria] = children(ENTITY.nodeFilterCriterion, "_asx_filtergroup_value", row.id);
-    if (row.entity === ENTITY.actionConditionGroup) row.raw[NAV.actionConditionGroupTests] = children(ENTITY.actionConditionTest, "_asx_actionconditiongroup_value", row.id);
+    if (row.entity === ENTITY.group) row.raw[NAV.groupConditions] = children(ENTITY.condition, "_mlc_conditiongroup_value", row.id);
+    if (row.entity === ENTITY.action) row.raw[NAV.actionLocalizedMessages] = children(ENTITY.localizedMessage, "_mlc_ruleaction_value", row.id);
+    if (row.entity === ENTITY.nodeFilterGroup) row.raw[NAV.filterGroupCriteria] = children(ENTITY.nodeFilterCriterion, "_mlc_filtergroup_value", row.id);
+    if (row.entity === ENTITY.actionConditionGroup) row.raw[NAV.actionConditionGroupTests] = children(ENTITY.actionConditionTest, "_mlc_actionconditiongroup_value", row.id);
   }
   const byId = new Map(records.map(r => [r.id.toLowerCase(), r.raw]));
   const readonly = async (): Promise<never> => { throw new Error("Published revisions are read-only."); };
@@ -44,7 +44,7 @@ export async function loadPublishedGraph(definition: string, ruleId: string) {
       const valueOf = (raw: Record<string, any>, p: { via?: string; field: string }) =>
         p.via ? byId.get(String(raw[`_${p.via}_value`]).toLowerCase())?.[p.field] : raw[p.field];
       return { entities: records.filter(r => r.entity === entity && (!predicates || predicates.some(p => String(valueOf(r.raw, p)).toLowerCase() === p.id)))
-        .map(r => r.raw).sort((a, b) => (a.asx_order ?? 0) - (b.asx_order ?? 0)) };
+        .map(r => r.raw).sort((a, b) => (a.mlc_order ?? 0) - (b.mlc_order ?? 0)) };
     },
     createRecord: readonly, updateRecord: readonly, processRunPage: readonly,
     validateRule: readonly, publishRule: readonly, unpublishRule: readonly,

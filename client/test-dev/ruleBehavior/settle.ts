@@ -13,9 +13,9 @@ import { ENTITY_SET } from "../../src/editor/load/odata";
 //     plugin pipeline metadata cache propagates asynchronously across front-end nodes; only a
 //     sacrificial violating operation proves the step runs (enforcementSettled).
 //   data settle: the engine's traversal is a RetrieveMultiple against the org the test just
-//     wrote to, and Dataverse does not promise read-after-write visibility; asx_RunRules is the
+//     wrote to, and Dataverse does not promise read-after-write visibility; mlc_RunRules is the
 //     engine's own read-only verdict over the identical path, so it is the honest oracle
-//     (dataVisible). configsVisible is the same lag on the asx_tableconfig tree itself.
+//     (dataVisible). configsVisible is the same lag on the mlc_tableconfig tree itself.
 
 export interface SettleContext {
   label: string;
@@ -29,7 +29,7 @@ export interface SettleOptions {
   label: string;
   capMs?: number; // default 30000
   intervalMs?: number; // default 1000
-  // Appended to the timeout error (e.g. the per-node rows asx_RunRules saw). Best-effort: a
+  // Appended to the timeout error (e.g. the per-node rows mlc_RunRules saw). Best-effort: a
   // diagnostic failure never replaces the timeout it is explaining.
   diagnostic?: () => Promise<string> | string;
   // The timeout text; default `${label}: not settled within ${capMs}ms`.
@@ -140,7 +140,7 @@ export async function enforcementSettled(
 
 // ── Data settle ──────────────────────────────────────────────────────────────
 //
-// Poll asx_RunRules (with the pending update's values overlaid) until the engine's read-only
+// Poll mlc_RunRules (with the pending update's values overlaid) until the engine's read-only
 // verdict agrees the rule fires / does not fire; then the caller asserts the real enforcement.
 // On timeout the error carries the per-node row counts the traversal actually saw: an empty
 // collection is the difference between "the rule is wrong" and "the engine never saw the rows".
@@ -169,7 +169,7 @@ export async function dataVisible(
   );
 }
 
-// One asx_RunRules call with IncludeDiagnostics, rendered as "table:rows" per traversed node.
+// One mlc_RunRules call with IncludeDiagnostics, rendered as "table:rows" per traversed node.
 // Best-effort: a diagnostics failure must never replace the assertion failure it is explaining.
 export async function traversalDiagnostics(
   tableName: string,
@@ -189,7 +189,7 @@ export async function traversalDiagnostics(
 
 // ── Config-tree settle ───────────────────────────────────────────────────────
 //
-// A freshly created asx_tableconfig row is not immediately visible to the engine's id-filtered
+// A freshly created mlc_tableconfig row is not immediately visible to the engine's id-filtered
 // RetrieveMultiple over that table. The engine fails closed on a node that does not load
 // (Core/Loaders/TableConfigLoader.cs), so a rule authored against a not-yet-visible tree errors
 // instead of silently evaluating an empty collection, but a test must not race it at all. Poll
@@ -199,8 +199,8 @@ export async function configsVisible(ids: string[], capMs = 60000): Promise<void
   let seen = 0;
   await settle(
     async () => {
-      const filter = ids.map((id) => `asx_tableconfigid eq ${id}`).join(" or ");
-      const r = await api.retrieveMultipleRecords(ENTITY_SET.tableConfig, `?$filter=${filter}&$select=asx_tableconfigid`);
+      const filter = ids.map((id) => `mlc_tableconfigid eq ${id}`).join(" or ");
+      const r = await api.retrieveMultipleRecords(ENTITY_SET.tableConfig, `?$filter=${filter}&$select=mlc_tableconfigid`);
       seen = r.entities.length;
       return seen >= ids.length;
     },

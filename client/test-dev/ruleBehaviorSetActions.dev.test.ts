@@ -226,9 +226,9 @@ describe("DEV probes (Task 11 unknowns)", () => {
     }
   });
 
-  // The engine sends bulk messages only while asx_BulkWrites is on (it ships off): both probes need the
+  // The engine sends bulk messages only while mlc_BulkWrites is on (it ships off): both probes need the
   // bulk path, so the switch is on for this block and restored after it.
-  describe("bulk path (asx_BulkWrites on)", () => {
+  describe("bulk path (mlc_BulkWrites on)", () => {
     let restoreBulk: (() => Promise<void>) | undefined;
     beforeAll(async () => {
       restoreBulk = await setBulkWrites(true);
@@ -237,7 +237,7 @@ describe("DEV probes (Task 11 unknowns)", () => {
     afterAll(async () => { await restoreBulk?.(); });
 
     it("probe: an engine-issued bulk UpdateMultiple write doesn't re-trigger the written table's own OnUpdate rule", async () => {
-      // CRITICAL precondition: ChangeSetDispatcher only attempts UpdateMultiple while asx_BulkWrites is on
+      // CRITICAL precondition: ChangeSetDispatcher only attempts UpdateMultiple while mlc_BulkWrites is on
       // (it ships off), the batch has >= 2 writes AND the table supports the bulk message
       // (ChangeSetDispatcher.cs SendBatches / SdkMessageFilterBulkSupport). The switch is turned on for
       // this probe and restored in its finally. If contact doesn't support UpdateMultiple on this org, the
@@ -257,14 +257,14 @@ describe("DEV probes (Task 11 unknowns)", () => {
       const tagStamp = `${STAMP}_tag`;
       const probeSubject = `${SUBJECT} tag probe`;
       const contactRootId = await api.createRecord(ENTITY_SET.tableConfig, {
-        asx_name: `ZZ_RB_TC_set_contactroot_${tagStamp}`, asx_tablelogicalname: "contact", asx_tableconfigtype: 1,
+        mlc_name: `ZZ_RB_TC_set_contactroot_${tagStamp}`, mlc_tablelogicalname: "contact", mlc_tableconfigtype: 1,
       });
       // The rule goes before its root (cleanups run last-in first-out), and both outlive this test's
       // finally, so a failed delete is retried by drainCleanups instead of dropped.
       let tagRule: AuthoredRule | undefined;
       cleanups.push(() => deleteDevRecord(ENTITY_SET.tableConfig, contactRootId));
       cleanups.push(async () => { await tagRule?.cleanup(); });
-      // IMPORTANT 2: a freshly created asx_tableconfig row is not immediately visible to the
+      // IMPORTANT 2: a freshly created mlc_tableconfig row is not immediately visible to the
       // engine's id-filtered RetrieveMultiple over that table (same lag ensureTableConfig-style
       // helpers settle for via awaitConfigsVisible) — publish below would validate/register against
       // a tree that doesn't see its own root yet.
@@ -348,7 +348,7 @@ describe("DEV probes (Task 11 unknowns)", () => {
       const cmStamp = `${STAMP}_cm`;
       const marker = `ZZ_RB_set_${STAMP}`; // every follow-up subject (SUBJECT) and every probe task below carries it
       const taskRootId = await api.createRecord(ENTITY_SET.tableConfig, {
-        asx_name: `ZZ_RB_TC_set_taskroot_${cmStamp}`, asx_tablelogicalname: "task", asx_tableconfigtype: 1,
+        mlc_name: `ZZ_RB_TC_set_taskroot_${cmStamp}`, mlc_tablelogicalname: "task", mlc_tableconfigtype: 1,
       });
       let taskRule: AuthoredRule | undefined;
       cleanups.push(() => deleteDevRecord(ENTITY_SET.tableConfig, taskRootId)); // same order as the tag probe

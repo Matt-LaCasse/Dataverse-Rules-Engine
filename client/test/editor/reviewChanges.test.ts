@@ -30,6 +30,6 @@ describe("describeChanges", () => {
     expect(text).toContain("DELETE Fires when test: High value");
     expect(text).toContain(`CREATE Fires when group: ${groupId}`);
     expect(text).toContain("CREATE Fires when test: At risk");
-    expect(text).not.toContain("asx_actioncondition");
+    expect(text).not.toContain("mlc_actioncondition");
   });
 });

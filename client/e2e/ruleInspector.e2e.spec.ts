@@ -42,14 +42,14 @@ test("triggers, trigger columns, and effective-from edited in the inspector pers
     const api = createDevApi();
     const r = await api.retrieveMultipleRecords(
       ENTITY_SET.rule,
-      `?$filter=asx_ruleid eq ${fixture.ruleId}&$select=asx_triggers,asx_triggercolumns,asx_effectivefrom`,
+      `?$filter=mlc_ruleid eq ${fixture.ruleId}&$select=mlc_triggers,mlc_triggercolumns,mlc_effectivefrom`,
     );
     const rule = r.entities[0];
-    const triggerValues = String(rule.asx_triggers).split(",").map((s) => s.trim()).sort();
+    const triggerValues = String(rule.mlc_triggers).split(",").map((s) => s.trim()).sort();
     expect(triggerValues).toEqual(["3", "4"]); // Manual + OnUpdate
-    expect(String(rule.asx_triggercolumns)).toContain("name");
-    expect(rule.asx_effectivefrom).toBeTruthy();
-    expect(new Date(String(rule.asx_effectivefrom)).toISOString()).toBe("2026-01-01T17:30:00.000Z");
+    expect(String(rule.mlc_triggercolumns)).toContain("name");
+    expect(rule.mlc_effectivefrom).toBeTruthy();
+    expect(new Date(String(rule.mlc_effectivefrom)).toISOString()).toBe("2026-01-01T17:30:00.000Z");
   } finally {
     await fixture.cleanup();
   }

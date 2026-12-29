@@ -24,7 +24,7 @@ function renumber(actions: ActionNode[]): ActionNode[] {
   return actions.map((a, i) => ({ ...a, order: i + 1 }));
 }
 
-/** SetVisible / SetRequired carry a two-state boolean (asx_valuebool); every other type ignores it. */
+/** SetVisible / SetRequired carry a two-state boolean (mlc_valuebool); every other type ignores it. */
 function usesValueBool(t: ActionTypeLabel | null): boolean {
   return t === "SetVisible" || t === "SetRequired";
 }

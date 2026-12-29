@@ -1,4 +1,4 @@
-// asx_rulecondition.asx_expressionfilters: a Calculation condition's aggregate filters, keyed
+// mlc_rulecondition.mlc_expressionfilters: a Calculation condition's aggregate filters, keyed
 // by the `filter:<key>` tokens in its expression. Same JSON map as a field-mapping mathexpr
 // entry's `filters` (Core/Actions/AggregateFilterParser.cs reads both).
 

@@ -116,21 +116,21 @@ def test_a_rule_already_gone_counts_as_deleted():
     deleted = []
     def on_request(method, path):
         if "draft" in path:
-            raise fake.DataverseError(method, path, 400, "Entity 'asx_rule' With Id = draft Does Not Exist")
+            raise fake.DataverseError(method, path, 400, "Entity 'mlc_rule' With Id = draft Does Not Exist")
         deleted.append(path)
         return None, None
-    _run_delete_rules([[{"asx_ruleid": "live"}, {"asx_ruleid": "draft"}]], on_request)
-    assert deleted == ["asx_rules(live)"]
+    _run_delete_rules([[{"mlc_ruleid": "live"}, {"mlc_ruleid": "draft"}]], on_request)
+    assert deleted == ["mlc_rules(live)"]
 
 
 def test_any_other_rule_delete_failure_still_stops_the_reset():
     def on_request(method, path):
-        raise fake.DataverseError(method, path, 403, "Principal user is missing prvDeleteasx_Rule privilege")
+        raise fake.DataverseError(method, path, 403, "Principal user is missing prvDeletemlc_Rule privilege")
     try:
-        _run_delete_rules([[{"asx_ruleid": "live"}]], on_request)
+        _run_delete_rules([[{"mlc_ruleid": "live"}]], on_request)
         assert False, "expected SystemExit"
     except SystemExit as e:
-        assert "403" in str(e) and "asx_rules(live)" in str(e)
+        assert "403" in str(e) and "mlc_rules(live)" in str(e)
 
 
 if __name__ == "__main__":

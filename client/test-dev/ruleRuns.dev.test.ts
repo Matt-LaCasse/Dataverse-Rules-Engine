@@ -9,8 +9,8 @@ import { forEachLimit } from "./concurrent";
 import { ENTITY_SET, BIND_NAV } from "../src/editor/load/odata";
 import { parseRecordFailure } from "../src/editor/runs/runDriver";
 
-// Live proof of on-demand Rule Runs (docs/Schema.md §2.13 Rule Run, §6 asx_ApplyRules,
-// §7 asx_ProcessRunPage): "All records" reads the WHOLE sample_orders table a page at a time (no
+// Live proof of on-demand Rule Runs (docs/Schema.md §2.13 Rule Run, §6 mlc_ApplyRules,
+// §7 mlc_ProcessRunPage): "All records" reads the WHOLE sample_orders table a page at a time (no
 // server-side pre-filter yet), so the rule's execution condition — sample_name begins with a
 // unique-per-run prefix — is what keeps a run from touching unrelated DEV data: every row that
 // isn't one of ours fails the gate and counts Skipped instead of Changed/Blocked. Every order (and
@@ -66,7 +66,7 @@ async function deleteOrders(ids: string[]): Promise<void> {
 function createRun(recordIds?: string[], ruleId: string = rule.ruleId): Promise<string> {
   return api.createRecord(ENTITY_SET.ruleRun, {
     [`${BIND_NAV.runRule}@odata.bind`]: `/${ENTITY_SET.rule}(${ruleId})`,
-    ...(recordIds ? { asx_recordids: JSON.stringify(recordIds) } : {}),
+    ...(recordIds ? { mlc_recordids: JSON.stringify(recordIds) } : {}),
   });
 }
 
@@ -82,7 +82,7 @@ async function drive(runId: string): Promise<{ last: Awaited<ReturnType<typeof p
   return { last, calls };
 }
 
-// The record-failed marker from a failed asx_ProcessRunPage call: devOrg's error carries the raw
+// The record-failed marker from a failed mlc_ProcessRunPage call: devOrg's error carries the raw
 // response body, whose error.message is the plug-in's own message (the Rule Builder's driveRun
 // finds the same marker in the message its Web API port throws).
 function recordFailure(err: unknown): { recordId: string; message: string } | null {
@@ -155,7 +155,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await deleteOrders([...orderIds, ...extraOrderIds]);
-  await rule.cleanup(); // cascades: deletes every asx_rulerun created against it too
+  await rule.cleanup(); // cascades: deletes every mlc_rulerun created against it too
   await tc.cleanup();
 }, 900000);
 
@@ -183,7 +183,7 @@ describe("on-demand Rule Runs", () => {
     expect(last.evaluated).toBe(3);
   }, 60000);
 
-  it("asx_ApplyRules: enforces one record directly", async () => {
+  it("mlc_ApplyRules: enforces one record directly", async () => {
     // Polled with fresh orders per attempt (settle.ts eventually).
     await eventually(async () => {
       const big = await createSubject("sample_orders", { sample_name: `${PREFIX}_apply_big`, sample_ordertotal: 500 });
@@ -192,19 +192,19 @@ describe("on-demand Rule Runs", () => {
       expect(r.isValid).toBe(true);
       const order = await api.retrieveRecord("sample_orders", big, "?$select=sample_approvalnotes");
       expect(order.sample_approvalnotes).toBe("run");
-    }, { label: "asx_ApplyRules write" });
+    }, { label: "mlc_ApplyRules write" });
 
     await eventually(async () => {
       const small = await createSubject("sample_orders", { sample_name: `${PREFIX}_apply_small`, sample_ordertotal: 50 });
       extraOrderIds.push(small);
       await expect(applyRules(rule.ruleId, small)).rejects.toThrow(/too small/);
-    }, { label: "asx_ApplyRules block" });
+    }, { label: "mlc_ApplyRules block" });
   }, 180000);
 
   it("Cancel: a cancelled run stops advancing, and a new run is then allowed", async () => {
     const runId = await createRun();
     await processRunPage(runId); // one page: Queued -> Running
-    await updateDevRecord(ENTITY_SET.ruleRun, runId, { asx_status: 6 }); // Cancelled
+    await updateDevRecord(ENTITY_SET.ruleRun, runId, { mlc_status: 6 }); // Cancelled
 
     const after = await processRunPage(runId);
     expect(after.done).toBe(true);
@@ -221,7 +221,7 @@ describe("on-demand Rule Runs", () => {
     await expect(createRun()).rejects.toThrow(/already has a run in progress/);
 
     // Clean up by cancelling A: a Queued run also counts as "in progress".
-    await updateDevRecord(ENTITY_SET.ruleRun, runIdA, { asx_status: 6 });
+    await updateDevRecord(ENTITY_SET.ruleRun, runIdA, { mlc_status: 6 });
   }, 60000);
 
   it("A failing write rolls its page back, is counted Failed once, and the run completes", async () => {
@@ -289,8 +289,8 @@ describe("on-demand Rule Runs", () => {
       expect(standIns.length).toBeLessThanOrEqual(3);
       for (const id of standIns) expect(matching.map((m) => m.toLowerCase())).not.toContain(id);
 
-      const run = await api.retrieveRecord(ENTITY_SET.ruleRun, runId, "?$select=asx_failures");
-      const failures: Array<{ recordId: string; kind: string }> = JSON.parse(run.asx_failures ?? "[]");
+      const run = await api.retrieveRecord(ENTITY_SET.ruleRun, runId, "?$select=mlc_failures");
+      const failures: Array<{ recordId: string; kind: string }> = JSON.parse(run.mlc_failures ?? "[]");
       for (const id of failing) {
         const mine = failures.filter((f) => f.recordId.toLowerCase() === id.toLowerCase());
         expect(mine).toHaveLength(1);

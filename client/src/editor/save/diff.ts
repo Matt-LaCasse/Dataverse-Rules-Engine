@@ -40,40 +40,40 @@ const ref = (id: string): BindRef => (isNewId(id) ? { kind: "new", tempId: id } 
 
 function groupAttrs(g: ConditionGroupNode): Record<string, any> {
   return {
-    asx_name: g.name,
-    asx_logicaloperator: logicalOperatorValue(g.logicalOperator),
-    asx_isexecutioncondition: g.isExecutionCondition,
+    mlc_name: g.name,
+    mlc_logicaloperator: logicalOperatorValue(g.logicalOperator),
+    mlc_isexecutioncondition: g.isExecutionCondition,
   };
 }
 function tableConfigAttrs(n: import("../model/types").TableConfigRef): Record<string, any> {
   return {
-    asx_name: n.name,
-    asx_tableconfigtype: n.tableConfigType ? tableConfigTypeValue(n.tableConfigType) : null,
-    asx_tablelogicalname: n.tableLogicalName,
-    asx_lookupcolumnlogicalname: n.lookupColumnLogicalName,
-    asx_childlinkfield: n.childLinkField,
-    asx_lookuptargetidattribute: n.lookupTargetIdAttribute,
+    mlc_name: n.name,
+    mlc_tableconfigtype: n.tableConfigType ? tableConfigTypeValue(n.tableConfigType) : null,
+    mlc_tablelogicalname: n.tableLogicalName,
+    mlc_lookupcolumnlogicalname: n.lookupColumnLogicalName,
+    mlc_childlinkfield: n.childLinkField,
+    mlc_lookuptargetidattribute: n.lookupTargetIdAttribute,
   };
 }
 function conditionAttrs(c: ConditionNode): Record<string, any> {
   return {
-    asx_name: c.name,
-    asx_conditiontype: c.conditionType ? conditionTypeValue(c.conditionType) : null,
-    asx_comparisoncolumn: c.comparisonColumn,
-    asx_comparisonoperator: c.comparisonOperator,
-    asx_comparisonvaluesource: c.valueSource,
-    asx_comparisonvalue: c.comparisonValue,
-    asx_comparisonvaluecolumn: c.comparisonValueColumn,
-    asx_minexpectedrows: c.minExpectedRows,
-    asx_maxexpectedrows: c.maxExpectedRows,
-    asx_conditionexpression: c.expression ?? null,
-    asx_expressionfilters: serializeExpressionFilters(c.expressionFilters),
+    mlc_name: c.name,
+    mlc_conditiontype: c.conditionType ? conditionTypeValue(c.conditionType) : null,
+    mlc_comparisoncolumn: c.comparisonColumn,
+    mlc_comparisonoperator: c.comparisonOperator,
+    mlc_comparisonvaluesource: c.valueSource,
+    mlc_comparisonvalue: c.comparisonValue,
+    mlc_comparisonvaluecolumn: c.comparisonValueColumn,
+    mlc_minexpectedrows: c.minExpectedRows,
+    mlc_maxexpectedrows: c.maxExpectedRows,
+    mlc_conditionexpression: c.expression ?? null,
+    mlc_expressionfilters: serializeExpressionFilters(c.expressionFilters),
   };
 }
 function localizedAttrs(m: { languageCode: number; message: string }): Record<string, any> {
-  return { asx_languagecode: m.languageCode, asx_message: m.message };
+  return { mlc_languagecode: m.languageCode, mlc_message: m.message };
 }
-// `tableConfigs` gates asx_applytoprevious to the action's CURRENT eligibility (Update Record,
+// `tableConfigs` gates mlc_applytoprevious to the action's CURRENT eligibility (Update Record,
 // targeting a node reached through lookups): a ticked but ineligible action saves as off, so an
 // unpublishable state never reaches Dataverse (ActionInspector hides the switch on the same
 // eligibility check, with nothing left to untick). Null keeps the stored value as-is, for the
@@ -83,18 +83,18 @@ function localizedAttrs(m: { languageCode: number; message: string }): Record<st
 function actionAttrs(a: ActionNode, tableConfigs: Record<string, TableConfigRef> | null): Record<string, any> {
   const eligible = !!tableConfigs && a.actionType === "UpdateRecord" && previousParentLookup(tableConfigs, a.targetNodeId) != null;
   return {
-    asx_name: a.name,
-    asx_order: a.order,
-    asx_actiontype: a.actionType ? actionTypeValue(a.actionType) : null,
-    asx_targetcolumn: a.targetColumn,
-    asx_targettable: a.targetTable,
-    asx_message: a.message,
-    asx_fieldmapping: a.fieldMapping,
-    asx_valuebool: a.value,
-    asx_applyinversewhennotfired: a.applyInverseWhenNotFired,
-    asx_severity: a.severity,
-    asx_isactive: a.isActive,
-    asx_applytoprevious: tableConfigs ? (!!a.applyToPrevious && eligible) : (a.applyToPrevious ?? false),
+    mlc_name: a.name,
+    mlc_order: a.order,
+    mlc_actiontype: a.actionType ? actionTypeValue(a.actionType) : null,
+    mlc_targetcolumn: a.targetColumn,
+    mlc_targettable: a.targetTable,
+    mlc_message: a.message,
+    mlc_fieldmapping: a.fieldMapping,
+    mlc_valuebool: a.value,
+    mlc_applyinversewhennotfired: a.applyInverseWhenNotFired,
+    mlc_severity: a.severity,
+    mlc_isactive: a.isActive,
+    mlc_applytoprevious: tableConfigs ? (!!a.applyToPrevious && eligible) : (a.applyToPrevious ?? false),
   };
 }
 
@@ -107,7 +107,7 @@ function changedAttrs(prev: Record<string, any>, next: Record<string, any>): Rec
   return out;
 }
 
-// ---- Node filters (asx_nodefiltergroup / asx_nodefiltercriterion) ----
+// ---- Node filters (mlc_nodefiltergroup / mlc_nodefiltercriterion) ----
 // A "persisted" record (one row that will actually be created/updated/deleted in Dataverse)
 // as opposed to a NodeFilterGroupModel/NodeFilterLeaf model node. See flattenFilterBlocks: with
 // the list-of-blocks model these ARE 1:1 (no split needed: each block already targets one node).
@@ -119,7 +119,7 @@ interface PersistedFilterGroup {
   targetNodeId: string | null;
   parentPersistedId: string | null;
   // EXISTS sub-filter support: set ONLY on a sub-filter tree's ROOT group (mirrors load's
-  // mapExistsSubFilters, and asx_owningcriterion is root-only). Nested sub-filter descendants use
+  // mapExistsSubFilters, and mlc_owningcriterion is root-only). Nested sub-filter descendants use
   // parentPersistedId like any nested group, but never carry this.
   owningCriterionId: string | null;
   // true for a group inside an exists node's `sub` tree (root or nested): these groups persist
@@ -132,7 +132,7 @@ interface PersistedFilterCriterion {
   /** Loaded row metadata; not used as a save precondition. */
   etag: string | null;
   groupPersistedId: string;
-  // true for the EXISTS criterion itself (asx_criteriontype = 2). false for an ordinary scalar
+  // true for the EXISTS criterion itself (mlc_criteriontype = 2). false for an ordinary scalar
   // leaf (comparison criterion, including scalar leaves inside an exists node's sub-filter).
   isExists: boolean;
   // Scalar (comparison) fields, meaningful when !isExists.
@@ -156,11 +156,11 @@ function normalizeFilter(blocks: NodeFilterBlock[] | null | undefined): NodeFilt
 }
 
 // Flattens a condition's NodeFilterBlock[] into the (group, criterion) records persisted as
-// asx_nodefiltergroup / asx_nodefiltercriterion rows, the INVERSE of load/mappers.ts's
+// mlc_nodefiltergroup / mlc_nodefiltercriterion rows, the INVERSE of load/mappers.ts's
 // mapNodeFilterTrees, centralized here so load and save stay symmetric.
 //
-// Each block's root becomes one top-level asx_nodefiltergroup (no filterGroupParent bind,
-// targetNodeId = block.targetNodeId), and nested child groups become asx_nodefiltergroup rows
+// Each block's root becomes one top-level mlc_nodefiltergroup (no filterGroupParent bind,
+// targetNodeId = block.targetNodeId), and nested child groups become mlc_nodefiltergroup rows
 // with filterGroupParent pointing at their parent's (real or temp) id, sharing the SAME
 // block.targetNodeId (the engine ignores a nested group's target and evaluates the whole tree
 // against the top-level group's node, but every row still carries the block's target so a
@@ -239,22 +239,22 @@ function flattenFilterBlocks(blocks: NodeFilterBlock[] | null, opts?: { keepInco
 }
 
 function filterGroupAttrs(g: PersistedFilterGroup): Record<string, any> {
-  return { asx_logicaloperator: g.op === "or" ? 2 : 1 };
+  return { mlc_logicaloperator: g.op === "or" ? 2 : 1 };
 }
 function filterCriterionAttrs(c: PersistedFilterCriterion): Record<string, any> {
   if (c.isExists) {
     return {
-      asx_criteriontype: 2,
-      asx_mincount: c.minCount,
-      asx_maxcount: c.maxCount,
+      mlc_criteriontype: 2,
+      mlc_mincount: c.minCount,
+      mlc_maxcount: c.maxCount,
     };
   }
   return {
-    asx_fieldname: c.column,
-    asx_operator: c.operator == null ? null : operatorToFetchOp(c.operator).op,
-    asx_value: c.value,
-    asx_comparisonvaluesource: c.valueSource,
-    asx_comparisonvaluecolumn: c.valueColumn,
+    mlc_fieldname: c.column,
+    mlc_operator: c.operator == null ? null : operatorToFetchOp(c.operator).op,
+    mlc_value: c.value,
+    mlc_comparisonvaluesource: c.valueSource,
+    mlc_comparisonvaluecolumn: c.valueColumn,
   };
 }
 
@@ -308,15 +308,15 @@ function filterDeleteDepth(
 }
 
 // ---- Reclaiming a condition's filter rows on delete ----
-// Deleting an asx_rulecondition does NOT cascade to the asx_nodefiltergroup /
-// asx_nodefiltercriterion rows it owns: `asx_rulecondition_nodefiltergroup` is a plain 1:N
+// Deleting an mlc_rulecondition does NOT cascade to the mlc_nodefiltergroup /
+// mlc_nodefiltercriterion rows it owns: `mlc_rulecondition_nodefiltergroup` is a plain 1:N
 // (docs/Schema.md section 7). Per-condition edits explicitly remove these rows here;
-// whole-rule deletion uses asx_DeleteRule, which performs the same cleanup on the server.
+// whole-rule deletion uses mlc_DeleteRule, which performs the same cleanup on the server.
 //
 // Order mirrors diffRuleGraph's own filter-delete buckets exactly: scalar (non-exists) criteria
 // first (they are pure leaves nothing references), then filter GROUPS and EXISTS criteria in one
 // bucket sorted deepest-first, so a sub-filter root group is deleted before the criterion its
-// asx_owningcriterion points at.
+// mlc_owningcriterion points at.
 //
 // Temp-id rows are skipped: they have no Dataverse row to delete (load's emptyLoadedSubFilter
 // synthesises one for an exists node whose sub-filter did not come back).
@@ -452,9 +452,9 @@ function diffOwnedFilters(
   }
 }
 
-// ---- Fires when trees (asx_actionconditiongroup / asx_actionconditiontest) ----
-// Each group holds two ordered lists, tests then subgroups; asx_order is position + 1 within each
-// list (the engine orders each list by asx_order). Only the tree in `firesWhen` is diffed: extra
+// ---- Fires when trees (mlc_actionconditiongroup / mlc_actionconditiontest) ----
+// Each group holds two ordered lists, tests then subgroups; mlc_order is position + 1 within each
+// list (the engine orders each list by mlc_order). Only the tree in `firesWhen` is diffed: extra
 // roots the loader skipped (direct API writes) are never in the model, so a save never touches them.
 interface FlatFiresWhenGroup { node: FiresWhenGroup; parentId: string | null; order: number; depth: number; }
 interface FlatFiresWhenTest { test: FiresWhenTest; groupId: string; order: number; }
@@ -472,10 +472,10 @@ function flattenFiresWhen(root: FiresWhenGroup | null): { groups: FlatFiresWhenG
 }
 
 function firesWhenGroupAttrs(g: FlatFiresWhenGroup): Record<string, any> {
-  return { asx_logicaloperator: g.node.op === "any" ? 2 : 1, asx_order: g.order };
+  return { mlc_logicaloperator: g.node.op === "any" ? 2 : 1, mlc_order: g.order };
 }
 function firesWhenTestAttrs(t: FlatFiresWhenTest): Record<string, any> {
-  return { asx_expected: t.test.expected, asx_order: t.order };
+  return { mlc_expected: t.test.expected, mlc_order: t.order };
 }
 
 // Diffs one action's tree. Creates go to `creates` (ordered later by topoCreates, after the
@@ -557,21 +557,21 @@ export function diffRuleGraph(snapshot: RuleGraph, working: RuleGraph): Operatio
 
   // ---- Rule (always exists) ----
   // `gated` mirrors actionAttrs's tableConfigs param above: true for the working copy, whose
-  // asx_ondemandscope is recomputed off its CURRENT triggers (an On demand-less rule always
+  // mlc_ondemandscope is recomputed off its CURRENT triggers (an On demand-less rule always
   // saves the default, 1, so an unpublishable/meaningless scope never reaches Dataverse); false
   // for the snapshot/prev side, which echoes the stored value as-is. Comparing gated "next"
   // against raw "prev" is what turns a loaded rule's stale scope (e.g. stored 2 without trigger
   // 3) into a PATCH back to the default.
   const ruleAttrs = (r: RuleGraph["rule"], gated: boolean): Record<string, any> => ({
-    asx_name: r.name,
-    asx_triggers: encodeMultiSelect(r.triggers),
-    asx_channels: encodeMultiSelect(r.channels),
-    asx_effectivefrom: r.effectiveFrom,
-    asx_effectiveto: r.effectiveTo,
-    asx_evaluationcontext: r.evaluationContext,
-    asx_evaluationtimezone: r.evaluationTimeZone ?? null,
-    asx_triggercolumns: r.triggerColumns.length ? JSON.stringify(r.triggerColumns) : null,
-    asx_ondemandscope: gated ? (r.triggers.includes(ON_DEMAND) ? (r.onDemandScope ?? 1) : 1) : (r.onDemandScope ?? 1),
+    mlc_name: r.name,
+    mlc_triggers: encodeMultiSelect(r.triggers),
+    mlc_channels: encodeMultiSelect(r.channels),
+    mlc_effectivefrom: r.effectiveFrom,
+    mlc_effectiveto: r.effectiveTo,
+    mlc_evaluationcontext: r.evaluationContext,
+    mlc_evaluationtimezone: r.evaluationTimeZone ?? null,
+    mlc_triggercolumns: r.triggerColumns.length ? JSON.stringify(r.triggerColumns) : null,
+    mlc_ondemandscope: gated ? (r.triggers.includes(ON_DEMAND) ? (r.onDemandScope ?? 1) : 1) : (r.onDemandScope ?? 1),
   });
   const ruleChanged = changedAttrs(ruleAttrs(snapshot.rule, false), ruleAttrs(working.rule, true));
   const ruleBinds: Bind[] = [];
@@ -687,7 +687,7 @@ export function diffRuleGraph(snapshot: RuleGraph, working: RuleGraph): Operatio
       if (Object.keys(attrs).length > 0 || changedBinds.length > 0) {
         updates.push({ kind: "update", entity: ENTITY.action, set: ENTITY_SET.action, id: a.id, attrs, binds: changedBinds, etag: etagOf(prev) });
       }
-      // A PATCH that omits asx_TargetNode leaves the old bind in place, so a target the author
+      // A PATCH that omits mlc_TargetNode leaves the old bind in place, so a target the author
       // cleared (single-record Update/Delete/Deactivate losing its node, or Create dropping "for
       // each row of") needs an explicit unbind to actually reach the server.
       if (prev && prev.targetNodeId && !a.targetNodeId) {
@@ -729,7 +729,7 @@ export function diffRuleGraph(snapshot: RuleGraph, working: RuleGraph): Operatio
 
   // ---- Node filters ----
   // Diffed per-condition (union of snapshot + working condition ids) so a removed condition's
-  // filter records are deleted too: deleting the asx_rulecondition row does not cascade.
+  // filter records are deleted too: deleting the mlc_rulecondition row does not cascade.
   const workCondById = new Map(workConds.map((x) => [x.condition.id, x]));
   const allFilterCondIds = new Set([...snapCondById.keys(), ...workCondById.keys()]);
   for (const condId of allFilterCondIds) {

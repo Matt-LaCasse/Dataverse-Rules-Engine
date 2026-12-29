@@ -1,0 +1,573 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mlc_SchedulerDataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "recurrence": {
+            "frequency": "Minute",
+            "interval": 15
+          },
+          "metadata": {
+            "operationMetadataId": "470d1600-8066-5dfc-9e32-1e1f4170e660"
+          },
+          "type": "Recurrence",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Initialize_start": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "99038adc-a1d3-523d-a04b-ffd9306e236d"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "start",
+                "type": "string",
+                "value": "@{utcNow()}"
+              }
+            ]
+          }
+        },
+        "Initialize_done": {
+          "runAfter": {
+            "Initialize_start": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "6073f4ef-f560-534c-9f50-79b7f6ef0933"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "done",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          }
+        },
+        "Initialize_failed_record_id": {
+          "runAfter": {
+            "Initialize_done": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "5c1ee44b-da0d-5fec-9769-93f49cde63c3"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "failedRecordId",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          }
+        },
+        "Initialize_failed_message": {
+          "runAfter": {
+            "Initialize_failed_record_id": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "ff1df3b5-56d5-5b03-b32c-e58472bd5977"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "failedMessage",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          }
+        },
+        "Initialize_error_text": {
+          "runAfter": {
+            "Initialize_failed_message": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "c1306aa0-e2f9-5cea-8617-8b6dae5c29e3"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "errorText",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          }
+        },
+        "Start_due_schedules": {
+          "runAfter": {
+            "Initialize_error_text": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "a928f60d-e60a-53da-a667-12d8a4dbf2d6"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "PerformUnboundAction",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "actionName": "mlc_StartDueSchedules"
+            },
+            "authentication": "@parameters('$authentication')",
+            "retryPolicy": {
+              "type": "none"
+            }
+          }
+        },
+        "Parse_run_ids": {
+          "runAfter": {
+            "Start_due_schedules": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "faaf945d-3798-5110-9856-e2a9eb64423f"
+          },
+          "type": "Compose",
+          "inputs": "@json(coalesce(outputs('Start_due_schedules')?['body/RunIds'], '[]'))"
+        },
+        "For_each_run": {
+          "foreach": "@outputs('Parse_run_ids')",
+          "actions": {
+            "Reset_done": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "6e657f7e-1eb8-5777-a13a-b005f7d53bc5"
+              },
+              "type": "SetVariable",
+              "inputs": {
+                "name": "done",
+                "value": false
+              }
+            },
+            "Reset_failed_record_id": {
+              "runAfter": {
+                "Reset_done": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "b7495c36-b8db-572c-b9a1-99090f380ba2"
+              },
+              "type": "SetVariable",
+              "inputs": {
+                "name": "failedRecordId",
+                "value": "@{null}"
+              }
+            },
+            "Reset_failed_message": {
+              "runAfter": {
+                "Reset_failed_record_id": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "cb662d21-f172-57cd-9073-1b9f7f2e33e6"
+              },
+              "type": "SetVariable",
+              "inputs": {
+                "name": "failedMessage",
+                "value": "@{null}"
+              }
+            },
+            "Within_budget": {
+              "actions": {
+                "Drive_run": {
+                  "actions": {
+                    "Process_page": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "05a62753-8aeb-5ffa-a48c-c1c006b02129"
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "PerformUnboundAction",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "actionName": "mlc_ProcessRunPage",
+                          "item/RunId": "@items('For_each_run')",
+                          "item/FailedRecordId": "@if(empty(variables('failedRecordId')), null, variables('failedRecordId'))",
+                          "item/FailedMessage": "@variables('failedMessage')"
+                        },
+                        "authentication": "@parameters('$authentication')",
+                        "retryPolicy": {
+                          "type": "none"
+                        }
+                      }
+                    },
+                    "Page_processed": {
+                      "actions": {
+                        "Clear_failed_record_id": {
+                          "runAfter": {},
+                          "metadata": {
+                            "operationMetadataId": "ab45df4f-f30e-5b3f-a18e-abbd1640854c"
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "failedRecordId",
+                            "value": "@{null}"
+                          }
+                        },
+                        "Clear_failed_message": {
+                          "runAfter": {
+                            "Clear_failed_record_id": [
+                              "Succeeded"
+                            ]
+                          },
+                          "metadata": {
+                            "operationMetadataId": "8a1b7efb-e964-510b-806d-82251d911656"
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "failedMessage",
+                            "value": "@{null}"
+                          }
+                        },
+                        "Set_done_from_page": {
+                          "runAfter": {
+                            "Clear_failed_message": [
+                              "Succeeded"
+                            ]
+                          },
+                          "metadata": {
+                            "operationMetadataId": "474ceb30-7cb8-5ee4-810e-2e621fbcf647"
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "done",
+                            "value": "@equals(outputs('Process_page')?['body/Done'], true)"
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Process_page": [
+                          "Succeeded"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "a39964ae-7f41-5d3e-966d-33b978527fd5"
+                      },
+                      "type": "Scope"
+                    },
+                    "Page_failed": {
+                      "actions": {
+                        "Error_body": {
+                          "runAfter": {},
+                          "metadata": {
+                            "operationMetadataId": "2b5db9a6-44db-534d-9862-34871fd55440"
+                          },
+                          "type": "Compose",
+                          "inputs": "@coalesce(actions('Process_page')?['outputs']?['body'], '')"
+                        },
+                        "Read_error_text": {
+                          "actions": {
+                            "Error_text_from_json": {
+                              "runAfter": {},
+                              "metadata": {
+                                "operationMetadataId": "f840b7f9-8ee7-52a8-9f88-942a03a1e5fc"
+                              },
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "errorText",
+                                "value": "@{coalesce(outputs('Error_body')?['error']?['message'], string(outputs('Error_body')))}"
+                              }
+                            }
+                          },
+                          "runAfter": {
+                            "Error_body": [
+                              "Succeeded"
+                            ]
+                          },
+                          "else": {
+                            "actions": {
+                              "Error_text_from_text": {
+                                "runAfter": {},
+                                "metadata": {
+                                  "operationMetadataId": "9ac502a5-0d92-5551-aa0b-d9e3815338c9"
+                                },
+                                "type": "SetVariable",
+                                "inputs": {
+                                  "name": "errorText",
+                                  "value": "@{outputs('Error_body')}"
+                                }
+                              }
+                            }
+                          },
+                          "expression": {
+                            "and": [
+                              {
+                                "startsWith": [
+                                  "@string(outputs('Error_body'))",
+                                  "{"
+                                ]
+                              }
+                            ]
+                          },
+                          "metadata": {
+                            "operationMetadataId": "a3c00e6f-abaf-59fe-9b93-4d11e3b68192"
+                          },
+                          "type": "If"
+                        },
+                        "Marker_at": {
+                          "runAfter": {
+                            "Read_error_text": [
+                              "Succeeded"
+                            ]
+                          },
+                          "metadata": {
+                            "operationMetadataId": "93b02bdc-f99f-5ce9-b99c-a9b15231a579"
+                          },
+                          "type": "Compose",
+                          "inputs": "@indexOf(variables('errorText'), 'mlc_ProcessRunPage:record-failed:')"
+                        },
+                        "Is_record_failed": {
+                          "actions": {
+                            "Failed_record_id": {
+                              "runAfter": {},
+                              "metadata": {
+                                "operationMetadataId": "2ac78c9f-a8f2-5eef-947d-102b2fa7b927"
+                              },
+                              "type": "Compose",
+                              "inputs": "@{substring(variables('errorText'), add(outputs('Marker_at'), 33), 36)}"
+                            },
+                            "Is_repeat": {
+                              "actions": {
+                                "Stop_on_repeated_failure": {
+                                  "runAfter": {},
+                                  "metadata": {
+                                    "operationMetadataId": "e778649d-ad50-5921-9fbc-a8254bd26ab0"
+                                  },
+                                  "type": "SetVariable",
+                                  "inputs": {
+                                    "name": "done",
+                                    "value": true
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "Failed_record_id": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "else": {
+                                "actions": {
+                                  "Set_failed_record_id": {
+                                    "runAfter": {},
+                                    "metadata": {
+                                      "operationMetadataId": "b104212d-ed03-594e-b3a1-f5e6e27d91ae"
+                                    },
+                                    "type": "SetVariable",
+                                    "inputs": {
+                                      "name": "failedRecordId",
+                                      "value": "@{outputs('Failed_record_id')}"
+                                    }
+                                  },
+                                  "Set_failed_message": {
+                                    "runAfter": {
+                                      "Set_failed_record_id": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "metadata": {
+                                      "operationMetadataId": "eadb491a-8ac3-5fa6-94c2-c99f847e0313"
+                                    },
+                                    "type": "SetVariable",
+                                    "inputs": {
+                                      "name": "failedMessage",
+                                      "value": "@{substring(variables('errorText'), min(add(outputs('Marker_at'), 70), length(variables('errorText'))), max(0, sub(length(variables('errorText')), add(outputs('Marker_at'), 70))))}"
+                                    }
+                                  }
+                                }
+                              },
+                              "expression": {
+                                "and": [
+                                  {
+                                    "equals": [
+                                      "@toLower(outputs('Failed_record_id'))",
+                                      "@toLower(coalesce(variables('failedRecordId'), ''))"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "metadata": {
+                                "operationMetadataId": "82efdfc8-152b-507f-9606-7f7cdd5fd3fe"
+                              },
+                              "type": "If"
+                            }
+                          },
+                          "runAfter": {
+                            "Marker_at": [
+                              "Succeeded"
+                            ]
+                          },
+                          "else": {
+                            "actions": {
+                              "Leave_run_for_next_wake_up": {
+                                "runAfter": {},
+                                "metadata": {
+                                  "operationMetadataId": "72c37ae5-82a8-598c-9171-7ac768670857"
+                                },
+                                "type": "SetVariable",
+                                "inputs": {
+                                  "name": "done",
+                                  "value": true
+                                }
+                              }
+                            }
+                          },
+                          "expression": {
+                            "and": [
+                              {
+                                "contains": [
+                                  "@variables('errorText')",
+                                  "mlc_ProcessRunPage:record-failed:"
+                                ]
+                              },
+                              {
+                                "greaterOrEquals": [
+                                  "@length(variables('errorText'))",
+                                  "@add(outputs('Marker_at'), 69)"
+                                ]
+                              }
+                            ]
+                          },
+                          "metadata": {
+                            "operationMetadataId": "a81c7c28-d6ec-55d4-a31c-042c0afe0f85"
+                          },
+                          "type": "If"
+                        }
+                      },
+                      "runAfter": {
+                        "Process_page": [
+                          "Failed",
+                          "TimedOut"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "c9eb004f-fa4a-54ec-9b42-543c6cf9c25b"
+                      },
+                      "type": "Scope"
+                    },
+                    "Stop_driving_run": {
+                      "runAfter": {
+                        "Page_failed": [
+                          "Failed",
+                          "TimedOut"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "762ee29d-318a-5374-b6c2-2ad9a72e052a"
+                      },
+                      "type": "SetVariable",
+                      "inputs": {
+                        "name": "done",
+                        "value": true
+                      }
+                    }
+                  },
+                  "runAfter": {},
+                  "expression": "@or(equals(variables('done'), true), less(ticks(addMinutes(variables('start'), 12)), ticks(utcNow())))",
+                  "limit": {
+                    "count": 500,
+                    "timeout": "PT12M"
+                  },
+                  "metadata": {
+                    "operationMetadataId": "90c21a49-540b-55f3-953b-3bb3185aa7fe"
+                  },
+                  "type": "Until"
+                }
+              },
+              "runAfter": {
+                "Reset_failed_message": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "and": [
+                  {
+                    "less": [
+                      "@ticks(utcNow())",
+                      "@ticks(addMinutes(variables('start'), 12))"
+                    ]
+                  }
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "bbe7311e-f3ba-507e-af2a-4998d2b7ae08"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Parse_run_ids": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "75d7594e-73d7-5fe8-953c-e0c93d4b10aa"
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

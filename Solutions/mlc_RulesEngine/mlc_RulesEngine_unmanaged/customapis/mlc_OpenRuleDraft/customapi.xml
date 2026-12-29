@@ -1,0 +1,19 @@
+<customapi uniquename="mlc_OpenRuleDraft">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Open a separate working draft while the published rule continues enforcing.">
+    <label description="Open a separate working draft while the published rule continues enforcing." languagecode="1033" />
+  </description>
+  <displayname default="mlc_OpenRuleDraft">
+    <label description="mlc_OpenRuleDraft" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvWritemlc_rule</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_OpenRuleDraft</name>
+  <plugintypeid>
+    <plugintypeexportkey>77297bfa-b3f2-5938-a464-58795538a2e6</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

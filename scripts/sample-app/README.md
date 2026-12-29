@@ -1,7 +1,7 @@
 # Rules Engine Sample App
 
 Provisions a disposable Order-domain sample (5 `sample_` tables + model-driven app + seed data +
-six `asx_` rules) for testing the rules engine and the client form library. The fixture schema is
+six `mlc_` rules) for testing the rules engine and the client form library. The fixture schema is
 summarised in `docs/Schema.md` §8.
 
 `create-schema.py` is the **complete fixture-schema provisioning script for a fresh org**: it
@@ -33,7 +33,7 @@ every step.
 ```
 python scripts/sample-app/create-schema.py     # publisher, solution, 5 tables (incl. sample_shipment), columns (incl. sample_orderline.sample_notes), relationships
 python scripts/sample-app/seed-data.py          # customers, products, orders, lines
-python scripts/sample-app/author-rules.py       # tableconfig graph + six asx_ rules
+python scripts/sample-app/author-rules.py       # tableconfig graph + six mlc_ rules
 python scripts/sample-app/create-app.py         # model-driven app "Rules Engine Sample" + sitemap
 python scripts/sample-app/build-order-form.py   # Order form: fields + hidden Handling Instructions + Order Lines subgrid
 ```
@@ -43,9 +43,11 @@ solution-membership pass (`AddSolutionComponent` for any `sample_*` table not ye
 `RulesEngineSampleApp`). This repairs orgs provisioned while `_dv.py` sent the ignored
 `MSCRM.SolutionName` header (fixed to `MSCRM.SolutionUniqueName` 2026-08-22).
 
-> `build-order-form.py` omits the multi-select `sample_ordertags` field (its control class id is
-> environment-specific). Add it in the form designer for interactive R2 testing. The rule
-> still fires server-side on the seeded ORD-1003 regardless.
+## Before running the live suites
+
+Set the six `SAMPLE` rules to Draft: they refuse the orders the suites create. Running
+`author-rules.py` again publishes a Draft rule that has never been published. Then run
+`node scripts/seed-dev-fixtures.mjs` from `client/`.
 
 ## Teardown
 
@@ -61,7 +63,7 @@ python scripts/sample-app/teardown.py        # DESTRUCTIVE: removes rules, data,
 |---|---|---|
 | R1 SetRequired approval notes | root bool FieldComparison | ORD-1003 (expedited) |
 | R2 SetVisible handling | root multi-select | ORD-1003 (Fragile) |
-| R3 Block bad email | root EmailAddress validator | ORD-1002 |
+| R3 Block bad email | root Regex Match | ORD-1002 |
 | R4 Block no lines | RowCount on child | ORD-1004 |
 | R5 Block over credit limit | FieldReference to lookup node | ORD-1002 |
 | R6 ShowMessage VIP | multi-level lookup (customer/parent) | ORD-1001, ORD-1003 |

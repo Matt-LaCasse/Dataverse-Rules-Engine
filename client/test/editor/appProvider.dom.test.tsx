@@ -9,7 +9,7 @@ describe("AppProvider", () => {
     expect(screen.getByText("hello")).toBeInTheDocument();
   });
 
-  it("applies the Ascentix brand theme, not Fluent's default blue", () => {
+  it("applies the MLC brand theme, not Fluent's default blue", () => {
     const { container } = render(<AppProvider><span>x</span></AppProvider>);
     // FluentProvider writes its theme as CSS custom properties onto the
     // element carrying its "fui-FluentProvider" class (not necessarily

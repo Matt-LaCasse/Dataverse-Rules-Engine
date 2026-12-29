@@ -26,7 +26,7 @@ function collectConsole(page: Page): string[] {
   return lines;
 }
 
-test("asx_RunRules aborted: form stays at baseline and editable; library logs and retains state", async ({ page }) => {
+test("mlc_RunRules aborted: form stays at baseline and editable; library logs and retains state", async ({ page }) => {
   const appId = await resolveAppId();
   const tc = await ensureTableConfig();
   const rule = await authorRule({
@@ -37,7 +37,7 @@ test("asx_RunRules aborted: form stays at baseline and editable; library logs an
   const subject = await createSubjectOrder({ [COND_COL]: 50 }); // WOULD match if evaluation ran
   try {
     const consoleLines = collectConsole(page);
-    await page.route("**/asx_RunRules*", (r) => r.abort());
+    await page.route("**/mlc_RunRules*", (r) => r.abort());
     await openOrderForm(page, appId, subject.id);
 
     // The rule never applied: the target column stays at its form baseline.
@@ -55,7 +55,7 @@ test("asx_RunRules aborted: form stays at baseline and editable; library logs an
   }
 });
 
-test("asx_ReadRules aborted: zero wiring — no RunRules request ever fires", async ({ page }) => {
+test("mlc_ReadRules aborted: zero wiring — no RunRules request ever fires", async ({ page }) => {
   const appId = await resolveAppId();
   const tc = await ensureTableConfig();
   const rule = await authorRule({
@@ -67,8 +67,8 @@ test("asx_ReadRules aborted: zero wiring — no RunRules request ever fires", as
   try {
     const consoleLines = collectConsole(page);
     let runRulesRequests = 0;
-    await page.route("**/asx_ReadRules*", (r) => r.abort());
-    await page.route("**/asx_RunRules*", (r) => { runRulesRequests += 1; return r.continue(); });
+    await page.route("**/mlc_ReadRules*", (r) => r.abort());
+    await page.route("**/mlc_RunRules*", (r) => { runRulesRequests += 1; return r.continue(); });
     await openOrderForm(page, appId, subject.id);
 
     await expectVisible(page, VISIBLE_COL, true); // baseline untouched

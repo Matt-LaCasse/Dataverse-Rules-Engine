@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.getcwd(), "scripts", "sample-app"))
 import _dv  # noqa: E402
-from _dv import get, patch, post  # noqa: E402
+from _dv import get, post  # noqa: E402
 
 CLIENTTYPE_UNIFIED = 4  # Unified Interface (2 = legacy web client)
 
@@ -71,9 +71,6 @@ def main():
             "clienttype": CLIENTTYPE_UNIFIED,
         })
         print(f"[create] appmodule {app_id}")
-
-    # ensure Unified Interface (fixes an app previously created as legacy web client)
-    patch(f"appmodules({app_id})", {"clienttype": CLIENTTYPE_UNIFIED}, solution=False)
 
     sm_id = find_sitemap()
     if sm_id:

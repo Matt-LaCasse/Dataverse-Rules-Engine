@@ -25,13 +25,13 @@ export function createApi(execute: ExecuteFn): RulesApi {
         getMetadata: () => ({
           boundParameter: null,
           operationType: 1, // Function
-          operationName: "asx_ReadRules",
+          operationName: "mlc_ReadRules",
           parameterTypes: { TableName: STRING_PARAM, Triggers: STRING_PARAM },
         }),
       };
       const body = await (await execute(request)).json();
       if (body == null || body.Rules == null)
-        throw new Error("asx_ReadRules returned no Rules payload");
+        throw new Error("mlc_ReadRules returned no Rules payload");
       return JSON.parse(body.Rules) as RulesEnvelope;
     },
 
@@ -55,7 +55,7 @@ export function createApi(execute: ExecuteFn): RulesApi {
         getMetadata: () => ({
           boundParameter: null,
           operationType: 0, // Action
-          operationName: "asx_RunRules",
+          operationName: "mlc_RunRules",
           parameterTypes: paramTypes,
         }),
       };
@@ -67,9 +67,9 @@ export function createApi(execute: ExecuteFn): RulesApi {
       // OPEN, silently, with nothing logged. Mirror readRules above and reject the shape, so
       // engine.ts's catch logs and retains the last state.
       if (body == null || body.Results == null)
-        throw new Error("asx_RunRules returned no Results payload");
+        throw new Error("mlc_RunRules returned no Results payload");
       const fired = JSON.parse(body.Results) as FiredAction[];
-      // Assemble RunRulesResult from the three separate asx_RunRules output parameters:
+      // Assemble RunRulesResult from the three separate mlc_RunRules output parameters:
       // IsValid and FailedRuleCount are scalar outputs; Results is a JSON-string array of
       // FiredAction objects. There is no single combined object returned by the server.
       return {

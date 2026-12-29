@@ -7,12 +7,12 @@ import { openRuleFromHub, unsavedCount, whenSection, saveRule } from "./editorHa
 import { CHOICE } from "./liveLabels";
 
 // The THEN band's own row controls, driven in a real browser: Move up / Move down (which rewrite
-// asx_order for the whole list), Delete action, the Active switch, When, and Severity. Those
+// mlc_order for the whole list), Delete action, the Active switch, When, and Severity. Those
 // are exactly the fields that decide whether a published rule fires and how hard, so a silent
 // regression there is a shipped enforcement bug. The second test authors an action translation
-// through the Translations "Add translation" menu. Oracle: the persisted asx_order / asx_severity
-// / asx_isactive, the action's When tree (asx_actionconditiongroup / asx_actionconditiontest),
-// and the asx_localizedmessage child row, on the records the UI wrote.
+// through the Translations "Add translation" menu. Oracle: the persisted mlc_order / mlc_severity
+// / mlc_isactive, the action's When tree (mlc_actionconditiongroup / mlc_actionconditiontest),
+// and the mlc_localizedmessage child row, on the records the UI wrote.
 
 test.beforeAll(async () => {
   test.setTimeout(180_000); // the sweep runs long after a red run leaves orphans behind
@@ -25,8 +25,8 @@ const actionsOf = async (ruleId: string) => {
   const r = await api.retrieveMultipleRecords(
     ENTITY_SET.action,
     `?$filter=${LOOKUP.ruleOfAction} eq ${ruleId}` +
-    `&$select=asx_name,asx_order,asx_ruleactionid,asx_actiontype,asx_severity,asx_isactive,asx_message` +
-    `&$orderby=asx_order asc`,
+    `&$select=mlc_name,mlc_order,mlc_ruleactionid,mlc_actiontype,mlc_severity,mlc_isactive,mlc_message` +
+    `&$orderby=mlc_order asc`,
   );
   return r.entities as Record<string, unknown>[];
 };
@@ -63,34 +63,34 @@ test("action row controls: severity, When, Active off, reorder and delete all pe
     await type.click();
     await frame.getByRole("option", { name: CHOICE.actionType.block, exact: true }).click();
     await frame.getByRole("textbox", { name: "Block message" }).fill("ZZ_RB second action");
-    // Active is a Switch; unchecking it must survive the round-trip as asx_isactive = false.
+    // Active is a Switch; unchecking it must survive the round-trip as mlc_isactive = false.
     await frame.getByRole("switch", { name: "Active" }).uncheck();
 
     await saveRule(frame);
 
     let rows = await actionsOf(fixture.ruleId);
     expect(rows.length).toBe(2);
-    expect(rows[0].asx_actiontype).toBe(3); // ShowMessage
-    expect(rows[0].asx_severity).toBe(2);   // Warning
-    expect(rows[1].asx_actiontype).toBe(4); // Block
-    expect(rows[1].asx_isactive).toBe(false);
+    expect(rows[0].mlc_actiontype).toBe(3); // ShowMessage
+    expect(rows[0].mlc_severity).toBe(2);   // Warning
+    expect(rows[1].mlc_actiontype).toBe(4); // Block
+    expect(rows[1].mlc_isactive).toBe(false);
 
     // When: action 1 is a root ALL holding one test, "the outcome is false"; action 2 was
     // never narrowed, so it is an empty root ALL (Always).
     const [outcome] = await outcomesOf(fixture.ruleId);
     expect(outcome, "the editor persisted no outcome").toBeTruthy();
-    const tree1 = await readFiresWhen(String(rows[0].asx_ruleactionid));
+    const tree1 = await readFiresWhen(String(rows[0].mlc_ruleactionid));
     expect(tree1.groups.length).toBe(1);
     expect(tree1.groups[0].op).toBe(1);            // ALL
     expect(tree1.groups[0].parentId).toBeNull();
     expect(tree1.tests.length).toBe(1);
     expect(tree1.tests[0].outcomeId).toBe(outcome.id);
     expect(tree1.tests[0].expected).toBe(false);   // is false
-    const tree2 = await readFiresWhen(String(rows[1].asx_ruleactionid));
+    const tree2 = await readFiresWhen(String(rows[1].mlc_ruleactionid));
     expect(tree2.groups.length).toBe(1);
     expect(tree2.groups[0].op).toBe(1);            // ALL
     expect(tree2.tests).toEqual([]);               // Always
-    const [firstName, secondName] = rows.map((r) => String(r.asx_name));
+    const [firstName, secondName] = rows.map((r) => String(r.mlc_name));
 
     // --- Reorder: promote action 2 ----------------------------------------------------------
     // The row's Move/Delete buttons are opacity-0 until hover/selection; hovering the row is
@@ -104,9 +104,9 @@ test("action row controls: severity, When, Active off, reorder and delete all pe
     await saveRule(frame);
 
     rows = await actionsOf(fixture.ruleId);
-    expect(rows.map((r) => String(r.asx_name))).toEqual([secondName, firstName]);
-    // asx_order must be a dense 1..n sequence, not just "different". The engine orders on it.
-    expect(rows.map((r) => r.asx_order)).toEqual([1, 2]);
+    expect(rows.map((r) => String(r.mlc_name))).toEqual([secondName, firstName]);
+    // mlc_order must be a dense 1..n sequence, not just "different". The engine orders on it.
+    expect(rows.map((r) => r.mlc_order)).toEqual([1, 2]);
 
     // --- Delete the now-first action --------------------------------------------------------
     const topRow = frame.getByRole("button", { name: /^Edit action 1/ });
@@ -118,15 +118,15 @@ test("action row controls: severity, When, Active off, reorder and delete all pe
 
     rows = await actionsOf(fixture.ruleId);
     expect(rows.length).toBe(1);
-    expect(String(rows[0].asx_name)).toBe(firstName);
-    expect(rows[0].asx_order).toBe(1);
+    expect(String(rows[0].mlc_name)).toBe(firstName);
+    expect(rows[0].mlc_order).toBe(1);
   } finally {
     await deleteRuleCascade(fixture.ruleId);
     await fixture.cleanup();
   }
 });
 
-test("localized message authored in the UI persists as an asx_localizedmessage child row", async ({ page }) => {
+test("localized message authored in the UI persists as an mlc_localizedmessage child row", async ({ page }) => {
   const appId = await resolveAppId();
   const fixture = await createRuleFixture({ namePrefix: "ZZ_RB_trui" }); // has one ShowMessage action
   const api = createDevApi();
@@ -147,17 +147,17 @@ test("localized message authored in the UI persists as an asx_localizedmessage c
 
     const acts = await api.retrieveMultipleRecords(
       ENTITY_SET.action,
-      `?$filter=${LOOKUP.ruleOfAction} eq ${fixture.ruleId}&$select=asx_ruleactionid`,
+      `?$filter=${LOOKUP.ruleOfAction} eq ${fixture.ruleId}&$select=mlc_ruleactionid`,
     );
     expect(acts.entities.length).toBe(1);
     const msgs = await api.retrieveMultipleRecords(
       ENTITY_SET.localizedMessage,
-      `?$filter=_asx_ruleaction_value eq ${acts.entities[0].asx_ruleactionid}` +
-      `&$select=asx_languagecode,asx_message`,
+      `?$filter=_mlc_ruleaction_value eq ${acts.entities[0].mlc_ruleactionid}` +
+      `&$select=mlc_languagecode,mlc_message`,
     );
     expect(msgs.entities.length).toBe(1);
-    expect(msgs.entities[0].asx_languagecode).toBe(1036);
-    expect(msgs.entities[0].asx_message).toBe("ZZ_RB message en français");
+    expect(msgs.entities[0].mlc_languagecode).toBe(1036);
+    expect(msgs.entities[0].mlc_message).toBe("ZZ_RB message en français");
   } finally {
     await deleteRuleCascade(fixture.ruleId);
     await fixture.cleanup();

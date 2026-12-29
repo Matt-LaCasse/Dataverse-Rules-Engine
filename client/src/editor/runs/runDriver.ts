@@ -1,7 +1,7 @@
 import type { WebApiPort, RunPageResult } from "../webapi";
 import { ENTITY, ENTITY_SET, BIND_NAV } from "../load/odata";
 
-// asx_rulerun status choice values (docs/Schema.md §2.13).
+// mlc_rulerun status choice values (docs/Schema.md §2.13).
 export const RUN_STATUS = {
   Queued: 1,
   Running: 2,
@@ -11,27 +11,27 @@ export const RUN_STATUS = {
   Cancelled: 6,
 } as const;
 
-// The plug-in throws Error("asx_ProcessRunPage:record-failed:<guid>:<message>") when a
+// The plug-in throws Error("mlc_ProcessRunPage:record-failed:<guid>:<message>") when a
 // record's write fails (docs/Schema.md §7). The Dataverse Web API can wrap that message with
 // its own prefix or trailing text, so the marker is searched for anywhere in the string, not
 // anchored to the start.
-const FAILURE = /asx_ProcessRunPage:record-failed:([0-9a-fA-F-]{36}):([\s\S]*)$/;
+const FAILURE = /mlc_ProcessRunPage:record-failed:([0-9a-fA-F-]{36}):([\s\S]*)$/;
 
 export function parseRecordFailure(message: string): { recordId: string; message: string } | null {
   const m = FAILURE.exec(message.trim());
   return m ? { recordId: m[1], message: m[2] } : null;
 }
 
-/** Creates an asx_rulerun for `ruleId`, scoped to `recordIds` when given, and returns its id. */
+/** Creates an mlc_rulerun for `ruleId`, scoped to `recordIds` when given, and returns its id. */
 export async function startRun(api: WebApiPort, ruleId: string, recordIds?: string[]): Promise<string> {
   const data: Record<string, unknown> = { [`${BIND_NAV.runRule}@odata.bind`]: `/${ENTITY_SET.rule}(${ruleId})` };
-  if (recordIds) data.asx_recordids = JSON.stringify(recordIds);
+  if (recordIds) data.mlc_recordids = JSON.stringify(recordIds);
   // createRecord goes to Xrm.WebApi, which takes the LOGICAL name, not the entity set.
   return api.createRecord(ENTITY.ruleRun, data);
 }
 
 /**
- * Drives a run to completion by calling asx_ProcessRunPage in a loop, reporting each page's
+ * Drives a run to completion by calling mlc_ProcessRunPage in a loop, reporting each page's
  * result via `onProgress`, until the run is done or `signal` is aborted.
  *
  * Any error other than a record-failed error is fatal and is rethrown: the failed page
@@ -68,5 +68,5 @@ export async function driveRun(
 /** Cancels a run by PATCHing its status to Cancelled. */
 export async function cancelRun(api: WebApiPort, runId: string): Promise<void> {
   // updateRecord builds a raw Web API PATCH URL (webapi.ts), which needs the entity SET name.
-  await api.updateRecord(ENTITY_SET.ruleRun, runId, { asx_status: RUN_STATUS.Cancelled });
+  await api.updateRecord(ENTITY_SET.ruleRun, runId, { mlc_status: RUN_STATUS.Cancelled });
 }

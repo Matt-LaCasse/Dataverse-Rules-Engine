@@ -18,7 +18,7 @@ export function useDataUpdates(): DataUpdateGate {
 }
 
 /**
- * Loads asx_ApplyDataUpdates Status once per view (and on reload). A failed or missing Status leaves
+ * Loads mlc_ApplyDataUpdates Status once per view (and on reload). A failed or missing Status leaves
  * the view editable; the server's publish gate still refuses publishing while an update is pending.
  */
 export function DataUpdateProvider({ api, children }: { api: Pick<WebApiPort, "applyDataUpdates">; children: React.ReactNode }) {

@@ -81,7 +81,7 @@ describe("in-flight traversal consistency (root table re-read by its own rule)",
 
     // 500 + 20 = 520 > 100 -> blocked. Stale read: 10 + 20 = 30 <= 100 -> would have allowed.
     // settle: false, because the verdict here depends on the in-flight reconciler seeing the unsaved
-    // amount; a report-only asx_RunRules probe cannot mirror that, so enforcement is asserted directly.
+    // amount; a report-only mlc_RunRules probe cannot mirror that, so enforcement is asserted directly.
     await expectBlockedOnUpdate("sample_orderlines", lineIds[0], { sample_lineamount: 500 }, message, { settle: false });
   });
 

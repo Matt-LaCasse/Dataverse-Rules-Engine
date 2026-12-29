@@ -6,7 +6,7 @@ import { createSubject } from "./ruleBehavior/subjects";
 import { ENTITY_SET, BIND_NAV, LOOKUP } from "../src/editor/load/odata";
 
 // Live proof of rule schedules (docs/Schema.md §2.14 Rule Schedule, §2.15 Scheduler Status, §9
-// asx_StartDueSchedules): asx_nextrunon is engine-owned (RuleSchedulePlugin strips it from every
+// mlc_StartDueSchedules): mlc_nextrunon is engine-owned (RuleSchedulePlugin strips it from every
 // caller-supplied Target), so "due" can't be forced by writing it directly. Instead this suite
 // points a Daily pattern at a UTC time a couple of minutes out and waits for it, the same way a
 // real schedule becomes due. The rule is On demand / All records / UTC, fenced by an execution
@@ -15,7 +15,7 @@ import { ENTITY_SET, BIND_NAV, LOOKUP } from "../src/editor/load/odata";
 // (docs/Schema.md §2.14/§2.13 — deleting the rule deletes its schedule and its runs) backstops
 // the explicit cleanup below.
 //
-// DEV runs the scheduler add-on's flow, which calls asx_StartDueSchedules on its own timer. It can
+// DEV runs the scheduler add-on's flow, which calls mlc_StartDueSchedules on its own timer. It can
 // start or continue this suite's due schedule before the test's own call does, so the Due and
 // Continue tests check what happened to the schedule and the rule's runs, never that the test's own
 // call returned the run (the flow runs the same engine code, so the end state is the same).
@@ -40,8 +40,8 @@ async function createOrders(): Promise<string[]> {
 function createSchedule(pattern: number, extra: Record<string, unknown> = {}): Promise<string> {
   return api.createRecord(ENTITY_SET.ruleSchedule, {
     [`${BIND_NAV.scheduleRule}@odata.bind`]: `/${ENTITY_SET.rule}(${rule.ruleId})`,
-    asx_on: true,
-    asx_pattern: pattern,
+    mlc_on: true,
+    mlc_pattern: pattern,
     ...extra,
   });
 }
@@ -68,43 +68,43 @@ async function drive(runId: string): Promise<Awaited<ReturnType<typeof processRu
 async function activeRuns(): Promise<Array<{ id: string }>> {
   const r = await api.retrieveMultipleRecords(
     ENTITY_SET.ruleRun,
-    `?$filter=${LOOKUP.ruleOfRun} eq ${rule.ruleId} and (asx_status eq 1 or asx_status eq 2)&$select=asx_rulerunid`,
+    `?$filter=${LOOKUP.ruleOfRun} eq ${rule.ruleId} and (mlc_status eq 1 or mlc_status eq 2)&$select=mlc_rulerunid`,
   );
-  return r.entities.map((e: any) => ({ id: e.asx_rulerunid as string }));
+  return r.entities.map((e: any) => ({ id: e.mlc_rulerunid as string }));
 }
 
 // Every run of the suite's rule, in any status (lower-cased ids).
 async function ruleRunIds(): Promise<string[]> {
   const r = await api.retrieveMultipleRecords(
-    ENTITY_SET.ruleRun, `?$filter=${LOOKUP.ruleOfRun} eq ${rule.ruleId}&$select=asx_rulerunid`,
+    ENTITY_SET.ruleRun, `?$filter=${LOOKUP.ruleOfRun} eq ${rule.ruleId}&$select=mlc_rulerunid`,
   );
-  return r.entities.map((e: any) => (e.asx_rulerunid as string).toLowerCase());
+  return r.entities.map((e: any) => (e.mlc_rulerunid as string).toLowerCase());
 }
 
 async function cancelActiveRuns(): Promise<void> {
   for (const run of await activeRuns()) {
-    await updateDevRecord(ENTITY_SET.ruleRun, run.id, { asx_status: 6 }).catch(() => {}); // Cancelled
+    await updateDevRecord(ENTITY_SET.ruleRun, run.id, { mlc_status: 6 }).catch(() => {}); // Cancelled
   }
 }
 
 // The UTC "HH:mm" `minutesAhead` minutes from now: both RuleSchedulePlugin and
-// asx_StartDueSchedules compute the schedule's next run in the rule's zone, UTC here (the rule's
-// asx_evaluationtimezone is left blank).
+// mlc_StartDueSchedules compute the schedule's next run in the rule's zone, UTC here (the rule's
+// mlc_evaluationtimezone is left blank).
 function utcTimeInMinutes(minutesAhead: number): string {
   const t = new Date(Date.now() + minutesAhead * 60000);
   return `${String(t.getUTCHours()).padStart(2, "0")}:${String(t.getUTCMinutes()).padStart(2, "0")}`;
 }
 
-// PATCHes the schedule to Daily at a UTC time 2 minutes out (asx_nextrunon is engine-owned, so
+// PATCHes the schedule to Daily at a UTC time 2 minutes out (mlc_nextrunon is engine-owned, so
 // this is the only way to make it come due naturally), asserts the recomputed Next run on lands
 // on that clock time either today or tomorrow (whichever is soonest after "now"), waits until
 // 20 seconds past that instant, and returns it for the caller's own tolerance checks.
 async function makeDueInTwoMinutes(): Promise<Date> {
   const timeOfDay = utcTimeInMinutes(2);
-  await updateDevRecord(ENTITY_SET.ruleSchedule, scheduleId, { asx_pattern: 3 /* Daily */, asx_timeofday: timeOfDay });
+  await updateDevRecord(ENTITY_SET.ruleSchedule, scheduleId, { mlc_pattern: 3 /* Daily */, mlc_timeofday: timeOfDay });
 
-  const patched = await getSchedule("asx_nextrunon");
-  const nextRunOn = new Date(patched.asx_nextrunon);
+  const patched = await getSchedule("mlc_nextrunon");
+  const nextRunOn = new Date(patched.mlc_nextrunon);
   const hh = String(nextRunOn.getUTCHours()).padStart(2, "0");
   const mm = String(nextRunOn.getUTCMinutes()).padStart(2, "0");
   expect(`${hh}:${mm}`).toBe(timeOfDay);
@@ -125,7 +125,7 @@ beforeAll(async () => {
   tc = await ensureTableConfig();
   orderIds = await createOrders();
 
-  // On demand, All records, UTC (asx_evaluationtimezone left blank): an execution-condition gate
+  // On demand, All records, UTC (mlc_evaluationtimezone left blank): an execution-condition gate
   // (sample_name begins with our unique prefix) keeps a scheduled "All records" run scoped to the
   // 3 orders this suite created, even though the run itself reads the whole sample_orders table.
   rule = await authorRule({
@@ -157,10 +157,10 @@ afterAll(async () => {
 
 describe("rule schedules", () => {
   it("Not due: no run starts, but the heartbeat still updates", async () => {
-    scheduleId = await createSchedule(1 /* EveryMinutes */, { asx_every: 15 });
+    scheduleId = await createSchedule(1 /* EveryMinutes */, { mlc_every: 15 });
 
-    const created = await getSchedule("asx_nextrunon");
-    const nextRunOn = new Date(created.asx_nextrunon).getTime();
+    const created = await getSchedule("mlc_nextrunon");
+    const nextRunOn = new Date(created.mlc_nextrunon).getTime();
     expect(Math.abs(nextRunOn - (Date.now() + 15 * 60000))).toBeLessThan(2 * 60000);
 
     const before = await activeRuns();
@@ -169,9 +169,9 @@ describe("rule schedules", () => {
     const after = await activeRuns();
     expect(after).toHaveLength(0); // this schedule isn't due yet: no run was started
 
-    const status = await api.retrieveMultipleRecords(ENTITY_SET.schedulerStatus, "?$select=asx_lastseenon&$top=1");
+    const status = await api.retrieveMultipleRecords(ENTITY_SET.schedulerStatus, "?$select=mlc_lastseenon&$top=1");
     expect(status.entities).toHaveLength(1);
-    const lastSeen = new Date(status.entities[0].asx_lastseenon).getTime();
+    const lastSeen = new Date(status.entities[0].mlc_lastseenon).getTime();
     expect(Date.now() - lastSeen).toBeLessThan(60000);
   }, 60000);
 
@@ -181,15 +181,15 @@ describe("rule schedules", () => {
     await startDueSchedules();
 
     const runs = await api.retrieveMultipleRecords(
-      ENTITY_SET.ruleRun, `?$filter=${LOOKUP.ruleOfRun} eq ${rule.ruleId}&$select=asx_rulerunid`,
+      ENTITY_SET.ruleRun, `?$filter=${LOOKUP.ruleOfRun} eq ${rule.ruleId}&$select=mlc_rulerunid`,
     );
     expect(runs.entities).toHaveLength(1);
-    const runId = runs.entities[0].asx_rulerunid as string;
+    const runId = runs.entities[0].mlc_rulerunid as string;
 
-    const after = await getSchedule("asx_lastoutcome,asx_nextrunon");
-    expect(after.asx_lastoutcome).toBe(1); // Started a run
+    const after = await getSchedule("mlc_lastoutcome,mlc_nextrunon");
+    expect(after.mlc_lastoutcome).toBe(1); // Started a run
 
-    const nextRunOn = new Date(after.asx_nextrunon).getTime();
+    const nextRunOn = new Date(after.mlc_nextrunon).getTime();
     expect(Math.abs(nextRunOn - (dueAt.getTime() + 24 * 60 * 60000))).toBeLessThan(2 * 60000);
 
     const last = await drive(runId);
@@ -203,7 +203,7 @@ describe("rule schedules", () => {
   it("Continue: a schedule due while its rule already has an active run continues that run", async () => {
     const earlier = new Set(await ruleRunIds()); // the Due test's run
     // The live scheduler flow (every 15 minutes) also drives any Queued/Running run of a rule with
-    // an On schedule (docs/Schema.md, asx_StartDueSchedules RunIds). A Queued run created BEFORE the
+    // an On schedule (docs/Schema.md, mlc_StartDueSchedules RunIds). A Queued run created BEFORE the
     // ~2 minute wait for the due time could be driven to completion by a tick during that wait,
     // leaving nothing active to continue. So the run is created only once the schedule is due, just
     // before the call; a tick in that last second continues it itself, which passes the same way.
@@ -224,8 +224,8 @@ describe("rule schedules", () => {
 
     await startDueSchedules();
 
-    const after = await getSchedule("asx_lastoutcome");
-    expect(after.asx_lastoutcome).toBe(2); // Continued the active run
+    const after = await getSchedule("mlc_lastoutcome");
+    expect(after.mlc_lastoutcome).toBe(2); // Continued the active run
 
     // No second run was created. The run may already have finished: when the flow continues a run
     // it also drives it, so this counts every run the rule gained during this test, in any status.

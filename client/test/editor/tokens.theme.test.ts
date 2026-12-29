@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { brandRamp, ascentixTheme, color, contrastRatio, FONT_STACK } from "../../src/editor/ui/tokens";
+import { brandRamp, appTheme, color, contrastRatio, FONT_STACK } from "../../src/editor/ui/tokens";
 
 describe("brand ramp", () => {
   it("anchors the handoff values on the Fluent slots that use them", () => {
@@ -50,9 +50,9 @@ describe("brand ramp", () => {
   });
 });
 
-describe("ascentixTheme", () => {
+describe("appTheme", () => {
   it("puts Manrope in front of the Fluent font stack", () => {
-    expect(ascentixTheme.fontFamilyBase).toBe(FONT_STACK);
+    expect(appTheme.fontFamilyBase).toBe(FONT_STACK);
     expect(FONT_STACK).toMatch(/^'Manrope'/);
   });
   it("degrades to a system stack if Manrope fails to load", () => {
@@ -60,6 +60,6 @@ describe("ascentixTheme", () => {
     expect(FONT_STACK).toContain("sans-serif");
   });
   it("drives Fluent's brand background off our ramp", () => {
-    expect(ascentixTheme.colorBrandBackground).toBe(color.brand);
+    expect(appTheme.colorBrandBackground).toBe(color.brand);
   });
 });

@@ -7,7 +7,7 @@ function metaWithTables() {
   const svc = fakeMetadata({});
   svc.tables = async () => [
     tableMeta({ logicalName: "account", displayName: "Account", isCustom: false }),
-    tableMeta({ logicalName: "asx_rule", displayName: "Rule", isCustom: true }),
+    tableMeta({ logicalName: "mlc_rule", displayName: "Rule", isCustom: true }),
   ];
   return svc;
 }
@@ -18,7 +18,7 @@ describe("TablePicker", () => {
     const combo = await screen.findByRole("combobox");
     fireEvent.click(combo);
     fireEvent.input(combo, { target: { value: "rule" } });
-    expect(await screen.findByText(/Rule \(asx_rule\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/Rule \(mlc_rule\)/)).toBeInTheDocument();
     expect(screen.queryByText(/Account \(account\)/)).toBeNull();
   });
 
@@ -28,7 +28,7 @@ describe("TablePicker", () => {
     fireEvent.click(combo);
     fireEvent.click(await screen.findByLabelText("Custom tables only"));
     expect(screen.queryByText(/Account \(account\)/)).toBeNull();
-    expect(await screen.findByText(/Rule \(asx_rule\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/Rule \(mlc_rule\)/)).toBeInTheDocument();
   });
 
   it("calls onChange with the logical name on select", async () => {

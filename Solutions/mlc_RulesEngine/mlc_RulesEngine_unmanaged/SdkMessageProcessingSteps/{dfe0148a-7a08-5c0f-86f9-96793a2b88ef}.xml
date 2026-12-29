@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<SdkMessageProcessingStep Name="MLC revision guard: * Associate" SdkMessageProcessingStepId="{dfe0148a-7a08-5c0f-86f9-96793a2b88ef}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SdkMessageId>16e7c888-3b24-448b-b7da-ebfe9b681762</SdkMessageId>
+  <PluginTypeName>MLC.RulesEngine.Plugin.RuleRevisionGuardPlugin, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c</PluginTypeName>
+  <PluginTypeId>2f2552fe-7565-5f22-bcea-c8ccb88dfef5</PluginTypeId>
+  <AsyncAutoDelete>0</AsyncAutoDelete>
+  <FilteringAttributes></FilteringAttributes>
+  <ImpersonatingUserIdName></ImpersonatingUserIdName>
+  <InvocationSource>0</InvocationSource>
+  <Mode>0</Mode>
+  <Rank>1</Rank>
+  <EventHandlerTypeCode>4602</EventHandlerTypeCode>
+  <Stage>20</Stage>
+  <IsCustomizable>1</IsCustomizable>
+  <IsHidden>0</IsHidden>
+  <SupportedDeployment>0</SupportedDeployment>
+  <IntroducedVersion>0.0.0.2</IntroducedVersion>
+  <SdkMessageProcessingStepImages />
+</SdkMessageProcessingStep>

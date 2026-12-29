@@ -1,0 +1,18 @@
+<customapi uniquename="mlc_ReadRules">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Returns the rule definitions (graph) for a table as JSON. Read-only; no evaluation.">
+    <label description="Returns the rule definitions (graph) for a table as JSON. Read-only; no evaluation." languagecode="1033" />
+  </description>
+  <displayname default="mlc_ReadRules">
+    <label description="mlc_ReadRules" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>1</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_ReadRules</name>
+  <plugintypeid>
+    <plugintypeexportkey>2e238664-7adc-50af-b36f-ca0f28b17908</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

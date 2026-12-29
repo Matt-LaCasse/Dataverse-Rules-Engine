@@ -3,7 +3,7 @@ import { readDevEnv, requireDevEnv } from "../test-dev/devEnv";
 import { createDevApi, deleteDevRecord } from "../test-dev/devApi";
 import { enforcementSettled } from "../test-dev/ruleBehavior/settle";
 import { armReauthGuard } from "./editorHarness";
-import { dismissAscentixScriptError, waitForVisibleOrAscentixScriptError } from "./uciScriptDialog";
+import { dismissScriptError, waitForVisibleOrScriptError } from "./uciScriptDialog";
 
 // The record-persistence oracle for "did a server-side Block stop this form save?".
 //
@@ -69,11 +69,11 @@ export async function formSaveOrderOnce(
     `${dataverseUrl.replace(/\/+$/, "")}/main.aspx?appid=${sampleAppId()}&pagetype=entityrecord&etn=sample_order`,
   );
   const nameBox = page.locator('[data-id="sample_name.fieldControl-text-box-text"]');
-  await waitForVisibleOrAscentixScriptError(page, nameBox, "sample_order Name textbox", {
+  await waitForVisibleOrScriptError(page, nameBox, "sample_order Name textbox", {
     dismissAndContinue: !opts.ready,
   });
   await settle();
-  await dismissAscentixScriptError(page);
+  await dismissScriptError(page);
   await nameBox.click();
   await nameBox.fill(uiName);
   const totalBox = page.getByRole("textbox", { name: "Order Total" });
@@ -84,7 +84,7 @@ export async function formSaveOrderOnce(
   // presses Control+s in effectively the same tick as the Tab that fires the form library's
   // OnChange cycle. That is sound for a SERVER Block (the server decides at commit time and
   // does not care what the form had painted) but unsound for a CLIENT block, which exists only
-  // once the applier has decorated the control (the asx_RunRules round-trip lands in ~240 ms,
+  // once the applier has decorated the control (the mlc_RunRules round-trip lands in ~240 ms,
   // measured, formHarness.ts). A SAVED verdict without this gate is ambiguous: either
   // the platform does not block on an ERROR control notification, or the notification had simply
   // not landed yet, and those are opposite conclusions about the product.

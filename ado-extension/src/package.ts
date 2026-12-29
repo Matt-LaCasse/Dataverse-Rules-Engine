@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 
-/** One rule entry of a package: the JSON the asx_ExportRule action returns for it. */
+/** One rule entry of a package: the JSON the mlc_ExportRule action returns for it. */
 export interface TransportEntryJson {
   Id: string;
   Name: string;

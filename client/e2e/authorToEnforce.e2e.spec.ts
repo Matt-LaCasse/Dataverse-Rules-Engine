@@ -17,7 +17,7 @@ import { saveOrderViaForm, awaitBlockArmed } from "./formSaveOracle";
 //     the REST helper (test-dev/ruleBehavior/authoring.ts), never by the editor.
 //
 // The seam between those two halves is exactly where a shipped bug hides: everything the editor
-// writes (the action's When tree, asx_actiontype, the condition's node binding, the trigger mask) is
+// writes (the action's When tree, mlc_actiontype, the condition's node binding, the trigger mask) is
 // asserted elsewhere either as a persisted column value or as an enforcement outcome, but never
 // both on the same row. A node filter left blank has precisely that shape: it saves clean, it
 // validates clean, and it makes every write to the table throw. This test closes the seam: a
@@ -88,7 +88,7 @@ test("a Block rule authored entirely in the editor stops a real form save, and a
 
     // Bind the condition to the ROOT node FIRST, explicitly, in the "On" dropdown (rendered
     // because this config has a child node too). A condition with no node binding passes
-    // asx_ValidateRule and the plugin then rejects on EVERY write with 0x80040265 "references
+    // mlc_ValidateRule and the plugin then rejects on EVERY write with 0x80040265 "references
     // table-config node 00000000-... which is not in the rule's config tree". That is not a
     // Block, but a persistence oracle reads it as one, so a missing binding silently turns this
     // test into a false positive. See conditionNodeBinding.e2e.spec.ts for the defect pin.
@@ -130,15 +130,15 @@ test("a Block rule authored entirely in the editor stops a real form save, and a
     const api = createDevApi();
     const actions = await api.retrieveMultipleRecords(
       ENTITY_SET.action,
-      `?$filter=${LOOKUP.ruleOfAction} eq ${rule.ruleId}&$select=asx_ruleactionid,asx_actiontype,asx_isactive,asx_message`,
+      `?$filter=${LOOKUP.ruleOfAction} eq ${rule.ruleId}&$select=mlc_ruleactionid,mlc_actiontype,mlc_isactive,mlc_message`,
     );
     expect(actions.entities.length).toBe(1);
-    expect(actions.entities[0].asx_actiontype).toBe(4); // Block
-    expect(actions.entities[0].asx_isactive).toBe(true);
+    expect(actions.entities[0].mlc_actiontype).toBe(4); // Block
+    expect(actions.entities[0].mlc_isactive).toBe(true);
     // When: a root ALL with one test, "the rule's outcome is false" (the old On No Match).
     const [outcome] = await outcomesOf(rule.ruleId);
     expect(outcome, "the editor persisted no outcome").toBeTruthy();
-    const firesWhen = await readFiresWhen(String(actions.entities[0].asx_ruleactionid));
+    const firesWhen = await readFiresWhen(String(actions.entities[0].mlc_ruleactionid));
     expect(firesWhen.groups.length).toBe(1);
     expect(firesWhen.groups[0].op).toBe(1);            // ALL
     expect(firesWhen.groups[0].parentId).toBeNull();
@@ -152,26 +152,26 @@ test("a Block rule authored entirely in the editor stops a real form save, and a
     // validates clean, blocks every write. Assert the literal explicitly.
     const groups = await api.retrieveMultipleRecords(
       ENTITY_SET.group,
-      `?$filter=${LOOKUP.ruleOfGroup} eq ${rule.ruleId}&$select=asx_conditiongroupid,asx_isexecutioncondition`,
+      `?$filter=${LOOKUP.ruleOfGroup} eq ${rule.ruleId}&$select=mlc_conditiongroupid,mlc_isexecutioncondition`,
     );
     expect(groups.entities.length, "the editor persisted no condition group").toBeGreaterThan(0);
     // A validation group, not an execution one. See the band note above.
     expect(
-      groups.entities.some((g) => g.asx_isexecutioncondition === false),
+      groups.entities.some((g) => g.mlc_isexecutioncondition === false),
       "the condition landed in the EXECUTION band, which gates the rule instead of matching",
     ).toBe(true);
-    const groupIds = groups.entities.map((g) => String(g.asx_conditiongroupid));
+    const groupIds = groups.entities.map((g) => String(g.mlc_conditiongroupid));
     const conditions = await api.retrieveMultipleRecords(
       ENTITY_SET.condition,
-      `?$filter=${groupIds.map((id) => `_asx_conditiongroup_value eq ${id}`).join(" or ")}` +
-      `&$select=asx_name,asx_conditiontype,asx_comparisoncolumn,asx_comparisonoperator,asx_comparisonvaluesource,asx_comparisonvalue,${LOOKUP.conditionTableConfig}`,
+      `?$filter=${groupIds.map((id) => `_mlc_conditiongroup_value eq ${id}`).join(" or ")}` +
+      `&$select=mlc_name,mlc_conditiontype,mlc_comparisoncolumn,mlc_comparisonoperator,mlc_comparisonvaluesource,mlc_comparisonvalue,${LOOKUP.conditionTableConfig}`,
     );
     const cond = conditions.entities[0] as Record<string, unknown> | undefined;
     expect(cond, "the editor persisted no condition row").toBeTruthy();
-    expect(cond!.asx_comparisoncolumn).toBe("sample_ordertotal");
-    expect(cond!.asx_comparisonoperator).toBe(6);      // LessThanOrEqual
-    expect(cond!.asx_comparisonvaluesource).toBe(1);   // Literal
-    expect(String(cond!.asx_comparisonvalue)).toBe("100");
+    expect(cond!.mlc_comparisoncolumn).toBe("sample_ordertotal");
+    expect(cond!.mlc_comparisonoperator).toBe(6);      // LessThanOrEqual
+    expect(cond!.mlc_comparisonvaluesource).toBe(1);   // Literal
+    expect(String(cond!.mlc_comparisonvalue)).toBe("100");
     // The binding this test exists to keep honest.
     expect(cond![LOOKUP.conditionTableConfig]).toBe(tree.rootId);
 
@@ -221,7 +221,7 @@ test("editing a published rule in the UI and re-publishing changes what the plug
     await frame.getByRole("button", { name: /^Edit condition/ }).click();
     // Bind the condition to the ROOT node FIRST, explicitly, in the "On" dropdown (rendered
     // because this config has a child node too). A condition with no node binding passes
-    // asx_ValidateRule and the plugin then rejects on EVERY write with 0x80040265 "references
+    // mlc_ValidateRule and the plugin then rejects on EVERY write with 0x80040265 "references
     // table-config node 00000000-... which is not in the rule's config tree". That is not a
     // Block, but a persistence oracle reads it as one, so a missing binding silently turns this
     // test into a false positive. See conditionNodeBinding.e2e.spec.ts for the defect pin.

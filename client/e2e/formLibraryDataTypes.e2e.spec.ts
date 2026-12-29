@@ -96,13 +96,13 @@ interface CapturedRun {
   recordId: string | null;
 }
 
-// Fulfil-through capture of the outgoing asx_RunRules request. This is the ONLY place in the repo
+// Fulfil-through capture of the outgoing mlc_RunRules request. This is the ONLY place in the repo
 // where what the CLIENT produces is observable: L2 hand-writes a RecordJson string and proves the
 // server accepts it (ruleBehaviorRunRules.dev.test.ts:8), which is the opposite direction.
 // A capture failure must never change what the page sees, hence the try/continue split.
 async function captureRunRules(page: Page): Promise<CapturedRun[]> {
   const seen: CapturedRun[] = [];
-  await page.route("**/asx_RunRules*", async (route) => {
+  await page.route("**/mlc_RunRules*", async (route) => {
     try {
       const body = route.request().postDataJSON();
       seen.push({
@@ -126,7 +126,7 @@ async function awaitRunCount(seen: CapturedRun[], atLeast: number, capMs = 20_00
     if (seen.length >= atLeast) return seen[seen.length - 1];
     if (Date.now() - started > capMs) {
       throw new Error(
-        `Only ${seen.length} asx_RunRules request(s) captured within ${capMs}ms; expected at least ` +
+        `Only ${seen.length} mlc_RunRules request(s) captured within ${capMs}ms; expected at least ` +
         `${atLeast}. Either the OnChange never reached the library (no handler registered for the ` +
         "edited column — engine.ts:91-92 skips a column that is not on the form layout), or " +
         "page.route is not intercepting (a service worker served the request; this file blocks " +
@@ -159,7 +159,7 @@ test.describe("RecordJson encoding of non-money column types", () => {
     // One AND group, one condition per column type. Each operator is the one the server validator
     // allows for that metadata type (Core Validation/ComparisonOperatorSupport.cs:50-77: Lookup /
     // Boolean / Picklist get the Equality set; DateTime gets the Ordered set), so `authorRule`'s
-    // asx_ValidateRule gate is a real gate here and not something being routed around.
+    // mlc_ValidateRule gate is a real gate here and not something being routed around.
     //
     // Every literal is written against what the SERVER stringifies the decoded value to
     // (Core Resolution/FieldValueResolver.cs:15-33): EntityReference -> the bare id,
@@ -210,7 +210,7 @@ test.describe("RecordJson encoding of non-money column types", () => {
       const norm = (g: string) => g.replace(/[{}]/g, "").toLowerCase();
       expect(
         norm(String(onLoad.recordId ?? "")),
-        "asx_RunRules was called without the record's id on an EXISTING record form; the server " +
+        "mlc_RunRules was called without the record's id on an EXISTING record form; the server " +
         "would then have nothing to overlay onto and this whole test would be measuring a create form",
       ).toBe(norm(subject.id));
       const keys = Object.keys(onLoad.recordJson);
@@ -357,7 +357,7 @@ test.describe("RecordJson encoding of non-money column types", () => {
     // Dataverse reports a MultiSelectPicklist as AttributeTypeCode.Virtual (confirmed live against
     // EntityDefinitions(LogicalName='sample_order')/Attributes) and
     // Core Validation/ComparisonOperatorSupport.cs:71-74 maps Virtual to the Textual set. So
-    // authorRule's asx_ValidateRule gate is a real gate here, not something being routed around.
+    // authorRule's mlc_ValidateRule gate is a real gate here, not something being routed around.
     // RHS "3" (Rush): the persisted {Gift} stringifies to "1" and does not contain it; the form's
     // {Gift, Rush} stringifies to "1,3" and does.
     const rule = await authorRule({

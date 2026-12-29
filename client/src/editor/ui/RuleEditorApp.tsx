@@ -145,7 +145,7 @@ export function RuleEditorApp({
   const [changesSinceOpen, setChangesSinceOpen] = React.useState(false);
   const [checking, setChecking] = React.useState(false);
   const notify = useNotify();
-  // The rule's asx_ruleschedule row: loaded/saved against the ACTIVE (published) rule id, same
+  // The rule's mlc_ruleschedule row: loaded/saved against the ACTIVE (published) rule id, same
   // as Run now/Runs above, never a draft's own id (RuleSchedulePlugin resolves the draft itself
   // when checking runnability). null means the rule has no schedule (yet). scheduleSnapshot is
   // what's persisted; schedule is the working draft the Schedule section edits.
@@ -310,7 +310,7 @@ export function RuleEditorApp({
     const t = issue.target;
     if (t.kind === "condition" || t.kind === "group" || t.kind === "action") setSelection({ kind: t.kind, id: t.id });
     else if (t.kind === "rule" || t.kind === "schedule") {
-      try { sessionStorage.setItem("asx.inspector.when", "1"); } catch { /* storage unavailable */ }
+      try { sessionStorage.setItem("mlc.inspector.when", "1"); } catch { /* storage unavailable */ }
       setSelection({ kind: "rule" });
       if (!wide) setPanelOpen(true);
     }
@@ -591,7 +591,7 @@ export function RuleEditorApp({
     if (!rootConfigId || !api.retrieveMultipleRecords) return;
     let live = true;
     api.retrieveMultipleRecords(ENTITY.rule,
-      `?$select=asx_ruleid&$filter=${LOOKUP.ruleOfTableConfig} eq ${rootConfigId} and _asx_draftof_value eq null`)
+      `?$select=mlc_ruleid&$filter=${LOOKUP.ruleOfTableConfig} eq ${rootConfigId} and _mlc_draftof_value eq null`)
       .then((r) => { if (live) setSharedBy(r.entities.length); })
       .catch(() => { /* leave the count out */ });
     return () => { live = false; };
@@ -672,7 +672,7 @@ export function RuleEditorApp({
     finally { setBusy(false); }
   }
 
-  // Deletes the working draft (asx_DeleteRule on the draft keeps the live rule and its revision,
+  // Deletes the working draft (mlc_DeleteRule on the draft keeps the live rule and its revision,
   // and reclaims the draft's private data-model copy), then reopens the live rule.
   async function onDiscardDraft() {
     setDiscardDraftOpen(false);
@@ -776,7 +776,7 @@ export function RuleEditorApp({
     : null;
   // Save shows in draft states, and on a live rule without a draft only to send schedule edits.
   const showSave = !updateLocked && !publishedView && (draftState || (needsDraft && scheduleOps.length > 0));
-  // A rule that was never published can still be previewed: asx_RunRules runs its saved draft.
+  // A rule that was never published can still be previewed: mlc_RunRules runs its saved draft.
   const run = !publishedView && (everPublished || api.dryRun) ? (
     <RunMenuButton everPublished={everPublished} version={version}
       applyAvailable={canApply(published, runNowTriggers)}
@@ -930,7 +930,7 @@ export function RuleEditorApp({
               rule={{
                 id: working.rule.activeRuleId ?? working.rule.id, name: working.rule.name,
                 table: working.rule.tableLogicalName,
-                // Live only while the rule is published: asx_RunRules runs published rules only, so an
+                // Live only while the rule is published: mlc_RunRules runs published rules only, so an
                 // unpublished rule's last revision would preview as "Nothing would happen".
                 live: published ? liveGraph ?? (working.rule.activeRuleId ? working : null) : null,
                 // A draft of a live rule, or a rule that isn't live: Preview runs its saved rows.
@@ -942,7 +942,7 @@ export function RuleEditorApp({
               onViewRuns={() => { setRunTab(null); setRunsOpen(true); }}
               onChangeRuleSettings={() => {
                 setRunTab(null);
-                try { sessionStorage.setItem("asx.inspector.when", "1"); } catch { /* storage unavailable */ }
+                try { sessionStorage.setItem("mlc.inspector.when", "1"); } catch { /* storage unavailable */ }
                 setSelection({ kind: "rule" });
                 if (!wide) setPanelOpen(true);
               }} />

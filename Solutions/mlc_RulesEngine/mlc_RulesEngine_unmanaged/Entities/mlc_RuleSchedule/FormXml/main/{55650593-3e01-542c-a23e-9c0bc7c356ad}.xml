@@ -1,0 +1,135 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{55650593-3e01-542c-a23e-9c0bc7c356ad}</formid>
+    <IntroducedVersion>0.0.0.2</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{316d1593-b901-5f39-b618-56748d355bdf}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{b87e9bf5-a1d1-590e-a057-3269ec2bf169}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{f7e9e629-72e7-5046-8e80-5e4b21e68997}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{7900604b-dd00-5a87-9269-934e1ff5dd65}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Rule" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_rule" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_rule" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{7509b23c-989c-5b23-8b00-e160dcdac363}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="On" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_on" classid="{67FAC785-CD58-4f9f-ABB3-4B7DDC6ED5ED}" datafieldname="mlc_on" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{7e3d1cbf-433c-5542-9414-568aeb9822f9}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Pattern" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_pattern" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="mlc_pattern" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{90f4dc23-0233-5ed1-b375-f29961fc05b6}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Every" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_every" classid="{C6D124CA-7EDA-4a60-AEA9-7FB8D318B68F}" datafieldname="mlc_every" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c519445a-3957-556a-a3a5-ec9f28e2a101}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Time of day" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_timeofday" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_timeofday" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{935b37c9-4939-50e7-b9ff-e52d7bb218a2}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Days of week" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_daysofweek" classid="{4AA28AB7-9C13-4F57-A73D-AD894D048B5F}" datafieldname="mlc_daysofweek" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{240c0592-9480-5c96-abb1-e2c0641ef9dd}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Day of month" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_dayofmonth" classid="{C6D124CA-7EDA-4a60-AEA9-7FB8D318B68F}" datafieldname="mlc_dayofmonth" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{4ae04947-2771-5473-91ad-3fbf28bf19c1}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Next run on" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_nextrunon" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="mlc_nextrunon" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{28ef2bcb-be1f-5836-9728-0fc576b7807a}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Last run on" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_lastrunon" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="mlc_lastrunon" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{d5a7496d-6328-5602-9bf6-9576e85fbd96}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Last run" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_lastrun" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_lastrun" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{cbde3044-707f-563f-8905-0437325cdb38}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Last outcome" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_lastoutcome" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="mlc_lastoutcome" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

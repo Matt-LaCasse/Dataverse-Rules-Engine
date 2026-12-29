@@ -10,7 +10,7 @@ import { openRuleFromHub, runMenu } from "./editorHarness";
 // record link), and Cancel on an unfinished run. docs/guide/03-administering/04-running-rules-on-demand.md.
 //
 // Both runs are arranged directly via the API (createRuleRun + driveRunToCompletion, the same
-// asx_ProcessRunPage loop runs/runDriver.ts drives in the browser) rather than through the Run
+// mlc_ProcessRunPage loop runs/runDriver.ts drives in the browser) rather than through the Run
 // now dialog: runNowUi.e2e already covers that surface, and driving "given records" runs here
 // keeps this spec fast and independent of DEV's total sample_orders row count.
 
@@ -57,7 +57,7 @@ test("Runs dialog: a completed run's blocked failure links its record, and a Que
   // Rule B: a second, otherwise-unrelated On demand rule whose run is created and never driven,
   // so it stays Queued (arranged "via API for another On demand rule", per the brief — the
   // update guard (RuleRunUpdatePlugin) only allows a run's own status -> Cancelled after create,
-  // and RuleRunPlugin always stamps asx_startedon = DateTime.UtcNow on create regardless of what
+  // and RuleRunPlugin always stamps mlc_startedon = DateTime.UtcNow on create regardless of what
   // the caller sends, so a Queued row can't be backdated past the 2-minute staleness window here.
   // Resume (which only appears on a stale Queued/Running row) is therefore not exercised by this
   // spec; Cancel, which every active row always offers regardless of age, is.
@@ -133,7 +133,7 @@ test("Runs dialog: a completed run's blocked failure links its record, and a Que
     await expect(rowB).toContainText("Cancelled", { timeout: 30_000 });
     runBId = undefined; // already Cancelled through the UI; nothing left for cleanup to cancel
   } finally {
-    if (runBId) await updateDevRecord(ENTITY_SET.ruleRun, runBId, { asx_status: 6 }).catch(() => {}); // Cancelled
+    if (runBId) await updateDevRecord(ENTITY_SET.ruleRun, runBId, { mlc_status: 6 }).catch(() => {}); // Cancelled
     for (const id of [matchId, blockId]) if (id) await deleteDevRecord("sample_orders", id).catch(() => {});
     await ruleA.cleanup().catch(() => {}); // deleteRuleCascade also deletes its runs (docs/Schema.md §2.13)
     await ruleB.cleanup().catch(() => {});

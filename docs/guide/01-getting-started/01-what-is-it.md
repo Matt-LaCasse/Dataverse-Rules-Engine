@@ -1,14 +1,14 @@
 ---
-title: What Is the Ascentix Rules Engine?
+title: What Is the Rules Engine?
 section: Getting Started
 order: 101
 slug: what-is-it
 ---
 
-# What Is the Ascentix Rules Engine?
+# What Is the Rules Engine?
 
 A rules engine for Microsoft Dataverse. One rule model drives both **server-side validation** and
-**form behavior**. The engine adds its own `asx_` tables to hold the rules and nothing else: it
+**form behavior**. The engine adds its own `mlc_` tables to hold the rules and nothing else: it
 stores no results and copies none of your data.
 
 ## What it does
@@ -32,3 +32,8 @@ stores no results and copies none of your data.
 ## Where you author rules
 
 In the **Rule Builder**. See *Building Rules*.
+
+## Trademarks
+
+Microsoft, Azure DevOps, Dataverse and Power Platform are trademarks of the Microsoft group of
+companies. This project is not affiliated with, endorsed by or sponsored by Microsoft.

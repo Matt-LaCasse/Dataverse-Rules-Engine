@@ -11,7 +11,7 @@ import { loadPublishedGraph } from "../src/editor/load/publishedGraph";
 //
 // Without it, Publish is a one-way door in the UI: `webapi.ts publishRule` has no inverse
 // anywhere in the client, so an author who needs to stop a rule blocking saves in production
-// has to LEAVE the editor and flip statuscode on the asx_rule record's own form.
+// has to LEAVE the editor and flip statuscode on the mlc_rule record's own form.
 //
 // `ruleLifecycleUnpublish.e2e` proves the ENGINE half of the contract (Draft really does
 // release enforcement), but it flips the status over the Web API. This spec covers the
@@ -33,7 +33,7 @@ const PUBLISHED = 753840000;
 const statusOf = async (ruleId: string) => {
   const api = createDevApi();
   const r = await api.retrieveMultipleRecords(
-    ENTITY_SET.rule, `?$filter=asx_ruleid eq ${ruleId}&$select=statuscode`,
+    ENTITY_SET.rule, `?$filter=mlc_ruleid eq ${ruleId}&$select=statuscode`,
   );
   return r.entities[0].statuscode as number;
 };
@@ -41,7 +41,7 @@ const statusOf = async (ruleId: string) => {
 test("Edit rule opens a working draft and publishes it without stopping the active rule", async ({ page }) => {
   const fixture = await createThrowawayRule();
   const api = createDevApi();
-  const header = () => api.retrieveRecord(ENTITY_SET.rule, fixture.ruleId, "?$select=asx_name,statuscode,asx_publishedversion");
+  const header = () => api.retrieveRecord(ENTITY_SET.rule, fixture.ruleId, "?$select=mlc_name,statuscode,mlc_publishedversion");
   const published = async () => loadPublishedGraph(await api.readPublishedRule!(fixture.ruleId), fixture.ruleId);
   try {
     expect((await api.validateRule(fixture.ruleId)).isValid).toBe(true);
@@ -59,7 +59,7 @@ test("Edit rule opens a working draft and publishes it without stopping the acti
     expect((await published()).rule.name).toBe(fixture.ruleName);
     await publishRule(frame);
     expect((await header()).statuscode).toBe(PUBLISHED);
-    expect((await header()).asx_publishedversion).toBe(2);
+    expect((await header()).mlc_publishedversion).toBe(2);
     expect((await published()).rule.name).toBe(revisedName);
   } finally { await fixture.cleanup(); }
 });

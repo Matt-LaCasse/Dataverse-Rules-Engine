@@ -16,9 +16,9 @@ import { saveOrderViaForm } from "./formSaveOracle";
 //      "On") rendered with `value=""` and no preselection, so an author who never opens that
 //      dropdown leaves it null. The COLUMN picker meanwhile falls back to the rule's root table
 //      (ConditionInspector.tsx `tcTable`), so the condition looks completely filled in.
-//   3. `save/diff.ts:399` omits `asx_tableconfig@odata.bind` when the id is null: the row is
+//   3. `save/diff.ts:399` omits `mlc_tableconfig@odata.bind` when the id is null: the row is
 //      written with a null lookup.
-//   4. If `asx_ValidateRule` were to return isValid: true, publish succeeds and the badge says
+//   4. If `mlc_ValidateRule` were to return isValid: true, publish succeeds and the badge says
 //      Published.
 //   5. Every subsequent write to the table throws
 //      `0x80040265 "Condition <id> references table-config node 00000000-0000-0000-0000-000000000000
@@ -36,7 +36,7 @@ import { saveOrderViaForm } from "./formSaveOracle";
 //       happy path produces a valid rule. The dropdown stays editable for multi-node rules. The
 //       first test walks that path in the browser without ever opening the node dropdown, then
 //       requires the published rule to ENFORCE (150 blocked, 50 saved) rather than hard-error.
-//   (2) CORE: `asx_ValidateRule` fails a condition whose node binding is null or not in the
+//   (2) CORE: `mlc_ValidateRule` fails a condition whose node binding is null or not in the
 //       rule's config tree, with a STRUCT_* issue. Validation passing a rule the engine then
 //       refuses to run is the deeper failure. The editor default alone would leave every
 //       REST/ISV author exposed. The second test authors that condition over the Web API.
@@ -100,13 +100,13 @@ test("a condition authored without touching the node dropdown is caught before i
     const api = createDevApi();
     const groups = await api.retrieveMultipleRecords(
       ENTITY_SET.group,
-      `?$filter=${LOOKUP.ruleOfGroup} eq ${rule.ruleId}&$select=asx_conditiongroupid`,
+      `?$filter=${LOOKUP.ruleOfGroup} eq ${rule.ruleId}&$select=mlc_conditiongroupid`,
     );
-    const groupIds = groups.entities.map((g) => String(g.asx_conditiongroupid));
+    const groupIds = groups.entities.map((g) => String(g.mlc_conditiongroupid));
     const conditions = await api.retrieveMultipleRecords(
       ENTITY_SET.condition,
-      `?$filter=${groupIds.map((id) => `_asx_conditiongroup_value eq ${id}`).join(" or ")}` +
-      `&$select=asx_ruleconditionid,${LOOKUP.conditionTableConfig}`,
+      `?$filter=${groupIds.map((id) => `_mlc_conditiongroup_value eq ${id}`).join(" or ")}` +
+      `&$select=mlc_ruleconditionid,${LOOKUP.conditionTableConfig}`,
     );
     expect(
       conditions.entities[0][LOOKUP.conditionTableConfig],
@@ -123,10 +123,10 @@ test("a condition authored without touching the node dropdown is caught before i
   }
 });
 
-test("asx_ValidateRule rejects a condition whose node binding is not in the rule's config tree", async () => {
+test("mlc_ValidateRule rejects a condition whose node binding is not in the rule's config tree", async () => {
   // Defence (2), the REST-side half, kept next to its sibling so neither is dropped alone.
   // An ISV or a script authoring rules through the Web API reaches this with no editor involved:
-  // create a condition with no asx_tableconfig bind and call asx_ValidateRule. The verdict has to
+  // create a condition with no mlc_tableconfig bind and call mlc_ValidateRule. The verdict has to
   // be a structural failure, not isValid:true.
   const tree = await createOrderConfigTree("ZZ_RB_cnb_api_cfg");
   const rule = await createRuleOnConfig({
@@ -138,22 +138,22 @@ test("asx_ValidateRule rejects a condition whose node binding is not in the rule
   const api = createDevApi();
   try {
     const groupId = await api.createRecord(ENTITY_SET.group, {
-      asx_name: "ZZ_RB_cnb_api_grp",
-      asx_logicaloperator: 1,
-      asx_isexecutioncondition: false,
+      mlc_name: "ZZ_RB_cnb_api_grp",
+      mlc_logicaloperator: 1,
+      mlc_isexecutioncondition: false,
       [`${BIND_NAV.groupRule}@odata.bind`]: `/${ENTITY_SET.rule}(${rule.ruleId})`,
     });
     // Bind names come from BIND_NAV, never hand-written: the @odata.bind casing contract
-    // lives in src/editor/load/odata.ts, and a literal "asx_Rule" 400s as an
+    // lives in src/editor/load/odata.ts, and a literal "mlc_Rule" 400s as an
     // undeclared property, which is exactly how this test first failed.
-    // Note the absence of any asx_tableconfig bind: that is the whole point.
+    // Note the absence of any mlc_tableconfig bind: that is the whole point.
     await api.createRecord(ENTITY_SET.condition, {
-      asx_name: "ZZ_RB_cnb_api_cond",
-      asx_conditiontype: 1,
-      asx_comparisoncolumn: "sample_ordertotal",
-      asx_comparisonoperator: 6,
-      asx_comparisonvaluesource: 1,
-      asx_comparisonvalue: "100",
+      mlc_name: "ZZ_RB_cnb_api_cond",
+      mlc_conditiontype: 1,
+      mlc_comparisoncolumn: "sample_ordertotal",
+      mlc_comparisonoperator: 6,
+      mlc_comparisonvaluesource: 1,
+      mlc_comparisonvalue: "100",
       [`${BIND_NAV.conditionGroup}@odata.bind`]: `/${ENTITY_SET.group}(${groupId})`,
     });
 

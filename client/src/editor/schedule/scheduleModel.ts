@@ -2,8 +2,8 @@ import type { RuleHeader } from "../model/types";
 import { ON_DEMAND } from "../model/enums";
 
 /**
- * A rule's asx_ruleschedule row, editor-shaped. `id` is null until the row is created on save.
- * asx_nextrunon/asx_lastrunon/_asx_lastrun_value/asx_lastoutcome are engine-owned (the
+ * A rule's mlc_ruleschedule row, editor-shaped. `id` is null until the row is created on save.
+ * mlc_nextrunon/mlc_lastrunon/_mlc_lastrun_value/mlc_lastoutcome are engine-owned (the
  * RuleSchedulePlugin computes/stamps them); the editor only ever displays them, never writes
  * them back (see scheduleData.ts's diffSchedule).
  */
@@ -30,7 +30,7 @@ export function emptySchedule(): RuleSchedule {
   };
 }
 
-// asx_pattern (docs/Schema.md; pipelines/Configure-RuleAuthoring.ps1).
+// mlc_pattern (docs/Schema.md; pipelines/Configure-RuleAuthoring.ps1).
 export const SCHEDULE_PATTERN_OPTIONS: ReadonlyArray<{ value: 1 | 2 | 3 | 4 | 5; label: string }> = [
   { value: 1, label: "Every N minutes" },
   { value: 2, label: "Every N hours" },
@@ -43,16 +43,16 @@ export const SCHEDULE_PATTERN_OPTIONS: ReadonlyArray<{ value: 1 | 2 | 3 | 4 | 5;
 export const MINUTE_OPTIONS: ReadonlyArray<number> = [15, 30, 45];
 // EveryHours (pattern 2): 1-23.
 export const HOUR_OPTIONS: ReadonlyArray<number> = Array.from({ length: 23 }, (_, i) => i + 1);
-// asx_daysofweek: 0-6 = System.DayOfWeek (Sunday first).
+// mlc_daysofweek: 0-6 = System.DayOfWeek (Sunday first).
 export const DAY_OPTIONS: ReadonlyArray<{ value: number; label: string }> = [
   { value: 0, label: "Sunday" }, { value: 1, label: "Monday" }, { value: 2, label: "Tuesday" },
   { value: 3, label: "Wednesday" }, { value: 4, label: "Thursday" }, { value: 5, label: "Friday" },
   { value: 6, label: "Saturday" },
 ];
-// asx_dayofmonth: 1-31 (clamped server-side to the target month's last day).
+// mlc_dayofmonth: 1-31 (clamped server-side to the target month's last day).
 export const DAY_OF_MONTH_OPTIONS: ReadonlyArray<number> = Array.from({ length: 31 }, (_, i) => i + 1);
 
-// asx_lastoutcome (Models/Enums.cs's ScheduleOutcome).
+// mlc_lastoutcome (Models/Enums.cs's ScheduleOutcome).
 const SCHEDULE_OUTCOME_LABEL: Record<number, string> = {
   1: "Started a run", 2: "Continued the active run", 3: "Rule not runnable",
 };
@@ -96,7 +96,7 @@ export function validateSchedule(s: RuleSchedule): string | null {
   }
 }
 
-/** Only an On demand rule that runs for ALL records (asx_ondemandscope = 2) can be scheduled —
+/** Only an On demand rule that runs for ALL records (mlc_ondemandscope = 2) can be scheduled —
  *  mirrors RuleSchedulePlugin.IsRunnable exactly. */
 export function scheduleApplies(rule: RuleHeader): boolean {
   return rule.triggers.includes(ON_DEMAND) && (rule.onDemandScope ?? 1) === 2;
@@ -106,7 +106,7 @@ export function scheduleApplies(rule: RuleHeader): boolean {
  * A short, human-readable summary of an On schedule (Hub rows, Task 6): "Daily at 02:00",
  * "Every 15 minutes", "Weekly on Mon, Wed at 09:00", "Monthly on day 31 at 06:00". Takes a
  * loosely-shaped row (not the strict RuleSchedule pattern union) since callers build it
- * straight from an OData row's asx_pattern/asx_every/... columns.
+ * straight from an OData row's mlc_pattern/mlc_every/... columns.
  */
 export function scheduleSummary(s: {
   pattern: number; every: number | null; timeOfDay: string | null; days: number[]; dayOfMonth: number | null;

@@ -9,8 +9,8 @@ vi.mock("../../src/editor/load", () => ({ loadRuleGraph: vi.fn() }));
 it("keeps the working-copy identity and ETag while reporting the active publication", async () => {
   vi.mocked(loadRuleGraph).mockResolvedValue({ rule: { id: "draft", etag: 'W/"7"', statusCode: 1 } } as any);
   const api = {
-    retrieveRecord: vi.fn(async () => ({ statuscode: 753840000, "@odata.etag": 'W/"12"', asx_publishedversion: 3 })),
-    retrieveMultipleRecords: vi.fn(async () => ({ entities: [{ asx_ruleid: "draft" }] })),
+    retrieveRecord: vi.fn(async () => ({ statuscode: 753840000, "@odata.etag": 'W/"12"', mlc_publishedversion: 3 })),
+    retrieveMultipleRecords: vi.fn(async () => ({ entities: [{ mlc_ruleid: "draft" }] })),
   } as unknown as WebApiPort;
   const graph = await loadRuleEditorGraph(api, publishedRuleId);
   expect(loadRuleGraph).toHaveBeenCalledWith(api, "draft");
@@ -33,7 +33,7 @@ it("reads the published definition without creating a draft when the rule is onl
 
 it("loads the latest revision of an unpublished rule while keeping enforcement stopped", async () => {
   const api = {
-    retrieveRecord: vi.fn(async () => ({ statuscode: 1, _asx_publishedrevision_value: "revision-2", "@odata.etag": 'W/"15"' })),
+    retrieveRecord: vi.fn(async () => ({ statuscode: 1, _mlc_publishedrevision_value: "revision-2", "@odata.etag": 'W/"15"' })),
     retrieveMultipleRecords: vi.fn(async () => ({ entities: [] })),
     readPublishedRule: vi.fn(async () => publishedDefinition), openRuleDraft: vi.fn(),
   } as unknown as WebApiPort;
@@ -46,7 +46,7 @@ it("loads the latest revision of an unpublished rule while keeping enforcement s
 
 it("points Edit data model at the shared model, not the published version's frozen copy", async () => {
   const api = {
-    retrieveRecord: vi.fn(async () => ({ statuscode: 1, _asx_publishedrevision_value: "revision-2", _asx_roottableconfig_value: "live-model" })),
+    retrieveRecord: vi.fn(async () => ({ statuscode: 1, _mlc_publishedrevision_value: "revision-2", _mlc_roottableconfig_value: "live-model" })),
     retrieveMultipleRecords: vi.fn(async () => ({ entities: [] })),
     readPublishedRule: vi.fn(async () => publishedDefinition),
   } as unknown as WebApiPort;
@@ -58,8 +58,8 @@ it("points Edit data model at the shared model, not the published version's froz
 it("leaves modelId unset for a working draft, whose own model is the shared one", async () => {
   vi.mocked(loadRuleGraph).mockResolvedValue({ rule: { id: "draft", rootTableConfigId: "live-model" } } as any);
   const api = {
-    retrieveRecord: vi.fn(async () => ({ statuscode: 753840000, _asx_roottableconfig_value: "live-model" })),
-    retrieveMultipleRecords: vi.fn(async () => ({ entities: [{ asx_ruleid: "draft" }] })),
+    retrieveRecord: vi.fn(async () => ({ statuscode: 753840000, _mlc_roottableconfig_value: "live-model" })),
+    retrieveMultipleRecords: vi.fn(async () => ({ entities: [{ mlc_ruleid: "draft" }] })),
     readPublishedRule: vi.fn(),
   } as unknown as WebApiPort;
   const graph = await loadRuleEditorGraph(api, publishedRuleId);

@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{67635384-717e-560d-a917-0735c18ddd9c}</WebResourceId>
+  <Name>mlc_/ruleeditor/mlc_help.html</Name>
+  <DisplayName>Rules Engine Documentation</DisplayName>
+  <WebResourceType>1</WebResourceType>
+  <IntroducedVersion>1.0.0.51</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_ruleeditormlc_helphtml67635384-717E-560D-A917-0735C18DDD9C</FileName>
+</WebResource>

@@ -7,9 +7,9 @@ const ROOT = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 const CHILD = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
 const GRAND = "cccccccc-cccc-cccc-cccc-cccccccccccc";
 
-const rawRoot = { asx_tableconfigid: ROOT, asx_name: "Account (root)", asx_tablelogicalname: "account", asx_tableconfigtype: 1 };
-const rawChild = { asx_tableconfigid: CHILD, asx_name: "Contact", asx_tablelogicalname: "contact", asx_tableconfigtype: 2, _asx_parenttable_value: ROOT };
-const rawGrand = { asx_tableconfigid: GRAND, asx_name: "Owner", asx_tablelogicalname: "systemuser", asx_tableconfigtype: 2, _asx_parenttable_value: CHILD };
+const rawRoot = { mlc_tableconfigid: ROOT, mlc_name: "Account (root)", mlc_tablelogicalname: "account", mlc_tableconfigtype: 1 };
+const rawChild = { mlc_tableconfigid: CHILD, mlc_name: "Contact", mlc_tablelogicalname: "contact", mlc_tableconfigtype: 2, _mlc_parenttable_value: ROOT };
+const rawGrand = { mlc_tableconfigid: GRAND, mlc_name: "Owner", mlc_tablelogicalname: "systemuser", mlc_tableconfigtype: 2, _mlc_parenttable_value: CHILD };
 const byId: Record<string, any> = { [ROOT]: rawRoot, [CHILD]: rawChild, [GRAND]: rawGrand };
 
 function port(over: Partial<WebApiPort> = {}): WebApiPort {
@@ -22,7 +22,7 @@ function port(over: Partial<WebApiPort> = {}): WebApiPort {
       if (entity === ENTITY.tableConfig) {
         // BFS children-by-parent for loadTableConfigTree
         const parents = [...(options ?? "").matchAll(/eq ([0-9a-f-]+)/g)].map((m) => m[1]);
-        const kids = Object.values(byId).filter((n: any) => parents.includes(n._asx_parenttable_value));
+        const kids = Object.values(byId).filter((n: any) => parents.includes(n._mlc_parenttable_value));
         return { entities: kids };
       }
       if (entity === ENTITY.rule) return { entities: [] };
@@ -57,12 +57,12 @@ describe("loadConfigUsage", () => {
     const usagePort = port({
       retrieveMultipleRecords: async (entity, _options) => {
         if (entity === ENTITY.rule) return { entities: [
-          { asx_ruleid: "r1", asx_name: "Rule one", statuscode: 753840000 }, { asx_ruleid: "r2", asx_name: "Rule two", statuscode: 1 },
+          { mlc_ruleid: "r1", mlc_name: "Rule one", statuscode: 753840000 }, { mlc_ruleid: "r2", mlc_name: "Rule two", statuscode: 1 },
         ] };
         if (entity === ENTITY.condition) return { entities: [
-          { [LOOKUP.conditionTableConfig]: CHILD, [LOOKUP.comparisonValueNode]: null, _asx_conditiongroup_value: "g1" },
+          { [LOOKUP.conditionTableConfig]: CHILD, [LOOKUP.comparisonValueNode]: null, _mlc_conditiongroup_value: "g1" },
         ] };
-        if (entity === ENTITY.group) return { entities: [{ asx_conditiongroupid: "g1", [LOOKUP.ruleOfGroup]: "r1" }] };
+        if (entity === ENTITY.group) return { entities: [{ mlc_conditiongroupid: "g1", [LOOKUP.ruleOfGroup]: "r1" }] };
         if (entity === ENTITY.action) return { entities: [
           { [LOOKUP.actionTargetNode]: GRAND, [LOOKUP.ruleOfAction]: "r2" },
           { [LOOKUP.actionTargetNode]: "outside-the-tree", [LOOKUP.ruleOfAction]: "r2" },

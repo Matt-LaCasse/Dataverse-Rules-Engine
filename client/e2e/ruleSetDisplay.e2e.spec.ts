@@ -13,7 +13,7 @@ test("a_saved_rule_set_shows_in_the_hub", async ({ page }) => {
   const fixture = await createRuleFixture({ namePrefix: "ZZ_RB_rsdisplay" });
   let setId: string | null = null;
   try {
-    setId = await api.createRecord(ENTITY_SET.ruleSet, { asx_name: setName });
+    setId = await api.createRecord(ENTITY_SET.ruleSet, { mlc_name: setName });
     await updateDevRecord(ENTITY_SET.rule, fixture.ruleId, {
       [`${BIND_NAV.ruleRuleSet}@odata.bind`]: `/${ENTITY_SET.ruleSet}(${setId})`,
     });

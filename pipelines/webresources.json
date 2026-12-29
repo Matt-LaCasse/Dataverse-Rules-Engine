@@ -1,9 +1,9 @@
 [
-  { "path": "client/dist/asx_editor.css",        "name": "asx_/ruleeditor/asx_editor.css",            "displayName": "Ascentix Rule Builder (fonts + boot shell)", "type": 2 },
-  { "path": "client/dist/asx_rulesengine.js",    "name": "asx_/rulesengine/asx_rulesengine.js",       "displayName": "Ascentix Rules Engine (form library)", "type": 3 },
-  { "path": "client/dist/asx_authoringforms.js", "name": "asx_/authoringforms/asx_authoringforms.js", "displayName": "Ascentix Authoring Forms",            "type": 3 },
-  { "path": "client/dist/asx_ruleeditor.js",     "name": "asx_/ruleeditor/asx_ruleeditor.js",         "displayName": "Ascentix Rule Builder (bundle)",      "type": 3 },
-  { "path": "client/editor.html",                "name": "asx_/ruleeditor/asx_ruleeditor.html",       "displayName": "Ascentix Rule Builder",               "type": 1 },
-  { "path": "client/help.html",                  "name": "asx_/ruleeditor/asx_help.html",             "displayName": "Ascentix Rules Engine Documentation", "type": 1 },
-  { "glob": "docs/guide/images/*.png",           "namePrefix": "asx_/docs/images/",                    "displayPrefix": "Rules Engine docs: ",               "type": 5 }
+  { "path": "client/dist/mlc_editor.css",        "name": "mlc_/ruleeditor/mlc_editor.css",            "displayName": "Rule Builder (fonts + boot shell)", "type": 2 },
+  { "path": "client/dist/mlc_rulesengine.js",    "name": "mlc_/rulesengine/mlc_rulesengine.js",       "displayName": "Rules Engine (form library)", "type": 3 },
+  { "path": "client/dist/mlc_authoringforms.js", "name": "mlc_/authoringforms/mlc_authoringforms.js", "displayName": "MLC Authoring Forms",            "type": 3 },
+  { "path": "client/dist/mlc_ruleeditor.js",     "name": "mlc_/ruleeditor/mlc_ruleeditor.js",         "displayName": "Rule Builder (bundle)",      "type": 3 },
+  { "path": "client/editor.html",                "name": "mlc_/ruleeditor/mlc_ruleeditor.html",       "displayName": "Rule Builder",               "type": 1 },
+  { "path": "client/help.html",                  "name": "mlc_/ruleeditor/mlc_help.html",             "displayName": "Rules Engine Documentation", "type": 1 },
+  { "glob": "docs/guide/images/*.png",           "namePrefix": "mlc_/docs/images/",                    "displayPrefix": "Rules Engine docs: ",               "type": 5 }
 ]

@@ -26,7 +26,7 @@ docs/superpowers/
 # The development key IS committed on purpose: it signs ordinary builds so the test
 # assembly loads on a plain checkout. It signs nothing anyone should trust, and the
 # key that signs official releases is never in this repository.
-!Ascentix.Dev.snk
+!MLC.Dev.snk
 # The release public key is published so anyone can verify an official artifact.
 !*.publickey
 __pycache__/

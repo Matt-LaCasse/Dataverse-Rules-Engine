@@ -5,7 +5,7 @@
 
   A manifest entry is either one file ({ path, name, displayName, type }) or a set of files
   ({ glob, namePrefix, displayPrefix, type }: each match becomes namePrefix + its file name,
-  e.g. the guide's screenshots under asx_/docs/images/). Paths are relative to the repo root
+  e.g. the guide's screenshots under mlc_/docs/images/). Paths are relative to the repo root
   (the manifest's parent folder's parent). A web resource whose content is already current is
   left alone and not republished.
 

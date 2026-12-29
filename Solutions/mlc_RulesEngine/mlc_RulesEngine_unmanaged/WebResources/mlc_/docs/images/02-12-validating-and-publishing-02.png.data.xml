@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{887ffdcd-b1d6-5afa-97ca-3dc99bc30bc2}</WebResourceId>
+  <Name>mlc_/docs/images/02-12-validating-and-publishing-02.png</Name>
+  <DisplayName>Docs image 02-12-validating-and-publishing-02.png</DisplayName>
+  <WebResourceType>5</WebResourceType>
+  <IntroducedVersion>1.0.0.51</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_docsimages02-12-validating-and-publishing-02pn887FFDCD-B1D6-5AFA-97CA-3DC99BC30BC2</FileName>
+</WebResource>

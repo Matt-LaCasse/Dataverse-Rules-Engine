@@ -1,10 +1,10 @@
 # distribution/
 
-Files bundled into every release artifact by `pipelines/solution-release.yml`.
+Files attached to every release by `.github/workflows/release.yml`.
 
-On a release run (`betaNumber >= 1`) the pipeline copies `LICENSE` and `NOTICE` from this
-folder into the `solution` build artifact next to the exported zips, and writes
-`SHA256SUMS.txt` (sha256sum format) over every zip in the artifact. Nothing here is read at
+On a release run (a `version` other than `0`) `pipelines/New-ReleaseFiles.ps1` copies `LICENSE` and `NOTICE` from this
+folder and the migration script from `scripts/migrate/` next to
+the exported zips, and writes `SHA256SUMS.txt` (sha256sum format) over the zips and the script. Nothing here is read at
 build or runtime by the engine itself.
 
 | File      | Purpose                                                                  |
@@ -17,7 +17,7 @@ build or runtime by the engine itself.
 There are two licensed surfaces and each needs its own pair of files.
 
 - **`/LICENSE` and `/NOTICE`** cover the **source distribution**: this repository, published
-  at <https://github.com/ascentix-software/Ascentix-Rules-Engine> under Apache-2.0. Their
+  at <https://github.com/Matt-LaCasse/Rules-Engine> under Apache-2.0. Their
   audience is someone reading, forking or building the source. The root `NOTICE` names the
   third-party components and points at the per-package license texts in
   `client/node_modules/<package>/LICENSE`, which a source consumer gets from `npm ci`.
@@ -33,5 +33,5 @@ There are two licensed surfaces and each needs its own pair of files.
 deliberately different in depth but must never disagree on facts. When a bundled dependency
 changes, update both.
 
-The `Copy-Item` steps in `pipelines/solution-release.yml` reference `distribution/LICENSE` and
+`pipelines/New-ReleaseFiles.ps1` references `distribution/LICENSE` and
 `distribution/NOTICE` by path, so both filenames and this folder are load-bearing.

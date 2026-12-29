@@ -15,16 +15,16 @@ const fakeRecords: RecordSearchService = {
 };
 
 const OPP = [
-  col({ logicalName: "asx_needsreview", displayName: "Needs review", attributeType: "Boolean" }),
-  col({ logicalName: "asx_reviewby", displayName: "Review by", attributeType: "DateTime" }),
-  col({ logicalName: "asx_summary", displayName: "Summary", attributeType: "String" }),
+  col({ logicalName: "mlc_needsreview", displayName: "Needs review", attributeType: "Boolean" }),
+  col({ logicalName: "mlc_reviewby", displayName: "Review by", attributeType: "DateTime" }),
+  col({ logicalName: "mlc_summary", displayName: "Summary", attributeType: "String" }),
 ];
 const COLS = { opportunity: OPP, account: [col({ logicalName: "name", displayName: "Account name" })] };
 
 // Two-row fixture reused by the master-detail list/detail tests below.
 const TWO_ROW_MAPPING = JSON.stringify([
-  { target: "asx_needsreview", source: "literal", value: true },
-  { target: "asx_reviewby", source: "dateexpr", anchor: { kind: "now" }, op: "add", amount: 3, unit: "days" },
+  { target: "mlc_needsreview", source: "literal", value: true },
+  { target: "mlc_reviewby", source: "dateexpr", anchor: { kind: "now" }, op: "add", amount: 3, unit: "days" },
 ]);
 const SECOND_ROW_TARGET_LABEL = "Review by";
 
@@ -92,7 +92,7 @@ describe("FieldMappingDialog states", () => {
   });
 
   it("toggles to JSON mode seeded from the current rows", async () => {
-    const mapping = JSON.stringify([{ target: "asx_needsreview", source: "literal", value: true }]);
+    const mapping = JSON.stringify([{ target: "mlc_needsreview", source: "literal", value: true }]);
     renderDialog({ fieldMapping: mapping });
     fireEvent.click(await screen.findByRole("button", { name: /Edit as JSON/ }));
     expect(screen.getByLabelText("Raw JSON mapping")).toHaveValue(mapping);
@@ -137,7 +137,7 @@ describe("FieldMappingDialog validation", () => {
 
   it("flags a date-calculation row inline and in the summary when they must agree", async () => {
     const mapping = JSON.stringify([{
-      target: "asx_reviewby", source: "dateexpr",
+      target: "mlc_reviewby", source: "dateexpr",
       anchor: { kind: "field", node: null, column: null }, op: "add", amount: 1, unit: "days",
     }]);
     const { onApply } = renderDialog({ fieldMapping: mapping });
@@ -152,8 +152,8 @@ describe("FieldMappingDialog validation", () => {
 
   it("does not flag an editable row as duplicate of an unknown-source row on the same target", async () => {
     const mapping = JSON.stringify([
-      { target: "asx_needsreview", source: "mystery", keep: "verbatim" },
-      { target: "asx_needsreview", source: "literal", value: true },
+      { target: "mlc_needsreview", source: "mystery", keep: "verbatim" },
+      { target: "mlc_needsreview", source: "literal", value: true },
     ]);
     const { onApply } = renderDialog({ fieldMapping: mapping });
     expect(await screen.findAllByTestId("fm-list-item")).toHaveLength(2);
@@ -164,8 +164,8 @@ describe("FieldMappingDialog validation", () => {
 
   it("moves focus to the remaining row's column picker after a removal", async () => {
     const mapping = JSON.stringify([
-      { target: "asx_needsreview", source: "literal", value: true },
-      { target: "asx_summary", source: "literal", value: "x" },
+      { target: "mlc_needsreview", source: "literal", value: true },
+      { target: "mlc_summary", source: "literal", value: "x" },
     ]);
     renderDialog({ fieldMapping: mapping });
     const items = await screen.findAllByTestId("fm-list-item");
@@ -176,7 +176,7 @@ describe("FieldMappingDialog validation", () => {
   });
 
   it("moves focus to the Add-column button after removing the last row", async () => {
-    const mapping = JSON.stringify([{ target: "asx_needsreview", source: "literal", value: true }]);
+    const mapping = JSON.stringify([{ target: "mlc_needsreview", source: "literal", value: true }]);
     renderDialog({ fieldMapping: mapping });
     fireEvent.click(await screen.findByTestId("fm-list-item"));
     const remove = await screen.findByRole("button", { name: /Remove .* mapping/ });
@@ -187,7 +187,7 @@ describe("FieldMappingDialog validation", () => {
 
 describe("FieldMappingDialog ref source", () => {
   const OPP_REF = [
-    col({ logicalName: "asx_owner", displayName: "Owner", attributeType: "Lookup" }),
+    col({ logicalName: "mlc_owner", displayName: "Owner", attributeType: "Lookup" }),
   ];
   const COLS_REF = { opportunity: OPP_REF, account: [col({ logicalName: "name", displayName: "Account name" })] };
   const ROOT_ID = "a1b2c3d4-0000-0000-0000-0000000000aa";
@@ -200,7 +200,7 @@ describe("FieldMappingDialog ref source", () => {
   };
 
   it("renders a ref row's Record dropdown with the root labeled 'this record'", async () => {
-    const mapping = JSON.stringify([{ target: "asx_owner", source: "ref", node: ROOT_ID }]);
+    const mapping = JSON.stringify([{ target: "mlc_owner", source: "ref", node: ROOT_ID }]);
     renderDialog({ fieldMapping: mapping, targetTable: "opportunity", tableConfigs: rootConfigs },
       fakeMetadata(COLS_REF));
     fireEvent.click(await screen.findByTestId("fm-list-item"));

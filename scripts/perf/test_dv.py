@@ -156,10 +156,10 @@ def test_bulk_create_does_not_guess_when_rows_have_no_name():
     t = _with(FakeTransport(_drop()))
     try:
         with contextlib.redirect_stdout(io.StringIO()):
-            generate.bulk_create("asx_ruleactions", [{"asx_actiontype": 3}], "actions")
+            generate.bulk_create("mlc_ruleactions", [{"mlc_actiontype": 3}], "actions")
         assert False, "expected SystemExit"
     except SystemExit as e:
-        assert "no asx_name" in str(e) and len(t.requests) == 1
+        assert "no mlc_name" in str(e) and len(t.requests) == 1
 
 
 def test_reset_batch_delete_retries_once_with_a_fresh_token_on_401():

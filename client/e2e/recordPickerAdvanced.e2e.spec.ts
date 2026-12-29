@@ -111,21 +111,21 @@ test("record picker: a saved view plus an Advanced filter narrows the grid, and 
     // The KEEP guid landed, not the DROP one.
     const conds = await api.retrieveMultipleRecords(
       ENTITY_SET.condition,
-      `?$filter=contains(asx_comparisonvalue,'${keepId}')&$select=asx_ruleconditionid,${LOOKUP.conditionTableConfig}`,
+      `?$filter=contains(mlc_comparisonvalue,'${keepId}')&$select=mlc_ruleconditionid,${LOOKUP.conditionTableConfig}`,
     );
     expect(conds.entities.length).toBeGreaterThanOrEqual(1);
     const wrong = await api.retrieveMultipleRecords(
-      ENTITY_SET.condition, `?$filter=contains(asx_comparisonvalue,'${dropId}')&$select=asx_ruleconditionid`,
+      ENTITY_SET.condition, `?$filter=contains(mlc_comparisonvalue,'${dropId}')&$select=mlc_ruleconditionid`,
     );
     expect(wrong.entities.length).toBe(0);
   } finally {
     // The UI-authored condition hangs off the fixture group; delete it before the group.
     for (const guid of [keepId, dropId]) {
       const uiConds = await api.retrieveMultipleRecords(
-        ENTITY_SET.condition, `?$filter=contains(asx_comparisonvalue,'${guid}')&$select=asx_ruleconditionid`,
+        ENTITY_SET.condition, `?$filter=contains(mlc_comparisonvalue,'${guid}')&$select=mlc_ruleconditionid`,
       ).catch(() => ({ entities: [] as Array<Record<string, unknown>> }));
       for (const c of uiConds.entities) {
-        await deleteDevRecord(ENTITY_SET.condition, c.asx_ruleconditionid as string).catch(() => {});
+        await deleteDevRecord(ENTITY_SET.condition, c.mlc_ruleconditionid as string).catch(() => {});
       }
     }
     await rule.cleanup();

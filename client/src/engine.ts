@@ -53,7 +53,7 @@ export async function bootstrap(xrm: XrmAdapter, api: RulesApi): Promise<void> {
     env = await api.readRules(xrm.getTableLogicalName(), "OnForm");
   } catch (e) {
     // Degrade gracefully: no wiring, no client rules. Server still enforces on save.
-    console.error("Ascentix RulesEngine: failed to load rules; skipping.", e);
+    console.error("MLC RulesEngine: failed to load rules; skipping.", e);
     return;
   }
 
@@ -86,7 +86,7 @@ export async function bootstrap(xrm: XrmAdapter, api: RulesApi): Promise<void> {
       if (mine !== sequence) return; // a newer cycle superseded this response
       applier.apply(result.firedActions);
     } catch (e) {
-      console.error("Ascentix RulesEngine: evaluation failed; retaining last state.", e);
+      console.error("MLC RulesEngine: evaluation failed; retaining last state.", e);
       return;
     }
   };
@@ -95,7 +95,7 @@ export async function bootstrap(xrm: XrmAdapter, api: RulesApi): Promise<void> {
   // awaiting caller, so an unhandled rejection here would again be invisible to the product.
   const fireCycle = (): void => {
     void cycle().catch((e) =>
-      console.error("Ascentix RulesEngine: evaluation failed; retaining last state.", e),
+      console.error("MLC RulesEngine: evaluation failed; retaining last state.", e),
     );
   };
 
@@ -115,6 +115,6 @@ export function onLoad(executionContext: Xrm.Events.EventContext): void {
   const execute = Xrm.WebApi.online.execute.bind(Xrm.WebApi.online) as unknown as ExecuteFn;
   const api = createApi(execute);
   void bootstrap(xrm, api).catch((e) =>
-    console.error("Ascentix RulesEngine: bootstrap error.", e),
+    console.error("MLC RulesEngine: bootstrap error.", e),
   );
 }

@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{2030861c-1db9-57b6-871e-f65d7f7aadcf}</WebResourceId>
+  <Name>mlc_/ruleeditor/mlc_editor.css</Name>
+  <DisplayName>Rule Builder (fonts + boot shell)</DisplayName>
+  <WebResourceType>2</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_ruleeditormlc_editorcss2030861C-1DB9-57B6-871E-F65D7F7AADCF</FileName>
+</WebResource>

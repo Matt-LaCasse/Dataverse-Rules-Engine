@@ -10,7 +10,7 @@ describe("configDeleteOps", () => {
   it("deletes nodes deepest-first", () => {
     const nodes = { r: node("r", null, "RootTable"), a: node("a", "r", "LookupTable"), b: node("b", "a", "ChildTable") };
     const ops = configDeleteOps(synthConfigGraph(nodes, "r"));
-    expect(ops.every((o) => o.kind === "delete" && (o as any).entity === "asx_tableconfig")).toBe(true);
+    expect(ops.every((o) => o.kind === "delete" && (o as any).entity === "mlc_tableconfig")).toBe(true);
     const ids = ops.map((o) => (o as any).id);
     expect(ids.indexOf("b")).toBeLessThan(ids.indexOf("a"));
     expect(ids.indexOf("a")).toBeLessThan(ids.indexOf("r"));
@@ -39,8 +39,8 @@ describe("createConfig", () => {
     const api = fakeApi();
     const id = await createConfig(api, { name: "Cfg", table: "account" });
     expect(id).toBe("id-1");
-    expect(api.created[0]).toEqual({ entity: "asx_tableconfig",
-      data: { asx_name: "Cfg", asx_tablelogicalname: "account", asx_tableconfigtype: 1 } });
+    expect(api.created[0]).toEqual({ entity: "mlc_tableconfig",
+      data: { mlc_name: "Cfg", mlc_tablelogicalname: "account", mlc_tableconfigtype: 1 } });
   });
 });
 
@@ -50,18 +50,18 @@ describe("createRule", () => {
     const id = await createRule(api, { name: "Rule", table: "account", triggers: [1, 4], existingRootId: "root9" });
     expect(id).toBe("id-1");
     expect(api.created).toHaveLength(1);
-    expect(api.created[0].entity).toBe("asx_rule");
-    expect(api.created[0].data.asx_name).toBe("Rule");
-    expect(api.created[0].data.asx_triggers).toBe("1,4");
-    expect(api.created[0].data["asx_RootTableConfig@odata.bind"]).toBe("/asx_tableconfigs(root9)");
+    expect(api.created[0].entity).toBe("mlc_rule");
+    expect(api.created[0].data.mlc_name).toBe("Rule");
+    expect(api.created[0].data.mlc_triggers).toBe("1,4");
+    expect(api.created[0].data["mlc_RootTableConfig@odata.bind"]).toBe("/mlc_tableconfigs(root9)");
   });
   it("without existingRootId creates a fresh root first, then the rule bound to it", async () => {
     const api = fakeApi();
     await createRule(api, { name: "Rule", table: "contact", triggers: [1] });
     expect(api.created).toHaveLength(2);
-    expect(api.created[0].entity).toBe("asx_tableconfig");
-    expect(api.created[1].entity).toBe("asx_rule");
-    expect(api.created[1].data["asx_RootTableConfig@odata.bind"]).toBe("/asx_tableconfigs(id-1)");
+    expect(api.created[0].entity).toBe("mlc_tableconfig");
+    expect(api.created[1].entity).toBe("mlc_rule");
+    expect(api.created[1].data["mlc_RootTableConfig@odata.bind"]).toBe("/mlc_tableconfigs(id-1)");
   });
 });
 
@@ -69,21 +69,21 @@ describe("duplicateConfig", () => {
   beforeEach(() => resetTempIds());
   it("clones the tree parent-first, prefixing the root name and binding new parents", async () => {
     const tree: Record<string, any> = {
-      r: { asx_tableconfigid: "r", asx_name: "Root", asx_tablelogicalname: "account", asx_tableconfigtype: 1 },
-      a: { asx_tableconfigid: "a", asx_name: "Child", asx_tablelogicalname: "contact", asx_tableconfigtype: 2, _asx_parenttable_value: "r" },
+      r: { mlc_tableconfigid: "r", mlc_name: "Root", mlc_tablelogicalname: "account", mlc_tableconfigtype: 1 },
+      a: { mlc_tableconfigid: "a", mlc_name: "Child", mlc_tablelogicalname: "contact", mlc_tableconfigtype: 2, _mlc_parenttable_value: "r" },
     };
     const api = fakeApi({
       retrieveRecord: async (_e: string, id: string) => tree[id],
       retrieveMultipleRecords: async (_e: string, opts?: string) => {
         const parents = [...(opts ?? "").matchAll(/eq ([a-z]+)/g)].map((m) => m[1]);
-        return { entities: Object.values(tree).filter((n: any) => parents.includes(n._asx_parenttable_value)) };
+        return { entities: Object.values(tree).filter((n: any) => parents.includes(n._mlc_parenttable_value)) };
       },
     });
     const newId = await duplicateConfig(api, "r");
-    expect(api.created[0].entity).toBe("asx_tableconfig");
-    expect(api.created[0].data.asx_name).toBe("Copy of Root");
-    expect(api.created[1].data.asx_name).toBe("Child");
-    expect(api.created[1].data["asx_parenttable@odata.bind"]).toBe("/asx_tableconfigs(id-1)");
+    expect(api.created[0].entity).toBe("mlc_tableconfig");
+    expect(api.created[0].data.mlc_name).toBe("Copy of Root");
+    expect(api.created[1].data.mlc_name).toBe("Child");
+    expect(api.created[1].data["mlc_parenttable@odata.bind"]).toBe("/mlc_tableconfigs(id-1)");
     expect(newId).toBe("id-1");
   });
 });
@@ -109,8 +109,8 @@ describe("deleteRule / deleteConfig", () => {
   });
   it("deleteConfig throws when the batch fails", async () => {
     const api = fakeApi({
-      retrieveRecord: async (_e: string, id: string) => ({ asx_tableconfigid: id, asx_name: "Root",
-        asx_tablelogicalname: "account", asx_tableconfigtype: 1 }),
+      retrieveRecord: async (_e: string, id: string) => ({ mlc_tableconfigid: id, mlc_name: "Root",
+        mlc_tablelogicalname: "account", mlc_tableconfigtype: 1 }),
       retrieveMultipleRecords: async () => ({ entities: [] }),
       executeBatch: async () => ({ httpStatus: 200, text: 'HTTP/1.1 400 Bad Request\n{"message":"nope"}' }),
     });
@@ -138,12 +138,12 @@ describe("createRule with newConfigName", () => {
     });
     expect(ruleId).toBe("rule-1");
     // first create = the config, named exactly as supplied (not "account root")
-    expect(calls[0].entity).toBe("asx_tableconfig");
-    expect(calls[0].data.asx_name).toBe("Account intake");
-    expect(calls[0].data.asx_tablelogicalname).toBe("account");
+    expect(calls[0].entity).toBe("mlc_tableconfig");
+    expect(calls[0].data.mlc_name).toBe("Account intake");
+    expect(calls[0].data.mlc_tablelogicalname).toBe("account");
     // second create = the rule
-    expect(calls[1].entity).toBe("asx_rule");
-    expect(calls[1].data.asx_tablelogicalname).toBe("account");
+    expect(calls[1].entity).toBe("mlc_rule");
+    expect(calls[1].data.mlc_tablelogicalname).toBe("account");
   });
 
   it("uses an existing root config and creates no config when existingRootId is given", async () => {
@@ -152,7 +152,7 @@ describe("createRule with newConfigName", () => {
       name: "Reuse rule", table: "contact", triggers: [1, 2], existingRootId: "cfg-existing",
     });
     expect(ruleId).toBe("rule-2");
-    expect(calls.every((c) => c.entity !== "asx_tableconfig")).toBe(true);
-    expect(calls[0].entity).toBe("asx_rule");
+    expect(calls.every((c) => c.entity !== "mlc_tableconfig")).toBe(true);
+    expect(calls[0].entity).toBe("mlc_rule");
   });
 });

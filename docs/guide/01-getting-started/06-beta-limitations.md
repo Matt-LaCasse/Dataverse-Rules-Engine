@@ -8,7 +8,7 @@ slug: beta-limitations
 # Beta Limitations
 
 The engine is in **open beta**. Everything inside the boundary below should work as documented; if
-it doesn't, [open a GitHub issue](https://github.com/ascentix-software/Ascentix-Rules-Engine/issues).
+it doesn't, [open a GitHub issue](https://github.com/Matt-LaCasse/Rules-Engine/issues).
 
 ## 1. What "open beta" means here
 
@@ -66,12 +66,12 @@ people trusted to decide that.
 ## 6. Enforcement-step drift and recovery
 
 If enforcement steps drift from the published rules (for example, rules changed while the
-registration plug-in was off), call `asx_SyncSteps` with `Mode=Sync`. It reconciles every table and
+registration plug-in was off), call `mlc_SyncSteps` with `Mode=Sync`. It reconciles every table and
 reports steps an administrator deactivated, without turning them back on.
 
 ## 7. Uninstalling requires step cleanup first
 
-Run `asx_SyncSteps` with `Mode=RemoveAll` right before uninstalling, or the uninstall is blocked
+Run `mlc_SyncSteps` with `Mode=RemoveAll` right before uninstalling, or the uninstall is blocked
 (*Installing, Verifying & Uninstalling*).
 
 ## 8. Portal (Power Pages) channel testing
@@ -112,7 +112,7 @@ across all languages.
 
 | Limit | Value |
 |---|---|
-| Records per `asx_ProcessRunPage` call | 500, or 60 seconds, whichever comes first |
+| Records per `mlc_ProcessRunPage` call | 500, or 60 seconds, whichever comes first |
 | Blocked/Failed records kept per run | the first 50, each message cut to 1,000 characters |
 | Record ids in a **Records it's given** run | 250 |
 | Active runs per rule | 1 (a second is refused until the first is cancelled or finishes) |
@@ -125,7 +125,7 @@ across all languages.
 **Schedules** (*Scheduling Rules*) start ordinary Rule Runs, so the same limits apply, plus:
 
 - a scheduled run starts **within 15 minutes** of its time;
-- each `asx_StartDueSchedules` call takes at most **50** due schedules and about **60 seconds**; the
+- each `mlc_StartDueSchedules` call takes at most **50** due schedules and about **60 seconds**; the
   rest wait for the next call;
 - the add-on drives runs for about **12 minutes** per check, so a large backlog spans several
   checks;
@@ -133,7 +133,7 @@ across all languages.
 
 ## 16. The "apply inverse" flag is reserved
 
-`asx_applyinversewhennotfired` can be set but nothing reads it, and the Rule Builder doesn't show
+`mlc_applyinversewhennotfired` can be set but nothing reads it, and the Rule Builder doesn't show
 it. It's reserved for future use.
 
 ## 17. No write limit on set actions
@@ -151,7 +151,7 @@ The engine can send two or more creates or updates of one table as a single `Cre
 [doesn't support bulk messages in plug-in code](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/bulk-operations#not-supported-for-use-in-plug-ins).
 So it ships off, and every write is a single request.
 
-To use it, set the **Bulk writes** environment variable (`asx_BulkWrites`) to **Yes**. It applies
+To use it, set the **Bulk writes** environment variable (`mlc_BulkWrites`) to **Yes**. It applies
 to the whole environment within a minute. Turning it on means accepting Microsoft's support
 position for those writes.
 

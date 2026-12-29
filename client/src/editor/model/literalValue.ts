@@ -1,7 +1,7 @@
 import type { ColumnKind } from "../ui/columnKind";
 
 /**
- * Encode a ValueEditor string into the asx_fieldmapping literal `value`, matching the server
+ * Encode a ValueEditor string into the mlc_fieldmapping literal `value`, matching the server
  * LiteralCoercer/JsonPrimitiveDecoder contract: lookup → { id, logicalname }, multiselect → int[],
  * everything else → the string (server coerces via Convert.* / OptionSetValue(ToInt) / DateTime.Parse).
  */

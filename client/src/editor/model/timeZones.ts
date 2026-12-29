@@ -1,7 +1,7 @@
 /**
  * Time zones a rule can evaluate dates in: Windows time zone ids, which the plug-in resolves with
  * TimeZoneInfo.FindSystemTimeZoneById, labelled as Dataverse labels them. The empty id is UTC,
- * the default (asx_evaluationtimezone blank).
+ * the default (mlc_evaluationtimezone blank).
  */
 export const TIME_ZONE_OPTIONS: ReadonlyArray<{ id: string; label: string }> = [
   { id: "", label: "UTC (default)" },

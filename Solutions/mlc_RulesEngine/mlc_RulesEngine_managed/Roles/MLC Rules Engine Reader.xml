@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Role id="{8e28236e-a54d-52f1-9c00-fe4099777158}" name="MLC Rules Engine Reader" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <RolePrivileges>
+    <RolePrivilege name="prvCreateSharePointData" level="Global" />
+    <RolePrivilege name="prvReadmlc_ActionConditionGroup" level="Global" />
+    <RolePrivilege name="prvReadmlc_ActionConditionTest" level="Global" />
+    <RolePrivilege name="prvReadmlc_conditiongroup" level="Global" />
+    <RolePrivilege name="prvReadmlc_LocalizedMessage" level="Global" />
+    <RolePrivilege name="prvReadmlc_nodefiltercriterion" level="Global" />
+    <RolePrivilege name="prvReadmlc_nodefiltergroup" level="Global" />
+    <RolePrivilege name="prvReadmlc_rule" level="Global" />
+    <RolePrivilege name="prvReadmlc_ruleaction" level="Global" />
+    <RolePrivilege name="prvReadmlc_rulecondition" level="Global" />
+    <RolePrivilege name="prvReadmlc_RuleSet" level="Global" />
+    <RolePrivilege name="prvReadmlc_searchcriteriagroup" level="Global" />
+    <RolePrivilege name="prvReadmlc_searchcriterion" level="Global" />
+    <RolePrivilege name="prvReadmlc_tableconfig" level="Global" />
+    <RolePrivilege name="prvReadSharePointData" level="Global" />
+    <RolePrivilege name="prvReadSharePointDocument" level="Global" />
+    <RolePrivilege name="prvWriteSharePointData" level="Global" />
+  </RolePrivileges>
+</Role>

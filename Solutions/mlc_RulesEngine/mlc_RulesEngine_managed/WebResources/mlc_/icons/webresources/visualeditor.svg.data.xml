@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{1151470d-ea89-5b49-9d55-f45bf7fb8c1d}</WebResourceId>
+  <Name>mlc_/icons/webresources/visualeditor.svg</Name>
+  <DisplayName>visual-editor.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_iconswebresourcesvisualeditorsvg1151470D-EA89-5B49-9D55-F45BF7FB8C1D</FileName>
+</WebResource>

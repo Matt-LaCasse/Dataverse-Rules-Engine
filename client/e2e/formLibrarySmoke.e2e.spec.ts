@@ -85,7 +85,7 @@ test("the live sample_order form still matches build-order-form.py", async ({ pa
   // perfect and no rule ever applies.
   //
   // Asserted against the FORM DEFINITION, not against a global on `window`. Checking
-  // `typeof window.Ascentix?.RulesEngine?.onLoad === "function"` from page.evaluate reports a
+  // `typeof window.MLC?.RulesEngine?.onLoad === "function"` from page.evaluate reports a
   // failure while the library is provably working (every formLibrary* spec green) -- the
   // bundle's IIFE global is not reachable from the main frame's window here. formxml is the
   // actual contract, it is what build-order-form.py writes, and it is what a form rebuild
@@ -97,7 +97,7 @@ test("the live sample_order form still matches build-order-form.py", async ({ pa
   );
   const formxml = String(forms.entities[0]?.formxml ?? "");
   expect(formxml.length, "could not read the sample_order main form definition").toBeGreaterThan(0);
-  for (const needle of ["asx_rulesengine.js", "Ascentix.RulesEngine.onLoad", 'passExecutionContext="true"']) {
+  for (const needle of ["mlc_rulesengine.js", "MLC.RulesEngine.onLoad", 'passExecutionContext="true"']) {
     expect(
       formxml.includes(needle),
       `the sample_order form is missing ${needle}, so the rules-engine web resource is not wired ` +

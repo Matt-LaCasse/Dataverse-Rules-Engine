@@ -18,7 +18,7 @@ const { runPrefix } = readDevEnv();
 const created: { set: string; id: string }[] = [];
 
 async function seededId(entitySet: string, name: string): Promise<string> {
-  const r = await api.retrieveMultipleRecords(entitySet, `?$filter=asx_name eq '${name}'`);
+  const r = await api.retrieveMultipleRecords(entitySet, `?$filter=mlc_name eq '${name}'`);
   if (!r.entities.length) throw new Error(`seed ${name} missing in ${entitySet}; run seed-dev-fixtures.mjs`);
   const rec = r.entities[0];
   const idKey = Object.keys(rec).find((k) => k.endsWith("id") && !k.startsWith("_"))!;
@@ -52,7 +52,7 @@ async function roundTrip(opts: {
   extra?: Record<string, any>;
 }): Promise<string> {
   const id = await api.createRecord(opts.set, {
-    asx_name: `${runPrefix}${opts.label}`,
+    mlc_name: `${runPrefix}${opts.label}`,
     [`${opts.navProp}@odata.bind`]: `/${opts.parentSet}(${opts.parentId})`,
     ...opts.extra,
   });
@@ -66,10 +66,10 @@ async function roundTrip(opts: {
 
 async function makeCondition(label: string): Promise<string> {
   const id = await api.createRecord(ENTITY_SET.condition, {
-    asx_name: `${runPrefix}${label}`,
-    "asx_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
-    "asx_tableconfig@odata.bind": `/${ENTITY_SET.tableConfig}(${rootCfg})`,
-    asx_conditiontype: 1,
+    mlc_name: `${runPrefix}${label}`,
+    "mlc_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
+    "mlc_tableconfig@odata.bind": `/${ENTITY_SET.tableConfig}(${rootCfg})`,
+    mlc_conditiontype: 1,
   });
   created.push({ set: ENTITY_SET.condition, id });
   return id;
@@ -80,8 +80,8 @@ async function makeCondition(label: string): Promise<string> {
 // shared afterEach (reverse order) removes it first. (It also cascades with its action.)
 async function makeAlwaysTree(actionId: string): Promise<void> {
   const id = await api.createRecord(ENTITY_SET.actionConditionGroup, {
-    asx_logicaloperator: 1, // ALL
-    asx_order: 1,
+    mlc_logicaloperator: 1, // ALL
+    mlc_order: 1,
     [`${BIND_NAV.actionConditionGroupAction}@odata.bind`]: `/${ENTITY_SET.action}(${actionId})`,
   });
   created.push({ set: ENTITY_SET.actionConditionGroup, id });
@@ -89,9 +89,9 @@ async function makeAlwaysTree(actionId: string): Promise<void> {
 
 async function makeAction(label: string): Promise<string> {
   const id = await api.createRecord(ENTITY_SET.action, {
-    asx_name: `${runPrefix}${label}`,
-    "asx_rule@odata.bind": `/${ENTITY_SET.rule}(${ruleId})`,
-    asx_actiontype: 4,
+    mlc_name: `${runPrefix}${label}`,
+    "mlc_rule@odata.bind": `/${ENTITY_SET.rule}(${ruleId})`,
+    mlc_actiontype: 4,
   });
   created.push({ set: ENTITY_SET.action, id });
   await makeAlwaysTree(id);
@@ -100,9 +100,9 @@ async function makeAction(label: string): Promise<string> {
 
 async function makeFilterGroup(label: string): Promise<string> {
   const id = await api.createRecord(ENTITY_SET.nodeFilterGroup, {
-    asx_name: `${runPrefix}${label}`,
-    "asx_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
-    asx_logicaloperator: 1,
+    mlc_name: `${runPrefix}${label}`,
+    "mlc_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
+    mlc_logicaloperator: 1,
   });
   created.push({ set: ENTITY_SET.nodeFilterGroup, id });
   return id;
@@ -110,10 +110,10 @@ async function makeFilterGroup(label: string): Promise<string> {
 
 async function makeFilterCriterion(label: string, filterGroupId: string): Promise<string> {
   const id = await api.createRecord(ENTITY_SET.nodeFilterCriterion, {
-    asx_name: `${runPrefix}${label}`,
-    "asx_filtergroup@odata.bind": `/${ENTITY_SET.nodeFilterGroup}(${filterGroupId})`,
-    asx_fieldname: "name",
-    asx_operator: "eq",
+    mlc_name: `${runPrefix}${label}`,
+    "mlc_filtergroup@odata.bind": `/${ENTITY_SET.nodeFilterGroup}(${filterGroupId})`,
+    mlc_fieldname: "name",
+    mlc_operator: "eq",
   });
   created.push({ set: ENTITY_SET.nodeFilterCriterion, id });
   return id;
@@ -121,23 +121,23 @@ async function makeFilterCriterion(label: string, filterGroupId: string): Promis
 
 // A dedicated Published On demand rule for the runRule bind check below: RuleRunPlugin resolves
 // the bound rule via OnDemandRules.Resolve (docs/Schema.md §2.13 Lifecycle) before allowing an
-// asx_rulerun create, so the shared ZZ_P2SEED_Rule (not On demand) can't stand in for it here.
+// mlc_rulerun create, so the shared ZZ_P2SEED_Rule (not On demand) can't stand in for it here.
 // Built via authorRule (ruleBehavior/authoring.ts), NOT hand-rolled records pushed into the
 // shared `created` array like the other make* helpers: a published rule's own children can't be
 // deleted directly ("Edit this rule's working draft in the Rule Builder", a 400 this file's plain
 // afterEach delete loop can't work around), so cleanup needs authorRule's own cleanup(), which
-// deletes the rule via asx_DeleteRule (a cascade over its owned graph) instead. Scoped to All
-// records (asx_ondemandscope=2) so creating the run below needs no record ids. Named
+// deletes the rule via mlc_DeleteRule (a cascade over its owned graph) instead. Scoped to All
+// records (mlc_ondemandscope=2) so creating the run below needs no record ids. Named
 // ZZ_RB_bindNav_runRule* (authorRule prefixes ZZ_RB_ automatically) so sweepRuleBehaviorOrphans
 // (ruleBehavior/sweep.ts, which every other live rule-behavior suite runs in its own beforeAll)
 // recovers this fixture's rule/group/condition/action if a run here is interrupted; the root
 // table-config node below shares that ZZ_RB_ prefix for the same reason (sweep.ts sweeps
-// asx_tableconfig by name prefix too).
+// mlc_tableconfig by name prefix too).
 async function makeOnDemandRule(): Promise<{ ruleId: string; cleanup: () => Promise<void> }> {
   const rootId = await api.createRecord(ENTITY_SET.tableConfig, {
-    asx_name: "ZZ_RB_bindNav_runRule_root",
-    asx_tablelogicalname: "sample_order",
-    asx_tableconfigtype: 1, // Root
+    mlc_name: "ZZ_RB_bindNav_runRule_root",
+    mlc_tablelogicalname: "sample_order",
+    mlc_tableconfigtype: 1, // Root
   });
   const rule = await authorRule({
     name: "bindNav_runRule", // -> ZZ_RB_bindNav_runRule
@@ -151,7 +151,7 @@ async function makeOnDemandRule(): Promise<{ ruleId: string; cleanup: () => Prom
   return {
     ruleId: rule.ruleId,
     cleanup: async () => {
-      await rule.cleanup(); // asx_DeleteRule cascade: the rule + its owned group/condition/action
+      await rule.cleanup(); // mlc_DeleteRule cascade: the rule + its owned group/condition/action
       await deleteDevRecord(ENTITY_SET.tableConfig, rootId).catch(() => {}); // not owned by the rule; shared models survive rule deletion
     },
   };
@@ -163,8 +163,8 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
       label: "groupRule",
       set: ENTITY_SET.group, navProp: BIND_NAV.groupRule,
       parentSet: ENTITY_SET.rule, parentId: ruleId,
-      lookupValueField: LOOKUP.ruleOfGroup, // "_asx_rule_value"
-      extra: { asx_logicaloperator: 1, asx_isexecutioncondition: false },
+      lookupValueField: LOOKUP.ruleOfGroup, // "_mlc_rule_value"
+      extra: { mlc_logicaloperator: 1, mlc_isexecutioncondition: false },
     }));
 
   it("groupParent binds a condition group to its parent group", () =>
@@ -172,10 +172,10 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
       label: "groupParent",
       set: ENTITY_SET.group, navProp: BIND_NAV.groupParent,
       parentSet: ENTITY_SET.group, parentId: groupId,
-      lookupValueField: LOOKUP.parentGroup, // "_asx_parentconditiongroup_value"
+      lookupValueField: LOOKUP.parentGroup, // "_mlc_parentconditiongroup_value"
       extra: {
-        "asx_rule@odata.bind": `/${ENTITY_SET.rule}(${ruleId})`,
-        asx_logicaloperator: 1, asx_isexecutioncondition: false,
+        "mlc_rule@odata.bind": `/${ENTITY_SET.rule}(${ruleId})`,
+        mlc_logicaloperator: 1, mlc_isexecutioncondition: false,
       },
     }));
 
@@ -184,10 +184,10 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
       label: "conditionGroup",
       set: ENTITY_SET.condition, navProp: BIND_NAV.conditionGroup,
       parentSet: ENTITY_SET.group, parentId: groupId,
-      lookupValueField: "_asx_conditiongroup_value",
+      lookupValueField: "_mlc_conditiongroup_value",
       extra: {
-        "asx_tableconfig@odata.bind": `/${ENTITY_SET.tableConfig}(${rootCfg})`,
-        asx_conditiontype: 1,
+        "mlc_tableconfig@odata.bind": `/${ENTITY_SET.tableConfig}(${rootCfg})`,
+        mlc_conditiontype: 1,
       },
     }));
 
@@ -196,23 +196,23 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
       label: "conditionTableConfig",
       set: ENTITY_SET.condition, navProp: BIND_NAV.conditionTableConfig,
       parentSet: ENTITY_SET.tableConfig, parentId: rootCfg,
-      lookupValueField: LOOKUP.conditionTableConfig, // "_asx_tableconfig_value"
+      lookupValueField: LOOKUP.conditionTableConfig, // "_mlc_tableconfig_value"
       extra: {
-        "asx_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
-        asx_conditiontype: 1,
+        "mlc_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
+        mlc_conditiontype: 1,
       },
     }));
 
   it("conditionValueNode binds a rule condition's FieldReference RHS node", () =>
     roundTrip({
       label: "conditionValueNode",
-      set: ENTITY_SET.condition, navProp: BIND_NAV.conditionValueNode, // PascalCase: asx_ComparisonValueNode
+      set: ENTITY_SET.condition, navProp: BIND_NAV.conditionValueNode, // PascalCase: mlc_ComparisonValueNode
       parentSet: ENTITY_SET.tableConfig, parentId: rootCfg,
-      lookupValueField: LOOKUP.comparisonValueNode, // "_asx_comparisonvaluenode_value"
+      lookupValueField: LOOKUP.comparisonValueNode, // "_mlc_comparisonvaluenode_value"
       extra: {
-        "asx_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
-        "asx_tableconfig@odata.bind": `/${ENTITY_SET.tableConfig}(${rootCfg})`,
-        asx_conditiontype: 1,
+        "mlc_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
+        "mlc_tableconfig@odata.bind": `/${ENTITY_SET.tableConfig}(${rootCfg})`,
+        mlc_conditiontype: 1,
       },
     }));
 
@@ -221,8 +221,8 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
       label: "actionRule",
       set: ENTITY_SET.action, navProp: BIND_NAV.actionRule,
       parentSet: ENTITY_SET.rule, parentId: ruleId,
-      lookupValueField: LOOKUP.ruleOfAction, // "_asx_rule_value"
-      extra: { asx_actiontype: 4 },
+      lookupValueField: LOOKUP.ruleOfAction, // "_mlc_rule_value"
+      extra: { mlc_actiontype: 4 },
     });
     await makeAlwaysTree(id);
   });
@@ -230,12 +230,12 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
   it("actionTargetNode binds a rule action's Update/Delete target node", async () => {
     const id = await roundTrip({
       label: "actionTargetNode",
-      set: ENTITY_SET.action, navProp: BIND_NAV.actionTargetNode, // PascalCase: asx_TargetNode
+      set: ENTITY_SET.action, navProp: BIND_NAV.actionTargetNode, // PascalCase: mlc_TargetNode
       parentSet: ENTITY_SET.tableConfig, parentId: rootCfg,
-      lookupValueField: LOOKUP.actionTargetNode, // "_asx_targetnode_value"
+      lookupValueField: LOOKUP.actionTargetNode, // "_mlc_targetnode_value"
       extra: {
-        "asx_rule@odata.bind": `/${ENTITY_SET.rule}(${ruleId})`,
-        asx_actiontype: 4,
+        "mlc_rule@odata.bind": `/${ENTITY_SET.rule}(${ruleId})`,
+        mlc_actiontype: 4,
       },
     });
     await makeAlwaysTree(id);
@@ -244,16 +244,16 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
   it("actionConditionGroupParent binds a Fires-when group to its parent group (and its action)", async () => {
     const actionId = await makeAction("actionConditionGroupParent_action");
     const parent = await api.retrieveMultipleRecords(ENTITY_SET.actionConditionGroup,
-      `?$filter=_asx_ruleaction_value eq ${actionId}&$select=asx_actionconditiongroupid`);
-    const parentId = parent.entities[0].asx_actionconditiongroupid as string;
+      `?$filter=_mlc_ruleaction_value eq ${actionId}&$select=mlc_actionconditiongroupid`);
+    const parentId = parent.entities[0].mlc_actionconditiongroupid as string;
     await roundTrip({
       label: "actionConditionGroupParent",
-      set: ENTITY_SET.actionConditionGroup, navProp: BIND_NAV.actionConditionGroupParent, // PascalCase: asx_ParentGroup
+      set: ENTITY_SET.actionConditionGroup, navProp: BIND_NAV.actionConditionGroupParent, // PascalCase: mlc_ParentGroup
       parentSet: ENTITY_SET.actionConditionGroup, parentId,
-      lookupValueField: "_asx_parentgroup_value",
+      lookupValueField: "_mlc_parentgroup_value",
       extra: {
-        [`${BIND_NAV.actionConditionGroupAction}@odata.bind`]: `/${ENTITY_SET.action}(${actionId})`, // PascalCase: asx_RuleAction
-        asx_logicaloperator: 1, asx_order: 1,
+        [`${BIND_NAV.actionConditionGroupAction}@odata.bind`]: `/${ENTITY_SET.action}(${actionId})`, // PascalCase: mlc_RuleAction
+        mlc_logicaloperator: 1, mlc_order: 1,
       },
     });
   });
@@ -261,32 +261,32 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
   it("actionConditionTestGroup and actionConditionTestOutcome bind a Fires-when test to its group and outcome", async () => {
     const actionId = await makeAction("actionConditionTest_action");
     const root = await api.retrieveMultipleRecords(ENTITY_SET.actionConditionGroup,
-      `?$filter=_asx_ruleaction_value eq ${actionId}&$select=asx_actionconditiongroupid`);
-    const groupOfAction = root.entities[0].asx_actionconditiongroupid as string;
+      `?$filter=_mlc_ruleaction_value eq ${actionId}&$select=mlc_actionconditiongroupid`);
+    const groupOfAction = root.entities[0].mlc_actionconditiongroupid as string;
     await roundTrip({
       label: "actionConditionTestGroup",
-      set: ENTITY_SET.actionConditionTest, navProp: BIND_NAV.actionConditionTestGroup, // PascalCase: asx_ActionConditionGroup
+      set: ENTITY_SET.actionConditionTest, navProp: BIND_NAV.actionConditionTestGroup, // PascalCase: mlc_ActionConditionGroup
       parentSet: ENTITY_SET.actionConditionGroup, parentId: groupOfAction,
-      lookupValueField: "_asx_actionconditiongroup_value",
+      lookupValueField: "_mlc_actionconditiongroup_value",
       extra: {
-        [`${BIND_NAV.actionConditionTestOutcome}@odata.bind`]: `/${ENTITY_SET.group}(${groupId})`, // PascalCase: asx_Outcome
-        asx_expected: true, asx_order: 1,
+        [`${BIND_NAV.actionConditionTestOutcome}@odata.bind`]: `/${ENTITY_SET.group}(${groupId})`, // PascalCase: mlc_Outcome
+        mlc_expected: true, mlc_order: 1,
       },
     });
     const testRows = await api.retrieveMultipleRecords(ENTITY_SET.actionConditionTest,
-      `?$filter=_asx_actionconditiongroup_value eq ${groupOfAction}&$select=_asx_outcome_value`);
-    expect(String(testRows.entities[0]._asx_outcome_value).toLowerCase()).toBe(groupId.toLowerCase());
+      `?$filter=_mlc_actionconditiongroup_value eq ${groupOfAction}&$select=_mlc_outcome_value`);
+    expect(String(testRows.entities[0]._mlc_outcome_value).toLowerCase()).toBe(groupId.toLowerCase());
   });
 
   it("the editor loads a Fires-when tree in one request (LOOKUP.acgRule filter, NAV.actionConditionGroupTests expand)", async () => {
     const actionId = await makeAction("firesWhenLoad_action");
     const root = await api.retrieveMultipleRecords(ENTITY_SET.actionConditionGroup,
-      `?$filter=_asx_ruleaction_value eq ${actionId}&$select=asx_actionconditiongroupid`);
-    const rootId = root.entities[0].asx_actionconditiongroupid as string;
+      `?$filter=_mlc_ruleaction_value eq ${actionId}&$select=mlc_actionconditiongroupid`);
+    const rootId = root.entities[0].mlc_actionconditiongroupid as string;
     const testId = await api.createRecord(ENTITY_SET.actionConditionTest, {
       [`${BIND_NAV.actionConditionTestGroup}@odata.bind`]: `/${ENTITY_SET.actionConditionGroup}(${rootId})`,
       [`${BIND_NAV.actionConditionTestOutcome}@odata.bind`]: `/${ENTITY_SET.group}(${groupId})`,
-      asx_expected: false, asx_order: 1,
+      mlc_expected: false, mlc_order: 1,
     });
     created.push({ set: ENTITY_SET.actionConditionTest, id: testId });
     // The editor's port takes logical names (Xrm.WebApi); the dev API takes entity set names.
@@ -308,10 +308,10 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
     const actionId = await makeAction("localizedMessageAction_action");
     await roundTrip({
       label: "localizedMessageAction",
-      set: ENTITY_SET.localizedMessage, navProp: BIND_NAV.localizedMessageAction, // PascalCase: asx_RuleAction
+      set: ENTITY_SET.localizedMessage, navProp: BIND_NAV.localizedMessageAction, // PascalCase: mlc_RuleAction
       parentSet: ENTITY_SET.action, parentId: actionId,
-      lookupValueField: "_asx_ruleaction_value",
-      extra: { asx_languagecode: 1033, asx_message: "test" },
+      lookupValueField: "_mlc_ruleaction_value",
+      extra: { mlc_languagecode: 1033, mlc_message: "test" },
     });
   });
 
@@ -320,29 +320,29 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
       label: "tableConfigParent",
       set: ENTITY_SET.tableConfig, navProp: BIND_NAV.tableConfigParent,
       parentSet: ENTITY_SET.tableConfig, parentId: rootCfg,
-      lookupValueField: LOOKUP.parentTableOfConfig, // "_asx_parenttable_value"
-      extra: { asx_tablelogicalname: "account", asx_tableconfigtype: 1 },
+      lookupValueField: LOOKUP.parentTableOfConfig, // "_mlc_parenttable_value"
+      extra: { mlc_tablelogicalname: "account", mlc_tableconfigtype: 1 },
     }));
 
   it("ruleRootTableConfig binds a rule to its root config", () =>
     roundTrip({
       label: "ruleRootTableConfig",
-      set: ENTITY_SET.rule, navProp: BIND_NAV.ruleRootTableConfig, // PascalCase: asx_RootTableConfig
+      set: ENTITY_SET.rule, navProp: BIND_NAV.ruleRootTableConfig, // PascalCase: mlc_RootTableConfig
       parentSet: ENTITY_SET.tableConfig, parentId: rootCfg,
-      lookupValueField: LOOKUP.ruleOfTableConfig, // "_asx_roottableconfig_value"
-      extra: { asx_tablelogicalname: "account" },
+      lookupValueField: LOOKUP.ruleOfTableConfig, // "_mlc_roottableconfig_value"
+      extra: { mlc_tablelogicalname: "account" },
     }));
 
   it("ruleRuleSet binds a rule to its rule set", async () => {
     // The rule set is created here (and deleted by the shared afterEach) so the check needs no seed.
-    const setId = await api.createRecord(ENTITY_SET.ruleSet, { asx_name: `${runPrefix}ruleRuleSet_set` });
+    const setId = await api.createRecord(ENTITY_SET.ruleSet, { mlc_name: `${runPrefix}ruleRuleSet_set` });
     created.push({ set: ENTITY_SET.ruleSet, id: setId });
     await roundTrip({
       label: "ruleRuleSet",
-      set: ENTITY_SET.rule, navProp: BIND_NAV.ruleRuleSet, // PascalCase: asx_RuleSet
+      set: ENTITY_SET.rule, navProp: BIND_NAV.ruleRuleSet, // PascalCase: mlc_RuleSet
       parentSet: ENTITY_SET.ruleSet, parentId: setId,
-      lookupValueField: LOOKUP.ruleSetOfRule, // "_asx_ruleset_value"
-      extra: { asx_tablelogicalname: "account" },
+      lookupValueField: LOOKUP.ruleSetOfRule, // "_mlc_ruleset_value"
+      extra: { mlc_tablelogicalname: "account" },
     });
   });
 
@@ -350,12 +350,12 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
     const condId = await makeCondition("filterGroupCondition_condition");
     await roundTrip({
       label: "filterGroupCondition",
-      set: ENTITY_SET.nodeFilterGroup, navProp: BIND_NAV.filterGroupCondition, // PascalCase: asx_RuleCondition
+      set: ENTITY_SET.nodeFilterGroup, navProp: BIND_NAV.filterGroupCondition, // PascalCase: mlc_RuleCondition
       parentSet: ENTITY_SET.condition, parentId: condId,
-      lookupValueField: LOOKUP.filterGroupCondition, // "_asx_rulecondition_value"
+      lookupValueField: LOOKUP.filterGroupCondition, // "_mlc_rulecondition_value"
       extra: {
-        "asx_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
-        asx_logicaloperator: 1,
+        "mlc_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
+        mlc_logicaloperator: 1,
       },
     });
   });
@@ -365,8 +365,8 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
       label: "filterGroupConditionGroup",
       set: ENTITY_SET.nodeFilterGroup, navProp: BIND_NAV.filterGroupConditionGroup,
       parentSet: ENTITY_SET.group, parentId: groupId,
-      lookupValueField: "_asx_conditiongroup_value",
-      extra: { asx_logicaloperator: 1 },
+      lookupValueField: "_mlc_conditiongroup_value",
+      extra: { mlc_logicaloperator: 1 },
     }));
 
   it("filterGroupTargetNode binds a node filter group to its targeted node", () =>
@@ -374,10 +374,10 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
       label: "filterGroupTargetNode",
       set: ENTITY_SET.nodeFilterGroup, navProp: BIND_NAV.filterGroupTargetNode,
       parentSet: ENTITY_SET.tableConfig, parentId: rootCfg,
-      lookupValueField: LOOKUP.filterGroupTargetNode, // "_asx_tableconfignode_value"
+      lookupValueField: LOOKUP.filterGroupTargetNode, // "_mlc_tableconfignode_value"
       extra: {
-        "asx_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
-        asx_logicaloperator: 1,
+        "mlc_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
+        mlc_logicaloperator: 1,
       },
     }));
 
@@ -387,10 +387,10 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
       label: "filterGroupParent",
       set: ENTITY_SET.nodeFilterGroup, navProp: BIND_NAV.filterGroupParent,
       parentSet: ENTITY_SET.nodeFilterGroup, parentId: parentFilterGroup,
-      lookupValueField: LOOKUP.filterParentGroup, // "_asx_parentfiltergroup_value"
+      lookupValueField: LOOKUP.filterParentGroup, // "_mlc_parentfiltergroup_value"
       extra: {
-        "asx_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
-        asx_logicaloperator: 1,
+        "mlc_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
+        mlc_logicaloperator: 1,
       },
     });
   });
@@ -401,8 +401,8 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
       label: "filterCriterionGroup",
       set: ENTITY_SET.nodeFilterCriterion, navProp: BIND_NAV.filterCriterionGroup,
       parentSet: ENTITY_SET.nodeFilterGroup, parentId: filterGroup,
-      lookupValueField: LOOKUP.filterGroupOfCriterion, // "_asx_filtergroup_value"
-      extra: { asx_fieldname: "name", asx_operator: "eq" },
+      lookupValueField: LOOKUP.filterGroupOfCriterion, // "_mlc_filtergroup_value"
+      extra: { mlc_fieldname: "name", mlc_operator: "eq" },
     });
   });
 
@@ -410,12 +410,12 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
     const filterGroup = await makeFilterGroup("filterCriterionValueNode_group");
     await roundTrip({
       label: "filterCriterionValueNode",
-      set: ENTITY_SET.nodeFilterCriterion, navProp: BIND_NAV.filterCriterionValueNode, // PascalCase: asx_ComparisonValueNode
+      set: ENTITY_SET.nodeFilterCriterion, navProp: BIND_NAV.filterCriterionValueNode, // PascalCase: mlc_ComparisonValueNode
       parentSet: ENTITY_SET.tableConfig, parentId: rootCfg,
-      lookupValueField: LOOKUP.filterCriterionValueNode, // "_asx_comparisonvaluenode_value"
+      lookupValueField: LOOKUP.filterCriterionValueNode, // "_mlc_comparisonvaluenode_value"
       extra: {
-        "asx_filtergroup@odata.bind": `/${ENTITY_SET.nodeFilterGroup}(${filterGroup})`,
-        asx_fieldname: "name", asx_operator: "eq",
+        "mlc_filtergroup@odata.bind": `/${ENTITY_SET.nodeFilterGroup}(${filterGroup})`,
+        mlc_fieldname: "name", mlc_operator: "eq",
       },
     });
   });
@@ -426,10 +426,10 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
       label: "filterCriterionCollectionNode",
       set: ENTITY_SET.nodeFilterCriterion, navProp: BIND_NAV.filterCriterionCollectionNode,
       parentSet: ENTITY_SET.tableConfig, parentId: rootCfg,
-      lookupValueField: LOOKUP.filterCriterionCollectionNode, // "_asx_collectionnode_value"
+      lookupValueField: LOOKUP.filterCriterionCollectionNode, // "_mlc_collectionnode_value"
       extra: {
-        "asx_filtergroup@odata.bind": `/${ENTITY_SET.nodeFilterGroup}(${filterGroup})`,
-        asx_fieldname: "name", asx_operator: "eq",
+        "mlc_filtergroup@odata.bind": `/${ENTITY_SET.nodeFilterGroup}(${filterGroup})`,
+        mlc_fieldname: "name", mlc_operator: "eq",
       },
     });
   });
@@ -441,10 +441,10 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
       label: "filterGroupOwningCriterion",
       set: ENTITY_SET.nodeFilterGroup, navProp: BIND_NAV.filterGroupOwningCriterion,
       parentSet: ENTITY_SET.nodeFilterCriterion, parentId: criterion,
-      lookupValueField: LOOKUP.filterGroupOwningCriterion, // "_asx_owningcriterion_value"
+      lookupValueField: LOOKUP.filterGroupOwningCriterion, // "_mlc_owningcriterion_value"
       extra: {
-        "asx_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
-        asx_logicaloperator: 1,
+        "mlc_conditiongroup@odata.bind": `/${ENTITY_SET.group}(${groupId})`,
+        mlc_logicaloperator: 1,
       },
     });
   });
@@ -452,14 +452,14 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
   it("runRule binds a rule run to its rule", async () => {
     const fixture = await makeOnDemandRule();
     try {
-      // roundTrip creates the asx_rulerun (tracked in `created`, deleted by the shared afterEach —
+      // roundTrip creates the mlc_rulerun (tracked in `created`, deleted by the shared afterEach —
       // a Rule Run isn't an owned-graph child of the rule, so a plain DELETE works), reads back
-      // _asx_rule_value, and asserts it resolved to the rule id.
+      // _mlc_rule_value, and asserts it resolved to the rule id.
       await roundTrip({
         label: "runRule",
-        set: ENTITY_SET.ruleRun, navProp: BIND_NAV.runRule, // PascalCase: asx_Rule
+        set: ENTITY_SET.ruleRun, navProp: BIND_NAV.runRule, // PascalCase: mlc_Rule
         parentSet: ENTITY_SET.rule, parentId: fixture.ruleId,
-        lookupValueField: LOOKUP.ruleOfRun, // "_asx_rule_value"
+        lookupValueField: LOOKUP.ruleOfRun, // "_mlc_rule_value"
       });
     } finally {
       await fixture.cleanup();
@@ -471,15 +471,15 @@ describe("BIND_NAV @odata.bind round-trips against DEV", () => {
     // (RuleSchedulePlugin.IsRunnable) — the same fixture shape runRule needs above.
     const fixture = await makeOnDemandRule();
     try {
-      // roundTrip creates the asx_ruleschedule (tracked in `created`, deleted by the shared
+      // roundTrip creates the mlc_ruleschedule (tracked in `created`, deleted by the shared
       // afterEach — like a Rule Run, a schedule isn't an owned-graph child of the rule, so a
-      // plain DELETE works), reads back _asx_rule_value, and asserts it resolved to the rule id.
+      // plain DELETE works), reads back _mlc_rule_value, and asserts it resolved to the rule id.
       await roundTrip({
         label: "scheduleRule",
-        set: ENTITY_SET.ruleSchedule, navProp: BIND_NAV.scheduleRule, // PascalCase: asx_Rule
+        set: ENTITY_SET.ruleSchedule, navProp: BIND_NAV.scheduleRule, // PascalCase: mlc_Rule
         parentSet: ENTITY_SET.rule, parentId: fixture.ruleId,
-        lookupValueField: LOOKUP.ruleOfSchedule, // "_asx_rule_value"
-        extra: { asx_on: true, asx_pattern: 1, asx_every: 15 }, // EveryMinutes: valid without a time of day
+        lookupValueField: LOOKUP.ruleOfSchedule, // "_mlc_rule_value"
+        extra: { mlc_on: true, mlc_pattern: 1, mlc_every: 15 }, // EveryMinutes: valid without a time of day
       });
     } finally {
       await fixture.cleanup();

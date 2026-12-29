@@ -25,8 +25,8 @@ export function resolveRoute(search: string): Route {
   }
 
   const typename = (p.get("typename") ?? p.get("entityname") ?? "").toLowerCase();
-  if (typename === "asx_rule") return { view: "rule", id };
-  if (typename === "asx_tableconfig") return { view: "tableconfig", id };
+  if (typename === "mlc_rule") return { view: "rule", id };
+  if (typename === "mlc_tableconfig") return { view: "tableconfig", id };
 
   return { view: "hub", id: null };
 }

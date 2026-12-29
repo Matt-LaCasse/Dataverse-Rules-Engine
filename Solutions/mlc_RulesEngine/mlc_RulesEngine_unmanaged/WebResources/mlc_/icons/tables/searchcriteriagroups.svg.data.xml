@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{748deb19-9189-5148-9d03-5e8eb6d49e5c}</WebResourceId>
+  <Name>mlc_/icons/tables/searchcriteriagroups.svg</Name>
+  <DisplayName>search-criteria-groups.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_iconstablessearchcriteriagroupssvg748DEB19-9189-5148-9D03-5E8EB6D49E5C</FileName>
+</WebResource>

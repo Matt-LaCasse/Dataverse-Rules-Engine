@@ -1,4 +1,4 @@
-// Generates client/dist/asx_editor.css, the font and boot-shell web resource.
+// Generates client/dist/mlc_editor.css, the font and boot-shell web resource.
 //
 // Dataverse's webresourcetype enum has no font type and .woff2 is not an allowed
 // extension, so the font cannot ship as its own web resource. It is base64-embedded
@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FONT = join(here, "..", "node_modules", "@fontsource-variable", "manrope", "files", "manrope-latin-wght-normal.woff2");
-const OUT = join(here, "..", "dist", "asx_editor.css");
+const OUT = join(here, "..", "dist", "mlc_editor.css");
 
 const FONT_STACK = "'Manrope', 'Segoe UI', system-ui, sans-serif";
 
@@ -42,7 +42,7 @@ html, body {
 #root {
   min-height: 100vh;
 }
-.asx-boot {
+.mlc-boot {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -53,17 +53,17 @@ html, body {
   font-weight: 500;
   color: #565b6b;
 }
-.asx-boot-spinner {
+.mlc-boot-spinner {
   width: 26px;
   height: 26px;
   border: 2.5px solid #dcd9f6;
   border-top-color: #6462e8;
   border-radius: 999px;
-  animation: asx-spin .8s linear infinite;
+  animation: mlc-spin .8s linear infinite;
 }
-@keyframes asx-spin { to { transform: rotate(360deg); } }
+@keyframes mlc-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .asx-boot-spinner { animation-duration: 2.4s; }
+  .mlc-boot-spinner { animation-duration: 2.4s; }
 }
 `;
 }

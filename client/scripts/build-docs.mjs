@@ -23,7 +23,7 @@ for (const file of walk(WEB)) {
   const { meta, body } = parseFrontMatter(text);
   let html = rewriteImages(wrapFigures(renderBody(body), screenshotCaptions(text)));
   // fail on missing referenced image
-  for (const ref of [...html.matchAll(/src="asx_\/docs\/images\/([^"]+)"/g)]) {
+  for (const ref of [...html.matchAll(/src="mlc_\/docs\/images\/([^"]+)"/g)]) {
     if (!existsSync(join(IMAGES, ref[1]))) throw new Error(`${meta.slug}: missing image ${ref[1]}`);
   }
   pages.push({ meta, html });

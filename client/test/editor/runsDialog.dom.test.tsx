@@ -25,28 +25,28 @@ function fakeApi(entities: any[], over: Partial<WebApiPort> = {}): WebApiPort & 
 
 // Running, last reported a page 10 minutes before NOW: stale, so Paused with Resume.
 const staleRow = {
-  asx_rulerunid: "run-stale", asx_status: 2, asx_evaluated: 10, asx_changed: 3, asx_blocked: 0, asx_failed: 0, asx_skipped: 2,
-  asx_startedon: "2026-09-28T11:00:00Z", asx_lastpageon: "2026-09-28T11:50:00Z", asx_finishedon: null,
-  asx_failures: null, [`_ownerid_value${FV}`]: "A. Chen",
+  mlc_rulerunid: "run-stale", mlc_status: 2, mlc_evaluated: 10, mlc_changed: 3, mlc_blocked: 0, mlc_failed: 0, mlc_skipped: 2,
+  mlc_startedon: "2026-09-28T11:00:00Z", mlc_lastpageon: "2026-09-28T11:50:00Z", mlc_finishedon: null,
+  mlc_failures: null, [`_ownerid_value${FV}`]: "A. Chen",
 };
 // Running, last reported a page 30 seconds before NOW: fresh, no Resume.
 const freshRow = {
-  asx_rulerunid: "run-fresh", asx_status: 2, asx_evaluated: 4, asx_changed: 1, asx_blocked: 0, asx_failed: 0, asx_skipped: 1,
-  asx_startedon: "2026-09-28T11:58:00Z", asx_lastpageon: "2026-09-28T11:59:30Z", asx_finishedon: null,
-  asx_failures: null, [`_ownerid_value${FV}`]: "A. Chen",
+  mlc_rulerunid: "run-fresh", mlc_status: 2, mlc_evaluated: 4, mlc_changed: 1, mlc_blocked: 0, mlc_failed: 0, mlc_skipped: 1,
+  mlc_startedon: "2026-09-28T11:58:00Z", mlc_lastpageon: "2026-09-28T11:59:30Z", mlc_finishedon: null,
+  mlc_failures: null, [`_ownerid_value${FV}`]: "A. Chen",
 };
 const failedRow = {
-  asx_rulerunid: "run-failed", asx_status: 4, asx_evaluated: 8, asx_changed: 2, asx_blocked: 1, asx_failed: 1, asx_skipped: 0,
-  asx_startedon: "2026-09-28T10:00:00Z", asx_lastpageon: "2026-09-28T10:05:00Z", asx_finishedon: "2026-09-28T10:05:00Z",
-  asx_failures: JSON.stringify([{ recordId: "11111111-1111-1111-1111-111111111111", kind: "Failed", message: "Access denied" }]),
+  mlc_rulerunid: "run-failed", mlc_status: 4, mlc_evaluated: 8, mlc_changed: 2, mlc_blocked: 1, mlc_failed: 1, mlc_skipped: 0,
+  mlc_startedon: "2026-09-28T10:00:00Z", mlc_lastpageon: "2026-09-28T10:05:00Z", mlc_finishedon: "2026-09-28T10:05:00Z",
+  mlc_failures: JSON.stringify([{ recordId: "11111111-1111-1111-1111-111111111111", kind: "Failed", message: "Access denied" }]),
   [`_ownerid_value${FV}`]: "B. Diaz",
 };
 
 // Queued, started 5 minutes before NOW and never reported a page: stale, Resume shows.
 const staleQueuedRow = {
-  asx_rulerunid: "run-queued", asx_status: 1, asx_evaluated: 0, asx_changed: 0, asx_blocked: 0, asx_failed: 0, asx_skipped: 0,
-  asx_startedon: "2026-09-28T11:55:00Z", asx_lastpageon: null, asx_finishedon: null,
-  asx_failures: null, [`_ownerid_value${FV}`]: "A. Chen",
+  mlc_rulerunid: "run-queued", mlc_status: 1, mlc_evaluated: 0, mlc_changed: 0, mlc_blocked: 0, mlc_failed: 0, mlc_skipped: 0,
+  mlc_startedon: "2026-09-28T11:55:00Z", mlc_lastpageon: null, mlc_finishedon: null,
+  mlc_failures: null, [`_ownerid_value${FV}`]: "A. Chen",
 };
 
 describe("RunsDialog", () => {
@@ -54,8 +54,8 @@ describe("RunsDialog", () => {
   afterEach(() => { vi.useRealTimers(); });
 
   it("is titled Runs · {rule} and renders rows with their counts and who started them", async () => {
-    // Xrm.WebApi.retrieveMultipleRecords needs the table's LOGICAL name (asx_rulerun), not
-    // the entity set name (asx_ruleruns): the fake accepts either, which hid this bug.
+    // Xrm.WebApi.retrieveMultipleRecords needs the table's LOGICAL name (mlc_rulerun), not
+    // the entity set name (mlc_ruleruns): the fake accepts either, which hid this bug.
     const retrieveMultipleRecords = vi.fn(async () => ({ entities: [staleRow, freshRow] }));
     renderWithFluent(
       <RunsDialog open api={fakeApi([staleRow, freshRow], { retrieveMultipleRecords })} ruleId="rule1" ruleName="Credit check" table="account" onClose={vi.fn()} />,
@@ -65,7 +65,7 @@ describe("RunsDialog", () => {
     expect(screen.getByText("Paused")).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "10" })).toBeInTheDocument(); // staleRow checked
     expect(screen.getAllByText(/· A\. Chen/)).toHaveLength(2);
-    expect(retrieveMultipleRecords).toHaveBeenCalledWith("asx_rulerun", expect.any(String));
+    expect(retrieveMultipleRecords).toHaveBeenCalledWith("mlc_rulerun", expect.any(String));
   });
 
   it("marks the schedule's run as Scheduled", async () => {
@@ -142,7 +142,7 @@ describe("RunsDialog", () => {
 
   it("Stop sets the run to Cancelled and reloads the list", async () => {
     const updateRecord = vi.fn(async () => {});
-    const loads: any[][] = [[freshRow], [{ ...freshRow, asx_status: 6 }]];
+    const loads: any[][] = [[freshRow], [{ ...freshRow, mlc_status: 6 }]];
     const retrieveMultipleRecords = vi.fn(async () => ({ entities: loads.shift() ?? [] }));
     renderWithFluent(
       <RunsDialog open api={fakeApi([], { updateRecord, retrieveMultipleRecords })} ruleId="rule1" ruleName="Credit check" table="account" onClose={vi.fn()} />,
@@ -152,7 +152,7 @@ describe("RunsDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Stop" }));
 
     await waitFor(() => expect(screen.getByText("Cancelled")).toBeInTheDocument());
-    expect(updateRecord).toHaveBeenCalledWith("asx_ruleruns", "run-fresh", { asx_status: 6 });
+    expect(updateRecord).toHaveBeenCalledWith("mlc_ruleruns", "run-fresh", { mlc_status: 6 });
     expect(retrieveMultipleRecords).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole("button", { name: "Stop" })).not.toBeInTheDocument();
   });

@@ -36,9 +36,9 @@
     <File Path="client/test/authoring/handlers.test.ts" />
     <File Path="client/test/authoring/visibility.test.ts" />
   </Folder>
-  <Project Path="Ascentix.RulesEngine.Core/Ascentix.RulesEngine.Core.csproj" Id="e864a4cf-c1f6-4d36-b2e1-3688d855b30c" />
-  <Project Path="Ascentix.RulesEngine.Plugin/Ascentix.RulesEngine.Plugin.csproj" Id="8a3d2d44-e35c-4e94-b9cb-aef8f2243a74" />
-  <Project Path="tests/Ascentix.RulesEngine.Tests/Ascentix.RulesEngine.Tests.csproj" Id="f7a91c3d-2e84-4b16-9d05-6c8af1e3b240" />
+  <Project Path="MLC.RulesEngine.Core/MLC.RulesEngine.Core.csproj" Id="e864a4cf-c1f6-4d36-b2e1-3688d855b30c" />
+  <Project Path="MLC.RulesEngine.Plugin/MLC.RulesEngine.Plugin.csproj" Id="8a3d2d44-e35c-4e94-b9cb-aef8f2243a74" />
+  <Project Path="tests/MLC.RulesEngine.Tests/MLC.RulesEngine.Tests.csproj" Id="f7a91c3d-2e84-4b16-9d05-6c8af1e3b240" />
   <Properties Name="CRMSolutionProperties">
     <Property Name="SolutionIsBoundToCRM" Value="True" />
   </Properties>

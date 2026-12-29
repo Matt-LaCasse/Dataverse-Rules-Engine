@@ -30,10 +30,10 @@ export function readSpCreds(): { clientId: string; secret: string; tenantId: str
   return orgCreds("sp");
 }
 
-// Author-only SP creds (AUTHOR_SP_*): an application user holding ONLY the Rules Engine Author
+// Author-only SP creds (AUTHOR_SP_*): an application user holding ONLY the MLC Rules Engine Author
 // role, deliberately zero privileges on the escalation-target business tables; that asymmetry
 // is the escalationGuard fixture. Provision it as an application user in the target org, assign
-// it the solution-shipped "Rules Engine Author" role, and grant it nothing else.
+// it the solution-shipped "MLC Rules Engine Author" role, and grant it nothing else.
 export function readAuthorSpCreds(): { clientId: string; secret: string; tenantId: string } {
   return orgCreds("authorSp");
 }

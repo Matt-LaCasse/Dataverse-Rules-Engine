@@ -192,7 +192,7 @@ describe("Block enforcement — RowCount over a child collection (docs/guide/02-
     // channels.md), so leaving On Create off is itself a fully documented, ordinary authoring
     // choice, not an invented enforcement semantics. The create-time question is instead probed
     // through the one mechanism the docs DO fully specify for a non-enforcing look at what a rule
-    // would do: `asx_RunRules` (docs/guide/04-developer-reference/02-custom-apis.md, docs/
+    // would do: `mlc_RunRules` (docs/guide/04-developer-reference/02-custom-apis.md, docs/
     // website/01-getting-started/03-how-rules-run.md "Manual / on-demand", "never blocks... every
     // fired action... is reported back to the caller as data instead").
     const r = await authorRule({

@@ -1,11 +1,11 @@
 /**
- * Ascentix v2 design tokens: color, the Fluent brand ramp/theme, and the
+ * MLC v2 design tokens: color, the Fluent brand ramp/theme, and the
  * rule-editor zone map. The single source for all of it: no hex literal may
  * appear anywhere else under src/editor/ui, enforced by tokens.guard.test.ts.
  *
  * Every color value is verified by test/editor/tokens.contrast.test.ts.
  *
- * The values are the Ascentix v2 palette (brand, neutral, editor-zone and
+ * The values are the product palette (brand, neutral, editor-zone and
  * intent colors), each annotated below with the role it serves and, where it
  * carries text or state, the contrast ratio it was chosen to meet.
  */
@@ -159,7 +159,7 @@ export const brandRamp: BrandVariants = {
 };
 
 /** The one theme. Applied by AppProvider; never use webLightTheme directly. */
-export const ascentixTheme: Theme = {
+export const appTheme: Theme = {
   ...createLightTheme(brandRamp),
   fontFamilyBase: FONT_STACK,
 };

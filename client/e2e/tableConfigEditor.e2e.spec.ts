@@ -44,29 +44,29 @@ test("rename config, add child node via Add related, save; in-use node delete is
     // API-verify persistence: one child node, correct type + link field, renamed root.
     const children = await api.retrieveMultipleRecords(
       ENTITY_SET.tableConfig,
-      `?$filter=${LOOKUP.parentTableOfConfig} eq ${cfg.id}&$select=asx_tableconfigid,asx_name,asx_tableconfigtype,asx_childlinkfield`,
+      `?$filter=${LOOKUP.parentTableOfConfig} eq ${cfg.id}&$select=mlc_tableconfigid,mlc_name,mlc_tableconfigtype,mlc_childlinkfield`,
     );
     expect(children.entities.length).toBe(1);
-    expect(children.entities[0].asx_tableconfigtype).toBe(3);
-    expect(children.entities[0].asx_childlinkfield).toBe("sample_orderid");
-    expect(children.entities[0].asx_name).toBe("ZZ_RB_tcui_line");
+    expect(children.entities[0].mlc_tableconfigtype).toBe(3);
+    expect(children.entities[0].mlc_childlinkfield).toBe("sample_orderid");
+    expect(children.entities[0].mlc_name).toBe("ZZ_RB_tcui_line");
     const root = await api.retrieveMultipleRecords(
-      ENTITY_SET.tableConfig, `?$filter=asx_tableconfigid eq ${cfg.id}&$select=asx_name`,
+      ENTITY_SET.tableConfig, `?$filter=mlc_tableconfigid eq ${cfg.id}&$select=mlc_name`,
     );
-    expect(root.entities[0].asx_name).toBe("ZZ_RB_tcui_cfg renamed");
+    expect(root.entities[0].mlc_name).toBe("ZZ_RB_tcui_cfg renamed");
 
     // Make the guard bite: a rule with a condition bound to the child node, then Reload.
-    const childId = children.entities[0].asx_tableconfigid as string;
+    const childId = children.entities[0].mlc_tableconfigid as string;
     guardRuleId = await api.createRecord(ENTITY_SET.rule, {
-      asx_name: "ZZ_RB_tcui_guard_rule", asx_tablelogicalname: "sample_order", asx_triggers: "3",
+      mlc_name: "ZZ_RB_tcui_guard_rule", mlc_tablelogicalname: "sample_order", mlc_triggers: "3",
       [`${BIND_NAV.ruleRootTableConfig}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${cfg.id})`,
     });
     const groupId = await api.createRecord(ENTITY_SET.group, {
-      asx_name: "ZZ_RB_tcui_guard_g", asx_logicaloperator: 1, asx_isexecutioncondition: false,
+      mlc_name: "ZZ_RB_tcui_guard_g", mlc_logicaloperator: 1, mlc_isexecutioncondition: false,
       [`${BIND_NAV.groupRule}@odata.bind`]: `/${ENTITY_SET.rule}(${guardRuleId})`,
     });
     await api.createRecord(ENTITY_SET.condition, {
-      asx_name: "ZZ_RB_tcui_guard_c", asx_conditiontype: 2, asx_minexpectedrows: 1, asx_comparisonvaluesource: 1,
+      mlc_name: "ZZ_RB_tcui_guard_c", mlc_conditiontype: 2, mlc_minexpectedrows: 1, mlc_comparisonvaluesource: 1,
       [`${BIND_NAV.conditionGroup}@odata.bind`]: `/${ENTITY_SET.group}(${groupId})`,
       [`${BIND_NAV.conditionTableConfig}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${childId})`,
     });

@@ -15,7 +15,7 @@ import { drainCleanups } from "./ruleBehavior/cleanups";
 // is proven by exclusion: the Standard caller is NOT blocked.
 //
 // Oracle: real Block enforcement (throw 400 + rollback / success). Rule = Block OnNoMatch,
-// sample_ordertotal <= 100; a violating order has total 150. asx_channels gates the caller's channel.
+// sample_ordertotal <= 100; a violating order has total 150. mlc_channels gates the caller's channel.
 
 const userApi = createDevApi(); // az user token, Standard
 let spApi: ReturnType<typeof createDevApi>; // SP app-user token, Standard (the canonical "integration" caller)

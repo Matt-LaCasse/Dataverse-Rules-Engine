@@ -5,7 +5,7 @@
 //   const org = devOrg("user");            // az user (or the injected DATAVERSE_TOKEN)
 //   const org = devOrg("authorSp");        // Author-only application user
 //   await org.api.createRecord(...)        // EditorApi-compatible
-//   await org.request("POST", "asx_SyncSteps", { Mode: "Sync" })   // raw, never throws
+//   await org.request("POST", "mlc_SyncSteps", { Mode: "Sync" })   // raw, never throws
 //   await org.runRules("sample_order", { recordId, includeDiagnostics: true })
 //
 // devApi.ts / devEnv.ts / devToken.ts / spToken.ts remain as thin adapters over this module so

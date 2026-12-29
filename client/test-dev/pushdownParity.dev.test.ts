@@ -23,7 +23,7 @@ import { eventually } from "./ruleBehavior/settle";
 // Booleans/picklists push as integer literals, covered by the Integer shapes by equivalence.
 //
 // Oracle: rules are Manual-trigger only (no enforcement steps registered, so no step-cache
-// settle concerns), evaluated in ONE asx_RunRules report-only call; fired Blocks are matched
+// settle concerns), evaluated in ONE mlc_RunRules report-only call; fired Blocks are matched
 // by unique message tokens.
 
 type Criterion = { fieldName: string; operator: string; value?: string; valueSource?: number };

@@ -72,13 +72,13 @@ Duplicating a published rule copies its active definition and model into a new
 unpublished rule owned by the caller. Rule deletion removes its working copy,
 owned child rows, and revision history in the server transaction.
 
-Rule Builder deletion calls `asx_DeleteRule` with a string `RuleId`. This synchronous
+Rule Builder deletion calls `mlc_DeleteRule` with a string `RuleId`. This synchronous
 Custom API requires the platform rule Delete privilege and removes the working copy, owned children, revision history, and
 unused private models before issuing the final rule Delete. Shared models remain.
 Deleting a working draft alone preserves its published original. An already absent
 rule is a successful no-op. Any failure rolls back the transaction.
 
-Native `DELETE asx_rules(id)` is also supported, including the standard Dataverse
+Native `DELETE mlc_rules(id)` is also supported, including the standard Dataverse
 Rules grid. PreValidation captures ownership without writing anything. PreOperation
 removes owned children and the working copy. PostOperation removes revision
 history and unused private models after the header is gone. All writes occur in the
@@ -102,7 +102,7 @@ scripts locally against the configured DEV environment, with a token obtained th
 
 1. Rebuild the plugin in Release with `-t:Rebuild /p:SigningKeyFile=<release-key-path>`. Confirm
    the assembly public-key token matches the registered release identity
-   `67f2dcfd2e8488af`; the development key cannot replace that assembly.
+   `afa001a03347422c`; the development key cannot replace that assembly.
 2. Run `Configure-RuleAuthoring.ps1 -Phase Schema`, `Deploy-PluginAssembly.ps1`, then
    `Configure-RuleAuthoring.ps1 -Phase Register`.
 3. Build the client and use `Deploy-WebResources.ps1` to publish the changed resources.

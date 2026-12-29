@@ -76,7 +76,7 @@ describe("HelpApp", () => {
     const link = screen.getByRole("link", { name: "Report a problem" });
     expect(link).toHaveAttribute(
       "href",
-      "https://github.com/ascentix-software/Ascentix-Rules-Engine/issues",
+      "https://github.com/Matt-LaCasse/Rules-Engine/issues",
     );
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
@@ -90,7 +90,7 @@ describe("HelpApp", () => {
     // selected page (selection is independent of the nav filter), so
     // "Core concepts" legitimately still appears there.
     // The page list itself: the Contents toggle above it names the current page.
-    const nav = within(document.getElementById("asx-doc-contents")!);
+    const nav = within(document.getElementById("mlc-doc-contents")!);
     expect(nav.getByText("Building conditions")).toBeInTheDocument();
     expect(nav.queryByText("Building actions")).not.toBeInTheDocument();
     expect(nav.queryByText("Core concepts")).not.toBeInTheDocument();
@@ -108,7 +108,7 @@ describe("HelpApp", () => {
   it("folds the contents behind a toggle that names the current page", () => {
     render(<HelpApp getClientUrl={() => ""} />);
     // At desktop width the toggle is display:none (it shows below 860px), so find it by what it controls.
-    const toggle = document.querySelector<HTMLButtonElement>('[aria-controls="asx-doc-contents"]')!;
+    const toggle = document.querySelector<HTMLButtonElement>('[aria-controls="mlc-doc-contents"]')!;
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).toHaveTextContent("Core concepts");
     fireEvent.click(toggle);
@@ -119,7 +119,7 @@ describe("HelpApp", () => {
 describe("pageHtml", () => {
   it("resolves screenshot paths and makes each figure's screenshot open full size", async () => {
     const { pageHtml } = await import("../../src/editor/help/DocPage");
-    const out = pageHtml('<figure class="doc-figure"><img src="asx_/docs/images/a.png" alt="A"><figcaption>Cap</figcaption></figure>', "https://org/WebResources/");
-    expect(out).toBe('<figure class="doc-figure"><button type="button" class="doc-zoom" aria-label="Show this screenshot full size"><img src="https://org/WebResources/asx_/docs/images/a.png" alt="A"></button><figcaption>Cap</figcaption></figure>');
+    const out = pageHtml('<figure class="doc-figure"><img src="mlc_/docs/images/a.png" alt="A"><figcaption>Cap</figcaption></figure>', "https://org/WebResources/");
+    expect(out).toBe('<figure class="doc-figure"><button type="button" class="doc-zoom" aria-label="Show this screenshot full size"><img src="https://org/WebResources/mlc_/docs/images/a.png" alt="A"></button><figcaption>Cap</figcaption></figure>');
   });
 });

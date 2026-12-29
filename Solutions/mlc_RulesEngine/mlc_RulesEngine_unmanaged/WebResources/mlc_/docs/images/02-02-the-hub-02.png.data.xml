@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{1eec3643-27a4-5e75-a3f8-4bd52102a06a}</WebResourceId>
+  <Name>mlc_/docs/images/02-02-the-hub-02.png</Name>
+  <DisplayName>Rules Engine docs: 02-02-the-hub-02.png</DisplayName>
+  <WebResourceType>5</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_docsimages02-02-the-hub-02png1EEC3643-27A4-5E75-A3F8-4BD52102A06A</FileName>
+</WebResource>

@@ -6,11 +6,11 @@ import { newTempId } from "../model/ids";
 import type { RuleSchedule } from "./scheduleModel";
 
 const SCHEDULE_SELECT =
-  "asx_rulescheduleid,asx_on,asx_pattern,asx_every,asx_timeofday,asx_daysofweek,asx_dayofmonth," +
-  "asx_nextrunon,asx_lastrunon,_asx_lastrun_value,asx_lastoutcome";
+  "mlc_rulescheduleid,mlc_on,mlc_pattern,mlc_every,mlc_timeofday,mlc_daysofweek,mlc_dayofmonth," +
+  "mlc_nextrunon,mlc_lastrunon,_mlc_lastrun_value,mlc_lastoutcome";
 
 /** Loads the (at most one) schedule row for a rule. `ruleId` is the ACTIVE/published rule id
- *  (the same id Run now/Runs use), never a draft's own id: asx_ruleschedule.asx_rule always
+ *  (the same id Run now/Runs use), never a draft's own id: mlc_ruleschedule.mlc_rule always
  *  points at the rule the scheduler actually starts (RuleSchedulePlugin resolves the draft
  *  itself when checking runnability). Returns null when the rule has no schedule yet. */
 export async function loadRuleSchedule(api: WebApiPort, ruleId: string): Promise<RuleSchedule | null> {
@@ -21,35 +21,35 @@ export async function loadRuleSchedule(api: WebApiPort, ruleId: string): Promise
   const raw = resp.entities[0];
   if (!raw) return null;
   return {
-    id: raw.asx_rulescheduleid,
-    on: !!raw.asx_on,
+    id: raw.mlc_rulescheduleid,
+    on: !!raw.mlc_on,
     // A missing/undefined pattern maps to 0, an out-of-range sentinel: validateSchedule's
     // default branch then reports "Choose how often the schedule runs.", the same message
     // the plug-in gives an undefined SchedulePattern (ScheduleCalculator.Validate).
-    pattern: (raw.asx_pattern ?? 0) as RuleSchedule["pattern"],
-    every: raw.asx_every ?? null,
-    timeOfDay: raw.asx_timeofday ?? null,
-    days: parseMultiSelect(raw.asx_daysofweek),
-    dayOfMonth: raw.asx_dayofmonth ?? null,
-    nextRunOn: raw.asx_nextrunon ?? null,
-    lastRunOn: raw.asx_lastrunon ?? null,
-    lastRunId: raw._asx_lastrun_value ?? null,
-    lastOutcome: raw.asx_lastoutcome ?? null,
+    pattern: (raw.mlc_pattern ?? 0) as RuleSchedule["pattern"],
+    every: raw.mlc_every ?? null,
+    timeOfDay: raw.mlc_timeofday ?? null,
+    days: parseMultiSelect(raw.mlc_daysofweek),
+    dayOfMonth: raw.mlc_dayofmonth ?? null,
+    nextRunOn: raw.mlc_nextrunon ?? null,
+    lastRunOn: raw.mlc_lastrunon ?? null,
+    lastRunId: raw._mlc_lastrun_value ?? null,
+    lastOutcome: raw.mlc_lastoutcome ?? null,
     etag: raw["@odata.etag"] ?? null,
   };
 }
 
-// The columns the editor is allowed to write. asx_nextrunon/asx_lastrunon/_asx_lastrun_value/
-// asx_lastoutcome are engine-owned (RuleSchedulePlugin strips them from any caller's Target
-// outside asx_StartDueSchedules) and must never appear here.
+// The columns the editor is allowed to write. mlc_nextrunon/mlc_lastrunon/_mlc_lastrun_value/
+// mlc_lastoutcome are engine-owned (RuleSchedulePlugin strips them from any caller's Target
+// outside mlc_StartDueSchedules) and must never appear here.
 function scheduleAttrs(s: RuleSchedule): Record<string, any> {
   return {
-    asx_on: s.on,
-    asx_pattern: s.pattern,
-    asx_every: s.every,
-    asx_timeofday: s.timeOfDay,
-    asx_daysofweek: encodeMultiSelect(s.days),
-    asx_dayofmonth: s.dayOfMonth,
+    mlc_on: s.on,
+    mlc_pattern: s.pattern,
+    mlc_every: s.every,
+    mlc_timeofday: s.timeOfDay,
+    mlc_daysofweek: encodeMultiSelect(s.days),
+    mlc_dayofmonth: s.dayOfMonth,
   };
 }
 
@@ -80,7 +80,7 @@ export function diffSchedule(
     if (prev && prev.on && prev.id) {
       return [{
         kind: "update", entity: ENTITY.ruleSchedule, set: ENTITY_SET.ruleSchedule, id: prev.id,
-        attrs: { asx_on: false }, binds: [], etag: prev.etag,
+        attrs: { mlc_on: false }, binds: [], etag: prev.etag,
       }];
     }
     return [];

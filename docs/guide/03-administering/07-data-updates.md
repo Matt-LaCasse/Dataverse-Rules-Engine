@@ -69,5 +69,5 @@ Builder is reopened. An update whose items all fail finishes the same way (*Trou
 
 ## Applying updates from a pipeline
 
-A deploy pipeline or script can apply updates by calling the `asx_ApplyDataUpdates` Custom API until
+A deploy pipeline or script can apply updates by calling the `mlc_ApplyDataUpdates` Custom API until
 it reports `Done` (*Custom APIs*). Ours does this after every plug-in deploy.

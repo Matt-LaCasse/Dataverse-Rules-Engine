@@ -1,0 +1,19 @@
+<customapi uniquename="mlc_StartDueSchedules">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Starts or continues runs for due rule schedules and returns the run ids to drive.">
+    <label description="Starts or continues runs for due rule schedules and returns the run ids to drive." languagecode="1033" />
+  </description>
+  <displayname default="Start Due Schedules">
+    <label description="Start Due Schedules" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvCreatemlc_RuleRun</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_StartDueSchedules</name>
+  <plugintypeid>
+    <plugintypeexportkey>c7eb8eee-6a6a-5d8a-be30-04f560910f83</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

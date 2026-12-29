@@ -33,7 +33,7 @@ export async function exportRules(dv: Dataverse, opts: ExportOptions): Promise<E
         skipped.push({ name: rule.name, reason: rule.status === 2 ? 'Archived' : 'Not published' });
         continue;
       }
-      const response = await dv.post<{ Entry: string }>('asx_ExportRule', { RuleId: rule.id });
+      const response = await dv.post<{ Entry: string }>('mlc_ExportRule', { RuleId: rule.id });
       entries.push(JSON.parse(response.Entry) as TransportEntryJson);
     }
   }
@@ -57,7 +57,7 @@ export async function exportRules(dv: Dataverse, opts: ExportOptions): Promise<E
 
 async function solutionVersion(dv: Dataverse): Promise<string> {
   const res = await dv.get<{ value: { version: string }[] }>(
-    `solutions?$filter=uniquename eq ${odataString('AscentixRulesEngine')}&$select=version`,
+    `solutions?$filter=uniquename eq ${odataString('mlc_RulesEngine')}&$select=version`,
   );
   return res.value[0]?.version ?? '';
 }
