@@ -45,7 +45,8 @@ solution-membership pass (`AddSolutionComponent` for any `sample_*` table not ye
 
 ## Before running the live suites
 
-Set the six `SAMPLE` rules to Draft: they refuse the orders the suites create. Then run
+Set the six `SAMPLE` rules to Draft: they refuse the orders the suites create. Running
+`author-rules.py` again publishes a Draft rule that has never been published. Then run
 `node scripts/seed-dev-fixtures.mjs` from `client/`.
 
 ## Teardown

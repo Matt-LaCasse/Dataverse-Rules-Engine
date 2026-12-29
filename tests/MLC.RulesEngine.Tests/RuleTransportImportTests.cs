@@ -789,9 +789,9 @@ namespace MLC.RulesEngine.Tests
             Assert.Equal("wouldUpdate", Import(context, moved, validateOnly: true).Outcome);
 
             var header = Header(service, entry.Id);
-            service.Update(new Entity("mlc_rule", header.Id) { ["statuscode"] = new OptionSetValue(2) });
+            service.Update(new Entity("mlc_rule", header.Id) { ["statecode"] = new OptionSetValue(1), ["statuscode"] = new OptionSetValue(2) });
             Assert.Equal("conflict", Import(context, entry).Outcome);
-            service.Update(new Entity("mlc_rule", header.Id) { ["statuscode"] = new OptionSetValue(Published) });
+            service.Update(new Entity("mlc_rule", header.Id) { ["statecode"] = new OptionSetValue(0), ["statuscode"] = new OptionSetValue(Published) });
 
             var rival = Source(name: "Live"); rival.RuleSet = "Billing";
             Assert.Equal("collision", Import(context, rival).Outcome);
