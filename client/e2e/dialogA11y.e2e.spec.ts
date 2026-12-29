@@ -9,12 +9,12 @@ test("a real Fluent dialog is exposed to the accessibility tree", async ({ page 
   const appId = await resolveAppId();
   const { dataverseUrl } = readDevEnv();
   // Open the hub (no rule id → hub) inside the app frame.
-  const wr = encodeURIComponent("asx_/ruleeditor/asx_ruleeditor.html");
+  const wr = encodeURIComponent("mlc_/ruleeditor/mlc_ruleeditor.html");
   await page.goto(`${dataverseUrl.replace(/\/+$/, "")}/main.aspx?appid=${appId}` +
     `&pagetype=webresource&webresourceName=${wr}`);
 
   // The editor renders inside a web-resource IFRAME. Scope to it.
-  const frame = page.frameLocator("iframe[src*='asx_ruleeditor']");
+  const frame = page.frameLocator("iframe[src*='mlc_ruleeditor']");
 
   // Open the "New rule" dialog.
   await frame.getByRole("button", { name: "New rule" }).click();

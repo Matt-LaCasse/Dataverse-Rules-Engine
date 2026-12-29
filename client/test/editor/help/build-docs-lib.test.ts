@@ -39,7 +39,7 @@ describe("build-docs-lib", () => {
   });
 
   it("rewrites ../images refs to the docs web-resource path", () => {
-    expect(rewriteImages(`<img src="../images/02-05-x.png" alt="a">`)).toBe(`<img src="asx_/docs/images/02-05-x.png" alt="a">`);
+    expect(rewriteImages(`<img src="../images/02-05-x.png" alt="a">`)).toBe(`<img src="mlc_/docs/images/02-05-x.png" alt="a">`);
   });
 
   it("orders sections + pages and links prev/next across the flattened order", () => {

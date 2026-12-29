@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{5f42450d-f972-58b5-b17c-2675aebaa662}</WebResourceId>
+  <Name>mlc_/icons/tables/nodefiltercriteria.svg</Name>
+  <DisplayName>node-filter-criteria.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_iconstablesnodefiltercriteriasvg5F42450D-F972-58B5-B17C-2675AEBAA662</FileName>
+</WebResource>

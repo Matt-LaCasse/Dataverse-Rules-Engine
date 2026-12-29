@@ -1,0 +1,146 @@
+name: Release
+run-name: ${{ inputs.version == '0' && 'Export only' || format('Release {0}', inputs.version) }}
+
+# Started by hand. It runs the live suite against the development environment, waits for approval,
+# exports the solutions and creates a draft GitHub Release. Publishing the draft creates the tag.
+#
+# Version policy: beta releases ship below 1.0.0.0, and 1.0.0.0 is reserved for the first full
+# release. Dataverse versions are numeric only, so a 0.x version is what marks a beta. The version
+# must be higher than every released one, because a managed upgrade refuses a lower version.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Four numbers, such as 0.1.0.6. 0 exports without a release."
+        required: true
+        default: "0"
+
+permissions:
+  contents: read
+
+# Shared with deploy.yml, so nothing deploys between the live tests and the export.
+concurrency:
+  group: rules-engine-dev
+  queue: max
+
+jobs:
+  check:
+    if: github.repository == 'Matt-LaCasse/Rules-Engine'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the version
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: ./pipelines/Assert-ReleaseVersion.ps1 -Version $env:VERSION
+
+  live-tests:
+    needs: check
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/live-tests.yml
+    secrets: inherit
+
+  export:
+    needs: live-tests
+    runs-on: windows-latest
+    environment: release
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      # Keeps its credentials: the mirror branch below is pushed with them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Refuse a version that already has a release or a draft
+        if: inputs.version != '0'
+        run: |
+          $releases = gh api --paginate "repos/$env:GITHUB_REPOSITORY/releases" --jq '.[].tag_name'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list the releases.' }
+          if ($releases -contains "v$env:VERSION") { throw "v$env:VERSION already has a release or a draft on GitHub." }
+
+      - name: Install the Power Platform CLI
+        run: dotnet tool install --global Microsoft.PowerApps.CLI.Tool --version 2.14.1
+
+      - name: Export from the development environment
+        env:
+          DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
+          DEPLOY_CLIENT_ID: ${{ vars.DEPLOY_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/export" | Out-Null
+          pac auth create --name dev --githubFederated --tenant $env:AZURE_TENANT_ID --applicationId $env:DEPLOY_CLIENT_ID --environment $env:DATAVERSE_URL
+          pac solution publish
+          foreach ($solution in 'mlc_RulesEngine', 'mlc_RulesEngineScheduler') {
+            # Writes the version into the development environment.
+            if ($env:VERSION -ne '0') { pac solution online-version --solution-name $solution --solution-version $env:VERSION }
+            pac solution export --name $solution --path "$env:RUNNER_TEMP/export/${solution}_unmanaged.zip" --async
+            pac solution export --name $solution --path "$env:RUNNER_TEMP/export/${solution}_managed.zip" --managed --async
+          }
+
+      - name: Check the exported packages
+        run: ./pipelines/Assert-SolutionPackage.ps1 -Path "$env:RUNNER_TEMP/export/mlc_RulesEngine_managed.zip", "$env:RUNNER_TEMP/export/mlc_RulesEngine_unmanaged.zip"
+
+      - name: Gather the release files
+        if: inputs.version != '0'
+        run: ./pipelines/New-ReleaseFiles.ps1 -ExportDir "$env:RUNNER_TEMP/export" -OutDir "$env:RUNNER_TEMP/release" -Version $env:VERSION
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: solution
+          path: ${{ runner.temp }}/${{ inputs.version == '0' && 'export' || 'release' }}
+          if-no-files-found: error
+
+      # Solutions/ is an exact mirror of the export, so it is emptied first. It lands on its own
+      # branch, and a person opens the pull request.
+      - name: Push the unpacked solutions to a mirror branch
+        id: mirror
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          foreach ($solution in 'mlc_RulesEngine', 'mlc_RulesEngineScheduler') {
+            if (Test-Path "Solutions/$solution") { Remove-Item -Recurse -Force "Solutions/$solution" }
+            foreach ($flavor in 'Unmanaged', 'Managed') {
+              $name = "${solution}_$($flavor.ToLower())"
+              pac solution unpack --zipfile "$env:RUNNER_TEMP/export/$name.zip" --folder "Solutions/$solution/$name" --packagetype $flavor
+            }
+          }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A Solutions
+          if (git status --porcelain -- Solutions) {
+            $branch = "solution/sync-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+            git commit -q -m "chore(solution): sync unpacked DEV solution (run $env:GITHUB_RUN_ID)"
+            git push origin "HEAD:refs/heads/$branch"
+            Write-Host "::notice::Solution mirror pushed to $branch. Open a pull request to land it."
+          } else { Write-Host 'No solution changes to commit.' }
+          "sha=$(git rev-parse HEAD)" >> $env:GITHUB_OUTPUT
+
+      # A draft, because a published release takes no more files.
+      - name: Create the draft release
+        if: inputs.version != '0'
+        env:
+          TARGET: ${{ steps.mirror.outputs.sha }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          ./pipelines/Get-ReleaseNotes.ps1 -Version $env:VERSION -Repository $env:GITHUB_REPOSITORY | Set-Content $notes
+          $files = (Get-ChildItem "$env:RUNNER_TEMP/release" -File).FullName
+          $beta = if ($env:VERSION.StartsWith('0.')) { @('--prerelease') } else { @() }
+          gh release create "v$env:VERSION" @files --draft @beta --target $env:TARGET --title "v$env:VERSION" --notes-file $notes
+          Write-Host "::notice::Draft v$env:VERSION created. Check its files, then publish it on GitHub."

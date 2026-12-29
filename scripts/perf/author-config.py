@@ -1,4 +1,4 @@
-"""Create the asx_tableconfig tree for the perf root (idempotent by asx_name).
+"""Create the mlc_tableconfig tree for the perf root (idempotent by mlc_name).
 
 Builds one root tree with all traversal shapes needed for performance testing:
   - RootTable, LookupTable (deep chain, self-ref, sibling lookups), ChildTable nodes.
@@ -6,7 +6,7 @@ Builds one root tree with all traversal shapes needed for performance testing:
 Run from repo root:
     python scripts/perf/author-config.py
 
-asx_tableconfigtype values (docs/Schema.md §2.1 + author-rules.py):
+mlc_tableconfigtype values (docs/Schema.md §2.1 + author-rules.py):
     RootTable = 1, LookupTable = 2, ChildTable = 3
 """
 import os
@@ -17,10 +17,10 @@ sys.path.insert(0, os.path.join(os.getcwd(), "scripts", "perf"))
 import _dv  # noqa: E402
 
 # ---------------------------------------------------------------------------
-# Resolve nav property for asx_parenttable (self-lookup on asx_tableconfig)
-# Mirrors author-rules.py line 21: resolve_nav_property("asx_tableconfig", "asx_tableconfig", "asx_parenttable")
+# Resolve nav property for mlc_parenttable (self-lookup on mlc_tableconfig)
+# Mirrors author-rules.py line 21: resolve_nav_property("mlc_tableconfig", "mlc_tableconfig", "mlc_parenttable")
 # ---------------------------------------------------------------------------
-NAV_TC_PARENT = _dv.resolve_nav_property("asx_tableconfig", "asx_tableconfig", "asx_parenttable")
+NAV_TC_PARENT = _dv.resolve_nav_property("mlc_tableconfig", "mlc_tableconfig", "mlc_parenttable")
 
 TYPE_ROOT   = 1  # Root Table   — docs/Schema.md §2.1, confirmed in author-rules.py
 TYPE_LOOKUP = 2  # Lookup Table — docs/Schema.md §2.1, confirmed in author-rules.py
@@ -60,46 +60,46 @@ def _encode(s):
 
 
 def find_existing(name):
-    """Return the GUID of an asx_tableconfig with the given asx_name, or None."""
-    flt = urllib.parse.quote(f"asx_name eq '{_encode(name)}'")
-    result = _dv.get(f"asx_tableconfigs?$filter={flt}&$select=asx_tableconfigid")
+    """Return the GUID of an mlc_tableconfig with the given mlc_name, or None."""
+    flt = urllib.parse.quote(f"mlc_name eq '{_encode(name)}'")
+    result = _dv.get(f"mlc_tableconfigs?$filter={flt}&$select=mlc_tableconfigid")
     items = result.get("value", []) if result else []
     if items:
-        return items[0]["asx_tableconfigid"]
+        return items[0]["mlc_tableconfigid"]
     return None
 
 
 def ensure(name, table, type_int, parent_id=None, lookup_col=None, child_link=None):
-    """Create asx_tableconfig if it doesn't exist; return its GUID."""
+    """Create mlc_tableconfig if it doesn't exist; return its GUID."""
     existing = find_existing(name)
     if existing:
         print(f"[skip]   {name!r}")
         return existing
 
     payload = {
-        "asx_name":            name,
-        "asx_tablelogicalname": table,
-        "asx_tableconfigtype": type_int,
+        "mlc_name":            name,
+        "mlc_tablelogicalname": table,
+        "mlc_tableconfigtype": type_int,
     }
     if lookup_col:
-        payload["asx_lookupcolumnlogicalname"] = lookup_col
+        payload["mlc_lookupcolumnlogicalname"] = lookup_col
     if type_int == 2:
         # LookupTable nodes must name the target's primary-id attribute (batch-loaded via IN-query);
         # required by the engine since the lookup-batching change — see docs/Schema.md.
-        payload["asx_lookuptargetidattribute"] = f"{table}id"
+        payload["mlc_lookuptargetidattribute"] = f"{table}id"
     if child_link:
-        payload["asx_childlinkfield"] = child_link
+        payload["mlc_childlinkfield"] = child_link
     if parent_id:
         # Bind the self-lookup via @odata.bind — mirrors author-rules.py pattern
-        payload[f"{NAV_TC_PARENT}@odata.bind"] = f"/asx_tableconfigs({parent_id})"
+        payload[f"{NAV_TC_PARENT}@odata.bind"] = f"/mlc_tableconfigs({parent_id})"
 
-    guid = _dv.post("asx_tableconfigs", payload)
+    guid = _dv.post("mlc_tableconfigs", payload)
     print(f"[create] {name!r}  ->  {guid}")
     return guid
 
 
 def main():
-    print("=== author-config.py: creating asx_tableconfig perf tree ===\n")
+    print("=== author-config.py: creating mlc_tableconfig perf tree ===\n")
 
     name_to_id = {}
 

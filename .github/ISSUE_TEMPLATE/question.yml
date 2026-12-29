@@ -13,14 +13,14 @@ body:
 
         - **Do not report a security vulnerability here.** Use the private channels described in
           `SECURITY.md` instead: this repository's **Security** tab -> **Report a
-          vulnerability**, or email info@ascentix.ca with `SECURITY` in the subject.
+          vulnerability**.
         - **Do not paste customer data, credentials, tokens, or environment URLs.** This issue
           is public.
         - The answer may already be on the
-          [documentation site](https://ascentix.ca/power-platform/rules-engine/), and
-          [Core Concepts](https://ascentix.ca/power-platform/rules-engine/core-concepts),
-          [How Rules Run](https://ascentix.ca/power-platform/rules-engine/how-rules-run),
-          and [Beta Limitations](https://ascentix.ca/power-platform/rules-engine/beta-limitations)
+          [documentation](https://github.com/Matt-LaCasse/Rules-Engine/tree/main/docs/guide), and
+          [Core Concepts](https://github.com/Matt-LaCasse/Rules-Engine/blob/main/docs/guide/01-getting-started/02-core-concepts.md),
+          [How Rules Run](https://github.com/Matt-LaCasse/Rules-Engine/blob/main/docs/guide/01-getting-started/03-how-rules-run.md),
+          and [Beta Limitations](https://github.com/Matt-LaCasse/Rules-Engine/blob/main/docs/guide/01-getting-started/06-beta-limitations.md)
           cover most of it.
 
   - type: checkboxes

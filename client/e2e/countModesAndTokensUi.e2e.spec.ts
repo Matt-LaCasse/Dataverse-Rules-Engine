@@ -19,7 +19,7 @@ import { CHOICE } from "./liveLabels";
 //     persists min=null/max=null is a condition that matches EVERY record, the exact inverse of
 //     what the author asked for. The "has between" case in conditionTypesUi.e2e.spec.ts exists
 //     because the mode once re-derived mid-edit and discarded the range. The oracle here is
-//     therefore the persisted asx_minexpectedrows/asx_maxexpectedrows pair, not the dropdown.
+//     therefore the persisted mlc_minexpectedrows/mlc_maxexpectedrows pair, not the dropdown.
 //
 //   * INSERT-FIELD TOKENS in the message body's MessageEditor and in a translation row's own
 //     MessageEditor (ActionInspector.tsx). Each splices off its own textarea's selectionStart
@@ -38,14 +38,14 @@ const rand = () => Math.random().toString(36).slice(2, 8);
 const conditionsOf = async (ruleId: string) => {
   const api = createDevApi();
   const groups = await api.retrieveMultipleRecords(
-    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=asx_conditiongroupid`,
+    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=mlc_conditiongroupid`,
   );
   const out: Record<string, unknown>[] = [];
   for (const g of groups.entities) {
     const r = await api.retrieveMultipleRecords(
       ENTITY_SET.condition,
-      `?$filter=_asx_conditiongroup_value eq ${g.asx_conditiongroupid}` +
-      `&$select=asx_name,asx_conditiontype,asx_minexpectedrows,asx_maxexpectedrows,` +
+      `?$filter=_mlc_conditiongroup_value eq ${g.mlc_conditiongroupid}` +
+      `&$select=mlc_name,mlc_conditiontype,mlc_minexpectedrows,mlc_maxexpectedrows,` +
       `${LOOKUP.conditionTableConfig}`,
     );
     out.push(...(r.entities as Record<string, unknown>[]));
@@ -54,7 +54,7 @@ const conditionsOf = async (ruleId: string) => {
 };
 
 const byName = (rows: Record<string, unknown>[], name: string) => {
-  const hit = rows.filter((r) => r.asx_name === name);
+  const hit = rows.filter((r) => r.mlc_name === name);
   expect(hit.length, `exactly one persisted condition named ${name}`).toBe(1);
   return hit[0];
 };
@@ -153,18 +153,18 @@ test("each Count op (has no / at least / at most / between, incl. exactly N) per
     expect(rows.length).toBe(5);
     for (const c of CASES) {
       const r = byName(rows, `ZZ_RB_cm_${c.key}`);
-      expect(r.asx_conditiontype, `${c.label} is a RowCount condition`).toBe(2);
+      expect(r.mlc_conditiontype, `${c.label} is a RowCount condition`).toBe(2);
       expect(r[LOOKUP.conditionTableConfig]).toBe(cfg.childId);
       // `?? null` on both sides: an absent attribute and an explicit null are the same thing here,
       // but 0 must NOT be flattened into null: that difference IS the "None" semantic.
-      expect(r.asx_minexpectedrows ?? null, `${c.label} persists min=${c.min}`).toBe(c.min);
-      expect(r.asx_maxexpectedrows ?? null, `${c.label} persists max=${c.max}`).toBe(c.max);
+      expect(r.mlc_minexpectedrows ?? null, `${c.label} persists min=${c.min}`).toBe(c.min);
+      expect(r.mlc_maxexpectedrows ?? null, `${c.label} persists max=${c.max}`).toBe(c.max);
     }
 
     // Spelled out because it is the single highest-value line in the case: "has no" means
     // max=0, and a max of null instead would make the condition match every record, the exact
     // inverse of the author's intent, with an identical-looking dropdown.
-    expect(byName(rows, "ZZ_RB_cm_none").asx_maxexpectedrows,
+    expect(byName(rows, "ZZ_RB_cm_none").mlc_maxexpectedrows,
       "'has no' must persist max=0; a null max matches EVERY record").toBe(0);
   } finally {
     await rule.cleanup(); // deleteRuleCascade: the group and all five conditions came from the UI
@@ -264,26 +264,26 @@ test("Insert field splices a {root.x} token at the caret in a message body and i
     const api = createDevApi();
     const acts = await api.retrieveMultipleRecords(
       ENTITY_SET.action,
-      `?$filter=${LOOKUP.ruleOfAction} eq ${rule.ruleId}&$select=asx_ruleactionid,asx_message`,
+      `?$filter=${LOOKUP.ruleOfAction} eq ${rule.ruleId}&$select=mlc_ruleactionid,mlc_message`,
     );
     expect(acts.entities.length).toBe(1);
-    expect(acts.entities[0].asx_message,
+    expect(acts.entities[0].mlc_message,
       "the message must persist byte-identically — Core/Execution/TemplateRenderer parses these braces").toBe(MESSAGE);
 
     const msgs = await api.retrieveMultipleRecords(
       ENTITY_SET.localizedMessage,
-      `?$filter=_asx_ruleaction_value eq ${acts.entities[0].asx_ruleactionid}` +
-      `&$select=asx_languagecode,asx_message`,
+      `?$filter=_mlc_ruleaction_value eq ${acts.entities[0].mlc_ruleactionid}` +
+      `&$select=mlc_languagecode,mlc_message`,
     );
     expect(msgs.entities.length).toBe(1);
-    expect(msgs.entities[0].asx_languagecode).toBe(1036);
-    expect(msgs.entities[0].asx_message).toBe(FRENCH);
+    expect(msgs.entities[0].mlc_languagecode).toBe(1036);
+    expect(msgs.entities[0].mlc_message).toBe(FRENCH);
 
     // A token the editor emits but the SERVER validator rejects would be the worst outcome of the
     // three, so it is checked last and on the saved rule: everything above already round-tripped.
     await checkNoIssues(frame);
   } finally {
-    await deleteRuleCascade(rule.ruleId); // reclaims the UI-authored asx_localizedmessage row
+    await deleteRuleCascade(rule.ruleId); // reclaims the UI-authored mlc_localizedmessage row
     await rule.cleanup().catch(() => {});
     await cfg.cleanup();
   }

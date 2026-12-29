@@ -23,13 +23,13 @@ test.describe.configure({ timeout: 180_000 });
 const conditionOf = async (ruleId: string) => {
   const api = createDevApi();
   const groups = await api.retrieveMultipleRecords(
-    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=asx_conditiongroupid`,
+    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=mlc_conditiongroupid`,
   );
   const r = await api.retrieveMultipleRecords(
     ENTITY_SET.condition,
-    `?$filter=_asx_conditiongroup_value eq ${groups.entities[0].asx_conditiongroupid}` +
-    `&$select=asx_comparisoncolumn,asx_comparisonoperator,asx_comparisonvaluesource,` +
-    `asx_comparisonvalue,asx_comparisonvaluecolumn`,
+    `?$filter=_mlc_conditiongroup_value eq ${groups.entities[0].mlc_conditiongroupid}` +
+    `&$select=mlc_comparisoncolumn,mlc_comparisonoperator,mlc_comparisonvaluesource,` +
+    `mlc_comparisonvalue,mlc_comparisonvaluecolumn`,
   );
   return r.entities[0] as Record<string, unknown>;
 };
@@ -69,9 +69,9 @@ test("FieldReference value source: right-hand column persists and the literal Va
     await saveRule(frame);
 
     const c = await conditionOf(fixture.ruleId);
-    expect(c.asx_comparisonvaluesource).toBe(2); // FieldReference
-    expect(c.asx_comparisonvaluecolumn).toBe("creditlimit");
-    expect(c.asx_comparisoncolumn).toBe("revenue");
+    expect(c.mlc_comparisonvaluesource).toBe(2); // FieldReference
+    expect(c.mlc_comparisonvaluecolumn).toBe("creditlimit");
+    expect(c.mlc_comparisoncolumn).toBe("revenue");
   } finally {
     await fixture.cleanup();
   }
@@ -109,8 +109,8 @@ test("Text template value source: offered only for a text column, and Insert fie
     await saveRule(frame);
 
     const c = await conditionOf(fixture.ruleId);
-    expect(c.asx_comparisonvaluesource).toBe(3); // Template
-    expect(c.asx_comparisonvalue).toBe("ACME {root.accountnumber}");
+    expect(c.mlc_comparisonvaluesource).toBe(3); // Template
+    expect(c.mlc_comparisonvalue).toBe("ACME {root.accountnumber}");
   } finally {
     await fixture.cleanup();
   }
@@ -148,10 +148,10 @@ test("Date calculation value source: builds the DateExprSpec JSON envelope Core 
     await saveRule(frame);
 
     const c = await conditionOf(fixture.ruleId);
-    expect(c.asx_comparisonvaluesource).toBe(4); // DateExpression
+    expect(c.mlc_comparisonvaluesource).toBe(4); // DateExpression
     // The envelope must be exactly what Core/Execution/DateExprSpec.Parse reads: a standalone
     // { anchor, op, amount, unit }, with no target/source wrapper.
-    const payload = JSON.parse(String(c.asx_comparisonvalue));
+    const payload = JSON.parse(String(c.mlc_comparisonvalue));
     expect(payload).toEqual({ anchor: { kind: "now" }, op: "subtract", amount: 30, unit: "days" });
   } finally {
     await fixture.cleanup();

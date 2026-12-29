@@ -28,6 +28,6 @@ describe("generated font CSS", () => {
 
   it("styles the boot shell so the pre-React paint is branded", () => {
     expect(css).toContain("#root");
-    expect(css).toContain(".asx-boot");
+    expect(css).toContain(".mlc-boot");
   });
 });

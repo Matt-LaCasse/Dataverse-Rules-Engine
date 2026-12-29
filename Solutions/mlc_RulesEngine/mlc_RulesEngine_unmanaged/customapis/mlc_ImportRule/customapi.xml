@@ -1,0 +1,19 @@
+<customapi uniquename="mlc_ImportRule">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Imports one rule from a transport entry: creates or updates it through a draft and publishes it, or reports why it was left alone.">
+    <label description="Imports one rule from a transport entry: creates or updates it through a draft and publishes it, or reports why it was left alone." languagecode="1033" />
+  </description>
+  <displayname default="Import Rule">
+    <label description="Import Rule" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvWritemlc_rule</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_ImportRule</name>
+  <plugintypeid>
+    <plugintypeexportkey>39f5791c-cba2-5d1a-bfc0-491f67fc1168</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

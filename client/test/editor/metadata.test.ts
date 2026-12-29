@@ -110,18 +110,18 @@ describe("metadata service", () => {
 
   it("uses the Picklist cast for Picklist columns and MultiSelect for Virtual", async () => {
     const colsForOpt = { value: [
-      { LogicalName: "asx_rating", AttributeType: "Picklist", IsValidForRead: true, IsCustomAttribute: true, DisplayName: { UserLocalizedLabel: { Label: "Rating" } } },
-      { LogicalName: "asx_tags", AttributeType: "Virtual", IsValidForRead: true, IsCustomAttribute: true, DisplayName: { UserLocalizedLabel: { Label: "Tags" } } },
+      { LogicalName: "mlc_rating", AttributeType: "Picklist", IsValidForRead: true, IsCustomAttribute: true, DisplayName: { UserLocalizedLabel: { Label: "Rating" } } },
+      { LogicalName: "mlc_tags", AttributeType: "Virtual", IsValidForRead: true, IsCustomAttribute: true, DisplayName: { UserLocalizedLabel: { Label: "Tags" } } },
     ] };
     const optResp = { OptionSet: { Options: [{ Value: 5, Label: { UserLocalizedLabel: { Label: "Hot" } } }] } };
     const api = fakeApi({
-      "EntityDefinitions(LogicalName='account')/Attributes(LogicalName='asx_rating')/Microsoft.Dynamics.CRM.PicklistAttributeMetadata": optResp,
-      "EntityDefinitions(LogicalName='account')/Attributes(LogicalName='asx_tags')/Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata": optResp,
+      "EntityDefinitions(LogicalName='account')/Attributes(LogicalName='mlc_rating')/Microsoft.Dynamics.CRM.PicklistAttributeMetadata": optResp,
+      "EntityDefinitions(LogicalName='account')/Attributes(LogicalName='mlc_tags')/Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata": optResp,
       "EntityDefinitions(LogicalName='account')/Attributes": colsForOpt,
     });
     const svc = createMetadataService(api);
-    expect(await svc.optionSet("account", "asx_rating")).toEqual([{ value: 5, label: "Hot" }]);
-    expect(await svc.optionSet("account", "asx_tags")).toEqual([{ value: 5, label: "Hot" }]);
+    expect(await svc.optionSet("account", "mlc_rating")).toEqual([{ value: 5, label: "Hot" }]);
+    expect(await svc.optionSet("account", "mlc_tags")).toEqual([{ value: 5, label: "Hot" }]);
   });
 
   it("keeps File and Image columns (also AttributeType Virtual) out of the multi-select path", async () => {
@@ -156,10 +156,10 @@ describe("metadata service", () => {
         { Value: 2, Label: { UserLocalizedLabel: { Label: "Row Count" } } },
       ],
     };
-    const api = fakeApi({ "GlobalOptionSetDefinitions(Name='asx_conditiontype')": globalResp });
+    const api = fakeApi({ "GlobalOptionSetDefinitions(Name='mlc_conditiontype')": globalResp });
     const svc = createMetadataService(api);
-    const opts = await svc.globalOptionSet("asx_conditiontype");
-    await svc.globalOptionSet("asx_conditiontype");
+    const opts = await svc.globalOptionSet("mlc_conditiontype");
+    await svc.globalOptionSet("mlc_conditiontype");
     expect(opts).toEqual([
       { value: 1, label: "Field Comparison" },
       { value: 2, label: "Row Count" },
@@ -179,13 +179,13 @@ describe("metadata service", () => {
 
   it("maps isCustom on columns (bare boolean and ManagedProperty shapes)", async () => {
     const resp = { value: [
-      { LogicalName: "asx_x", AttributeType: "String", IsValidForCreate: true, IsValidForUpdate: true, IsValidForRead: true, IsCustomAttribute: true, DisplayName: { UserLocalizedLabel: { Label: "X" } } },
+      { LogicalName: "mlc_x", AttributeType: "String", IsValidForCreate: true, IsValidForUpdate: true, IsValidForRead: true, IsCustomAttribute: true, DisplayName: { UserLocalizedLabel: { Label: "X" } } },
       { LogicalName: "name", AttributeType: "String", IsValidForCreate: true, IsValidForUpdate: true, IsValidForRead: true, IsCustomAttribute: { Value: false }, DisplayName: { UserLocalizedLabel: { Label: "Name" } } },
     ] };
     const api = fakeApi({ "EntityDefinitions(LogicalName='account')/Attributes": resp });
     const svc = createMetadataService(api);
     const cols = await svc.columns("account");
-    expect(cols.find((c) => c.logicalName === "asx_x")!.isCustom).toBe(true);
+    expect(cols.find((c) => c.logicalName === "mlc_x")!.isCustom).toBe(true);
     expect(cols.find((c) => c.logicalName === "name")!.isCustom).toBe(false);
   });
 
@@ -204,14 +204,14 @@ describe("metadata service", () => {
       FalseOption: { Label: { UserLocalizedLabel: { Label: "Inactive" } } },
     } };
     const api = fakeApi({
-      "EntityDefinitions(LogicalName='account')/Attributes(LogicalName='asx_flag')/Microsoft.Dynamics.CRM.BooleanAttributeMetadata": resp,
+      "EntityDefinitions(LogicalName='account')/Attributes(LogicalName='mlc_flag')/Microsoft.Dynamics.CRM.BooleanAttributeMetadata": resp,
     });
     const svc = createMetadataService(api);
-    expect(await svc.booleanLabels("account", "asx_flag")).toEqual({ trueLabel: "Active", falseLabel: "Inactive" });
+    expect(await svc.booleanLabels("account", "mlc_flag")).toEqual({ trueLabel: "Active", falseLabel: "Inactive" });
 
     const empty = fakeApi({
-      "EntityDefinitions(LogicalName='account')/Attributes(LogicalName='asx_flag')/Microsoft.Dynamics.CRM.BooleanAttributeMetadata": {},
+      "EntityDefinitions(LogicalName='account')/Attributes(LogicalName='mlc_flag')/Microsoft.Dynamics.CRM.BooleanAttributeMetadata": {},
     });
-    expect(await createMetadataService(empty).booleanLabels("account", "asx_flag")).toEqual({ trueLabel: "True", falseLabel: "False" });
+    expect(await createMetadataService(empty).booleanLabels("account", "mlc_flag")).toEqual({ trueLabel: "True", falseLabel: "False" });
   });
 });

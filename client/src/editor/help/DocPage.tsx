@@ -10,11 +10,11 @@ interface Props {
   onSelect: (slug: string) => void;
 }
 
-/** Same-org image paths resolved at render (the build leaves them as asx_/docs/images/…), and
+/** Same-org image paths resolved at render (the build leaves them as mlc_/docs/images/…), and
  *  each screenshot wrapped in a button that opens it full size. */
 export function pageHtml(html: string, imageBase: string): string {
   return html
-    .replace(/src="asx_\/docs\/images\//g, `src="${imageBase}asx_/docs/images/`)
+    .replace(/src="mlc_\/docs\/images\//g, `src="${imageBase}mlc_/docs/images/`)
     .replace(/<figure class="doc-figure">(<img [^>]*>)/g,
       '<figure class="doc-figure"><button type="button" class="doc-zoom" aria-label="Show this screenshot full size">$1</button>');
 }

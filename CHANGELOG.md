@@ -1,10 +1,35 @@
 # Changelog
 
-Notable changes to the Ascentix Rules Engine.
+Notable changes to the Rules Engine.
 
-Beta releases ship as solution versions below `1.0.0.0` (`0.0.0.1`, `0.1.0.2`, `0.1.0.3`, `0.1.0.4`, `0.1.0.5`). Dataverse
+Beta releases ship as solution versions below `1.0.0.0` (`0.0.0.1`, `0.1.0.2`, `0.1.0.3`, `0.1.0.4`, `0.1.0.5`, `0.2.0.0`). Dataverse
 solution versions are numeric only, so the version an administrator sees in their org can never
 carry the word "beta". `1.0.0.0` is reserved for the first full release.
+
+## 0.2.0.0 (unreleased)
+
+### Changed
+
+- **Breaking:** the product is now **Rules Engine**, published by Matt LaCasse. It is a new solution,
+  `mlc_RulesEngine`, that installs beside v0.1.0.5 and does not upgrade it. Tables, columns, custom
+  APIs, web resources, security roles and the form script have new names, and rule packages are
+  `.rulespackage.json` files. See
+  [Moving from v0.1.0.5](docs/guide/03-administering/10-moving-from-0-1-0-5.md).
+- The Azure DevOps extension is a new Marketplace listing from the publisher MattLaCasse.
+
+### Added
+
+- `Migrate-FromAscentix.ps1` moves published rules from v0.1.0.5 to this version in the same
+  environment.
+- `mlc_ImportRule` has a `FailOnRefusal` parameter, which raises an error instead of returning a
+  conflict or collision.
+
+### Fixed
+
+- A nested condition group counts by its own result. A **Match any** group inside **Match all**
+  passed only when all of its conditions were true, and a **Match all** group inside **Match any**
+  never counted. Rules that use nested groups can fire differently.
+- `mlc_ArchiveRule` archives the rule. In v0.1.0.5 the API always failed.
 
 ## 0.1.0.5 (2026-11-18)
 

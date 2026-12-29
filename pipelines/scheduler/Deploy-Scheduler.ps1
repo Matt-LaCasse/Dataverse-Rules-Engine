@@ -3,13 +3,13 @@
 param(
     [Parameter(Mandatory)][string]$EnvUrl,
     [Parameter(Mandatory)][string]$AccessToken,
-    [string]$SolutionName = 'AscentixRulesEngineScheduler',
-    [string]$CoreSolutionName = 'AscentixRulesEngine',
+    [string]$SolutionName = 'mlc_RulesEngineScheduler',
+    [string]$CoreSolutionName = 'mlc_RulesEngine',
     [string]$FlowPath = (Join-Path $PSScriptRoot 'RulesEngineScheduler.flow.json')
 )
 $ErrorActionPreference = 'Stop'
 $base = $EnvUrl.TrimEnd('/') + '/api/data/v9.2'
-$connectionReference = 'asx_SchedulerDataverse'
+$connectionReference = 'mlc_SchedulerDataverse'
 $connectorId = '/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps'
 $flowName = 'Rules Engine Scheduler'
 # -Outside leaves out the solution header: the add-on solution may not exist yet.
@@ -53,8 +53,8 @@ function EnsureSolution {
     if ($existing.value.Count -gt 0) { return }
     $core = Request GET "solutions?`$select=_publisherid_value&`$filter=uniquename eq '$CoreSolutionName'" -Outside
     if ($core.value.Count -ne 1) { throw "Install the $CoreSolutionName solution first: the add-on uses its publisher." }
-    Request POST 'solutions' @{ uniquename = $SolutionName; friendlyname = 'Ascentix Rules Engine Scheduler'; version = '0.0.0.1';
-        description = 'Optional scheduler for the Ascentix Rules Engine: a cloud flow that starts due rule schedules every 15 minutes and drives their runs.';
+    Request POST 'solutions' @{ uniquename = $SolutionName; friendlyname = 'Rules Engine Scheduler'; version = '0.0.0.1';
+        description = 'Optional scheduler for the Rules Engine: a cloud flow that starts due rule schedules every 15 minutes and drives their runs.';
         'publisherid@odata.bind' = "/publishers($($core.value[0]._publisherid_value))" } -Outside | Out-Null
 }
 function EnsureConnectionReference {
@@ -89,7 +89,7 @@ EnsureSolution
 $reference = EnsureConnectionReference
 $flow = EnsureFlow
 if (!$reference.connectionid) {
-    Write-Host 'Bind a Dataverse connection to asx_SchedulerDataverse in the maker portal, then turn the flow on.'
+    Write-Host 'Bind a Dataverse connection to mlc_SchedulerDataverse in the maker portal, then turn the flow on.'
 } elseif ($flow.statecode -ne 1) {
     Write-Host "Turn the '$flowName' flow on in the maker portal."
 }

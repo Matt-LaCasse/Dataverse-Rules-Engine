@@ -5,7 +5,7 @@ import { dateExprFromComparisonValue, isDateExprComplete } from "./conditionValu
 // the C# ComparisonOperator enum via recordFilter.ts's operatorToFetchOp table. Every node carries
 // a stable `id` (real id from load, `newTempId()` for new nodes) so save/diff can key create/update/delete.
 //
-// The engine keys a filter's target at the TOP-LEVEL asx_nodefiltergroup (one asx_tableconfignode
+// The engine keys a filter's target at the TOP-LEVEL mlc_nodefiltergroup (one mlc_tableconfignode
 // per row): NodeFilterEvaluator.EvaluateFilterGroup evaluates a group and all nested descendants
 // against the same node's records, and ConditionEvaluator.ApplyNodeFilters reads only each
 // top-level owned group's TableConfigNodeId. So one filter tree = one target node; a condition
@@ -42,7 +42,7 @@ export type NodeFilterExists = {
 export type NodeFilterNode = NodeFilterGroupModel | NodeFilterLeaf | NodeFilterExists;
 
 // One top-level engine filter group: every criterion in `root` (and its nested groups)
-// filters `targetNodeId`'s records. root.id === the engine asx_nodefiltergroup id.
+// filters `targetNodeId`'s records. root.id === the engine mlc_nodefiltergroup id.
 export type NodeFilterBlock = { targetNodeId: string | null; root: NodeFilterGroupModel };
 
 export function emptyLeaf(): NodeFilterLeaf {

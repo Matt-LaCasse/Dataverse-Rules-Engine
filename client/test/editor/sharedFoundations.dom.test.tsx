@@ -117,7 +117,7 @@ describe("InspectorSection", () => {
     expect(screen.getByText("As system · UTC")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Evaluation/ }));
     expect(screen.queryByText("As system · UTC")).toBeNull();
-    expect(sessionStorage.getItem("asx.inspector.evaluation")).toBe("1");
+    expect(sessionStorage.getItem("mlc.inspector.evaluation")).toBe("1");
     unmount();
     renderWithFluent(<InspectorSection id="evaluation" title="Evaluation" summary="x"><span>Body</span></InspectorSection>);
     expect(screen.getByText("Body")).toBeVisible();

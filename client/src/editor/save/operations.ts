@@ -27,7 +27,7 @@ const bind = (set: string, id: string) => `/${set}(${id})`;
 
 export async function createConfig(api: EditorApi, args: { name: string; table: string }): Promise<string> {
   return api.createRecord(ENTITY.tableConfig, {
-    asx_name: args.name, asx_tablelogicalname: args.table, asx_tableconfigtype: 1,
+    mlc_name: args.name, mlc_tablelogicalname: args.table, mlc_tableconfigtype: 1,
   });
 }
 
@@ -37,7 +37,7 @@ export async function createRule(
   const rootId = args.existingRootId
     ?? await createConfig(api, { name: args.newConfigName ?? args.table, table: args.table });
   return api.createRecord(ENTITY.rule, {
-    asx_name: args.name, asx_tablelogicalname: args.table, asx_triggers: encodeMultiSelect(args.triggers),
+    mlc_name: args.name, mlc_tablelogicalname: args.table, mlc_triggers: encodeMultiSelect(args.triggers),
     [`${BIND_NAV.ruleRootTableConfig}@odata.bind`]: bind(ENTITY_SET.tableConfig, rootId),
   });
 }
@@ -69,12 +69,12 @@ export async function duplicateConfig(api: EditorApi, rootId: string): Promise<s
   const idMap = new Map<string, string>();
   for (const { node } of flattenForDisplay(nodes, rootId)) {   // pre-order: parent before child
     const data: Record<string, any> = {
-      asx_name: node.id === rootId ? `Copy of ${node.name}` : node.name,
-      asx_tablelogicalname: node.tableLogicalName,
-      asx_tableconfigtype: node.tableConfigType ? tableConfigTypeValue(node.tableConfigType) : 1,
-      asx_lookupcolumnlogicalname: node.lookupColumnLogicalName,
-      asx_childlinkfield: node.childLinkField,
-      asx_lookuptargetidattribute: node.lookupTargetIdAttribute,
+      mlc_name: node.id === rootId ? `Copy of ${node.name}` : node.name,
+      mlc_tablelogicalname: node.tableLogicalName,
+      mlc_tableconfigtype: node.tableConfigType ? tableConfigTypeValue(node.tableConfigType) : 1,
+      mlc_lookupcolumnlogicalname: node.lookupColumnLogicalName,
+      mlc_childlinkfield: node.childLinkField,
+      mlc_lookuptargetidattribute: node.lookupTargetIdAttribute,
     };
     const newParent = node.parentTableConfigId ? idMap.get(node.parentTableConfigId) : undefined;
     if (newParent) data[`${BIND_NAV.tableConfigParent}@odata.bind`] = bind(ENTITY_SET.tableConfig, newParent);

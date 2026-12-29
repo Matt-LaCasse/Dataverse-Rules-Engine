@@ -37,11 +37,11 @@ def drop_table(logical):
 
 def main():
     # 1. rule graph (children first: actions, conditions, groups, then rules, then SAMPLE tableconfigs)
-    delete_by_name("asx_ruleactions", "asx_ruleactionid", "asx_name", "SAMPLE ")
-    delete_by_name("asx_ruleconditions", "asx_ruleconditionid", "asx_name", "SAMPLE ")
-    delete_by_name("asx_conditiongroups", "asx_conditiongroupid", "asx_name", "SAMPLE ")
-    delete_by_name("asx_rules", "asx_ruleid", "asx_name", "SAMPLE ")
-    # SAMPLE tableconfig nodes — delete leaf-to-root (asx_parenttable self-ref may be restrict-on-delete)
+    delete_by_name("mlc_ruleactions", "mlc_ruleactionid", "mlc_name", "SAMPLE ")
+    delete_by_name("mlc_ruleconditions", "mlc_ruleconditionid", "mlc_name", "SAMPLE ")
+    delete_by_name("mlc_conditiongroups", "mlc_conditiongroupid", "mlc_name", "SAMPLE ")
+    delete_by_name("mlc_rules", "mlc_ruleid", "mlc_name", "SAMPLE ")
+    # SAMPLE tableconfig nodes — delete leaf-to-root (mlc_parenttable self-ref may be restrict-on-delete)
     for tc_name in [
         "SAMPLE Parent Customer (lookup)",
         "SAMPLE Product (lookup)",
@@ -49,10 +49,10 @@ def main():
         "SAMPLE Order Line (child)",
         "SAMPLE Order (root)",
     ]:
-        flt = _dv.urllib.parse.quote(f"asx_name eq '{tc_name}'")
-        for r in get(f"asx_tableconfigs?$select=asx_tableconfigid&$filter={flt}")["value"]:
-            delete(f"asx_tableconfigs({r['asx_tableconfigid']})")
-        print(f"[delete] asx_tableconfigs '{tc_name}'")
+        flt = _dv.urllib.parse.quote(f"mlc_name eq '{tc_name}'")
+        for r in get(f"mlc_tableconfigs?$select=mlc_tableconfigid&$filter={flt}")["value"]:
+            delete(f"mlc_tableconfigs({r['mlc_tableconfigid']})")
+        print(f"[delete] mlc_tableconfigs '{tc_name}'")
 
     # 2. seed data (lines before orders; customers last for the self-ref/parent)
     delete_all("sample_orderlines", "sample_orderlineid")
@@ -90,7 +90,7 @@ def main():
     if sol:
         delete(f"solutions({sol[0]['solutionid']})")
         print("[delete] solution RulesEngineSampleApp")
-    pub_flt = _dv.urllib.parse.quote("uniquename eq 'ascentixsample'")
+    pub_flt = _dv.urllib.parse.quote("uniquename eq 'mlcsample'")
     pub = get(f"publishers?$select=publisherid&$filter={pub_flt}")["value"]
     if pub:
         try:

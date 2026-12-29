@@ -9,9 +9,9 @@ const col = (over: Partial<ColumnMeta>): ColumnMeta => ({
 
 const cols: ColumnMeta[] = [
   col({ logicalName: "name", displayName: "Account Name", attributeType: "String" }),
-  col({ logicalName: "asx_score", displayName: "Score", attributeType: "Integer", isCustom: true }),
+  col({ logicalName: "mlc_score", displayName: "Score", attributeType: "Integer", isCustom: true }),
   col({ logicalName: "statuscode", displayName: "Status Reason", attributeType: "Status" }),
-  col({ logicalName: "asx_rating", displayName: "Rating", attributeType: "Picklist", isCustom: true }),
+  col({ logicalName: "mlc_rating", displayName: "Rating", attributeType: "Picklist", isCustom: true }),
 ];
 
 describe("filterColumns", () => {
@@ -19,18 +19,18 @@ describe("filterColumns", () => {
     expect(filterColumns(cols, {}).length).toBe(4);
   });
   it("filters by query against display AND logical name, case-insensitive", () => {
-    expect(filterColumns(cols, { query: "score" }).map((c) => c.logicalName)).toEqual(["asx_score"]);
+    expect(filterColumns(cols, { query: "score" }).map((c) => c.logicalName)).toEqual(["mlc_score"]);
     expect(filterColumns(cols, { query: "STATUS" }).map((c) => c.logicalName)).toEqual(["statuscode"]);
-    expect(filterColumns(cols, { query: "asx_" }).map((c) => c.logicalName)).toEqual(["asx_score", "asx_rating"]);
+    expect(filterColumns(cols, { query: "mlc_" }).map((c) => c.logicalName)).toEqual(["mlc_score", "mlc_rating"]);
   });
   it("filters to custom columns only", () => {
-    expect(filterColumns(cols, { customOnly: true }).map((c) => c.logicalName)).toEqual(["asx_score", "asx_rating"]);
+    expect(filterColumns(cols, { customOnly: true }).map((c) => c.logicalName)).toEqual(["mlc_score", "mlc_rating"]);
   });
   it("filters to a compatible kind (strict same-family)", () => {
-    expect(filterColumns(cols, { compatibleWith: "optionset" }).map((c) => c.logicalName)).toEqual(["statuscode", "asx_rating"]);
+    expect(filterColumns(cols, { compatibleWith: "optionset" }).map((c) => c.logicalName)).toEqual(["statuscode", "mlc_rating"]);
   });
   it("composes all filters", () => {
-    expect(filterColumns(cols, { customOnly: true, compatibleWith: "optionset", query: "rat" }).map((c) => c.logicalName)).toEqual(["asx_rating"]);
+    expect(filterColumns(cols, { customOnly: true, compatibleWith: "optionset", query: "rat" }).map((c) => c.logicalName)).toEqual(["mlc_rating"]);
   });
   it("excludes named columns", () => {
     const testCols = [

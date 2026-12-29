@@ -131,7 +131,7 @@ def summarize_saves(samples):
 
 
 def summarize_pages(pages):
-    """One Rule Run's asx_ProcessRunPage diagnostics: every figure summed over its pages, the
+    """One Rule Run's mlc_ProcessRunPage diagnostics: every figure summed over its pages, the
     slowest page, and records per hour of engine time."""
     if not pages:
         return empty_summary()
@@ -178,7 +178,7 @@ def _share(name, share):
 
 
 def _captures(results):
-    """Whether any step carries diagCaptured (S2/S3: the saves whose asx_rulediagnostic row was found, of saved)."""
+    """Whether any step carries diagCaptured (S2/S3: the saves whose mlc_rulediagnostic row was found, of saved)."""
     return any(r.get("diagCaptured") for r in results)
 
 

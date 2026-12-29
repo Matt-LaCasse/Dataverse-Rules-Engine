@@ -124,10 +124,10 @@ describe("multi-outcome rules (docs/Schema.md 2.18-2.19)", () => {
     await expectNotesOnCreate("late_vip", 10, true, "vip only");
   }, 240000);
 
-  // Manual checklist guard: the Rules Engine Author role is granted CRUD on the two new tables by
+  // Manual checklist guard: the MLC Rules Engine Author role is granted CRUD on the two new tables by
   // hand in each environment. Without it, an Author cannot save any action's Fires-when tree.
   it("an Author-only principal can create a rule with an outcome and a Fires-when tree", async () => {
-    const hint = "Rules Engine Author needs privileges on asx_actionconditiongroup / asx_actionconditiontest (see the plan's manual checklist)";
+    const hint = "MLC Rules Engine Author needs privileges on mlc_actionconditiongroup / mlc_actionconditiontest (see the plan's manual checklist)";
     const authorToken = await devOrg("authorSp").token();
     let ruleId: string | undefined;
     try {
@@ -150,23 +150,23 @@ describe("multi-outcome rules (docs/Schema.md 2.18-2.19)", () => {
 
     // The Author can also read the tree back.
     const authorApi = createDevApi(authorToken);
-    const actions = await authorApi.retrieveMultipleRecords(ENTITY_SET.action, `?$filter=_asx_rule_value eq ${ruleId}&$select=asx_ruleactionid`);
+    const actions = await authorApi.retrieveMultipleRecords(ENTITY_SET.action, `?$filter=_mlc_rule_value eq ${ruleId}&$select=mlc_ruleactionid`);
     expect(actions.entities.length).toBe(1);
-    const actionId = actions.entities[0].asx_ruleactionid as string;
-    const groups = await authorApi.retrieveMultipleRecords(ENTITY_SET.actionConditionGroup, `?$filter=_asx_ruleaction_value eq ${actionId}&$select=asx_actionconditiongroupid`);
+    const actionId = actions.entities[0].mlc_ruleactionid as string;
+    const groups = await authorApi.retrieveMultipleRecords(ENTITY_SET.actionConditionGroup, `?$filter=_mlc_ruleaction_value eq ${actionId}&$select=mlc_actionconditiongroupid`);
     expect(groups.entities.length, hint).toBe(1);
     const tests = await authorApi.retrieveMultipleRecords(ENTITY_SET.actionConditionTest,
-      `?$filter=_asx_actionconditiongroup_value eq ${groups.entities[0].asx_actionconditiongroupid}&$select=asx_actionconditiontestid`);
+      `?$filter=_mlc_actionconditiongroup_value eq ${groups.entities[0].mlc_actionconditiongroupid}&$select=mlc_actionconditiontestid`);
     expect(tests.entities.length, hint).toBe(1);
 
     // And delete it, as the Author: tests, then groups (children before the root), then the rule.
     try {
-      for (const t of tests.entities) await deleteDevRecord(ENTITY_SET.actionConditionTest, t.asx_actionconditiontestid as string, authorToken);
+      for (const t of tests.entities) await deleteDevRecord(ENTITY_SET.actionConditionTest, t.mlc_actionconditiontestid as string, authorToken);
       const all = await authorApi.retrieveMultipleRecords(ENTITY_SET.actionConditionGroup,
-        `?$filter=_asx_ruleaction_value eq ${actionId}&$select=asx_actionconditiongroupid,_asx_parentgroup_value`);
-      const nested = all.entities.filter((g: any) => g._asx_parentgroup_value);
-      const roots = all.entities.filter((g: any) => !g._asx_parentgroup_value);
-      for (const g of [...nested, ...roots]) await deleteDevRecord(ENTITY_SET.actionConditionGroup, g.asx_actionconditiongroupid as string, authorToken);
+        `?$filter=_mlc_ruleaction_value eq ${actionId}&$select=mlc_actionconditiongroupid,_mlc_parentgroup_value`);
+      const nested = all.entities.filter((g: any) => g._mlc_parentgroup_value);
+      const roots = all.entities.filter((g: any) => !g._mlc_parentgroup_value);
+      for (const g of [...nested, ...roots]) await deleteDevRecord(ENTITY_SET.actionConditionGroup, g.mlc_actionconditiongroupid as string, authorToken);
       await deleteDevRecord(ENTITY_SET.rule, ruleId!, authorToken);
     } catch (e: any) {
       throw new Error(`${hint}: ${e?.message}`);

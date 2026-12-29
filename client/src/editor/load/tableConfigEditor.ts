@@ -22,8 +22,8 @@ export interface ConfigUsage {
 export const CONFIG_RULE_SENTINEL_ID = "__config-editor__";
 
 const MAX_DEPTH = 25;
-// asx_rulecondition.asx_conditiongroup (the NAV.groupConditions relationship's lookup).
-const CONDITION_GROUP = "_asx_conditiongroup_value";
+// mlc_rulecondition.mlc_conditiongroup (the NAV.groupConditions relationship's lookup).
+const CONDITION_GROUP = "_mlc_conditiongroup_value";
 const USAGE_CHUNK = 20;
 
 function chunk<T>(arr: T[], size: number): T[][] {
@@ -32,13 +32,13 @@ function chunk<T>(arr: T[], size: number): T[][] {
   return out;
 }
 
-// Walk asx_parenttable up from an arbitrary config record to its RootTable node.
+// Walk mlc_parenttable up from an arbitrary config record to its RootTable node.
 export async function resolveConfigRoot(api: WebApiPort, recordId: string): Promise<string> {
   let cur: TableConfigRef = mapTableConfig(await api.retrieveRecord(ENTITY.tableConfig, recordId, "?$select=" + TABLECONFIG_SELECT));
   let depth = 0;
   while (cur.tableConfigType !== "RootTable" && cur.parentTableConfigId) {
     if (++depth > MAX_DEPTH)
-      throw new Error("Table-config parent chain exceeds max depth: possible asx_parenttable cycle.");
+      throw new Error("Table-config parent chain exceeds max depth: possible mlc_parenttable cycle.");
     cur = mapTableConfig(await api.retrieveRecord(ENTITY.tableConfig, cur.parentTableConfigId, "?$select=" + TABLECONFIG_SELECT));
   }
   return cur.id;
@@ -49,10 +49,10 @@ export async function resolveConfigRoot(api: WebApiPort, recordId: string): Prom
 // group; an action carries the rule directly.
 export async function loadConfigUsage(api: WebApiPort, nodeIds: string[], rootId: string): Promise<ConfigUsage> {
   const rulesResp = await api.retrieveMultipleRecords(
-    ENTITY.rule, `?$select=asx_ruleid,asx_name,statuscode&$filter=${LOOKUP.ruleOfTableConfig} eq ${rootId}`,
+    ENTITY.rule, `?$select=mlc_ruleid,mlc_name,statuscode&$filter=${LOOKUP.ruleOfTableConfig} eq ${rootId}`,
   );
   const rules: RuleUsage[] = rulesResp.entities.map((r: any) => ({
-    id: r.asx_ruleid, name: r.asx_name ?? "", statusCode: r.statuscode ?? null, refs: [],
+    id: r.mlc_ruleid, name: r.mlc_name ?? "", statusCode: r.statuscode ?? null, refs: [],
   }));
   const byRule = new Map(rules.map((r) => [String(r.id).toLowerCase(), r]));
   const bump = (ruleId: string | undefined, nodeId: string, kind: "conditions" | "actions") => {
@@ -95,9 +95,9 @@ export async function loadConfigUsage(api: WebApiPort, nodeIds: string[], rootId
   for (const ids of chunk(groupIds, USAGE_CHUNK)) {
     const resp = await api.retrieveMultipleRecords(
       ENTITY.group,
-      `?$select=asx_conditiongroupid,${LOOKUP.ruleOfGroup}&$filter=${ids.map((id) => `asx_conditiongroupid eq ${id}`).join(" or ")}`,
+      `?$select=mlc_conditiongroupid,${LOOKUP.ruleOfGroup}&$filter=${ids.map((id) => `mlc_conditiongroupid eq ${id}`).join(" or ")}`,
     );
-    for (const g of resp.entities) ruleOfGroup.set(String(g.asx_conditiongroupid).toLowerCase(), g[LOOKUP.ruleOfGroup]);
+    for (const g of resp.entities) ruleOfGroup.set(String(g.mlc_conditiongroupid).toLowerCase(), g[LOOKUP.ruleOfGroup]);
   }
   for (const c of conditionNodes) {
     const rule = c.group ? ruleOfGroup.get(c.group.toLowerCase()) : undefined;

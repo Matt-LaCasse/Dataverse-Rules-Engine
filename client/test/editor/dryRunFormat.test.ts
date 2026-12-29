@@ -22,10 +22,10 @@ describe("dry-run formatting", () => {
       .toBe("Change set: 2 creates, 1 update, 0 deletes · 3 unchanged");
   });
 
-  it("parses the asx_RunRules outputs and rejects a missing Results", () => {
+  it("parses the mlc_RunRules outputs and rejects a missing Results", () => {
     const r = parseDryRun({ IsValid: true, Results: "[]", ChangeSet: '{"creates":0,"updates":0,"deletes":0,"unchanged":0}' });
     expect(r.changeSet).toEqual({ creates: 0, updates: 0, deletes: 0, unchanged: 0 });
-    expect(() => parseDryRun({})).toThrow("asx_RunRules returned no Results payload");
+    expect(() => parseDryRun({})).toThrow("mlc_RunRules returned no Results payload");
     expect(triggerName(4)).toBe("OnUpdate");
     expect(triggerName(3)).toBe("OnDemand");
   });

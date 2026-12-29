@@ -19,7 +19,7 @@ describe("createApi", () => {
     expect(req.Triggers).toBe("OnForm");
     const meta = req.getMetadata();
     expect(meta.operationType).toBe(1); // Function
-    expect(meta.operationName).toBe("asx_ReadRules");
+    expect(meta.operationName).toBe("mlc_ReadRules");
     expect(meta.boundParameter).toBeNull();
   });
 
@@ -40,7 +40,7 @@ describe("createApi", () => {
     expect(req.RecordId).toBe("abc");
     expect(req.RecordJson).toBe('{"name":"x"}');
     expect(req.getMetadata().operationType).toBe(0); // Action
-    expect(req.getMetadata().operationName).toBe("asx_RunRules");
+    expect(req.getMetadata().operationName).toBe("mlc_RunRules");
   });
 
   it("runRules omits RecordId when null (unsaved record)", async () => {
@@ -63,14 +63,14 @@ describe("createApi", () => {
     ])("%s", async (_label, body) => {
       const api = createApi(executeReturning(body as Record<string, unknown>));
       await expect(api.runRules("account", "abc", "{}", "OnForm")).rejects.toThrow(
-        /asx_RunRules returned no Results payload/,
+        /mlc_RunRules returned no Results payload/,
       );
     });
 
     it("a null body is rejected too, not read through with optional chaining", async () => {
       const api = createApi(vi.fn(async (_req: unknown) => ({ json: async () => null })));
       await expect(api.runRules("account", "abc", "{}", "OnForm")).rejects.toThrow(
-        /asx_RunRules returned no Results payload/,
+        /mlc_RunRules returned no Results payload/,
       );
     });
 

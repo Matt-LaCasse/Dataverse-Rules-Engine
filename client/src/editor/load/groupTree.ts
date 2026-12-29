@@ -6,14 +6,14 @@ import { LOOKUP, NAV } from "./odata";
 function mapGroupShallow(raw: any): ConditionGroupNode {
   const conditions = (raw[NAV.groupConditions] ?? []).map(mapConditionRecord);
   return {
-    id: raw.asx_conditiongroupid,
-    name: raw.asx_name ?? "",
+    id: raw.mlc_conditiongroupid,
+    name: raw.mlc_name ?? "",
     // Row version for the group's own PATCH (`If-Match`). See mappers.ts's etagOf.
     etag: raw["@odata.etag"] ?? null,
     parentGroupId: raw[LOOKUP.parentGroup] ?? null,
     logicalOperator: logicalOperatorLabel(
-      raw.asx_logicaloperator == null ? null : Number(raw.asx_logicaloperator)),
-    isExecutionCondition: !!raw.asx_isexecutioncondition,
+      raw.mlc_logicaloperator == null ? null : Number(raw.mlc_logicaloperator)),
+    isExecutionCondition: !!raw.mlc_isexecutioncondition,
     conditions,
     groups: [],
   };

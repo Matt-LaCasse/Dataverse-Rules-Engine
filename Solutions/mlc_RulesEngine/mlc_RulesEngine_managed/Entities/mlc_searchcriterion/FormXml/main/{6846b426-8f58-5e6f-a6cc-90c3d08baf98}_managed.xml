@@ -1,0 +1,107 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{6846b426-8f58-5e6f-a6cc-90c3d08baf98}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{ffbe23ee-6ba8-529a-b856-0fe6e3553f89}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{7cb51ba8-1977-594a-8f75-f65be23d1292}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{ac27eaf0-db68-5825-9971-260e5346a4d7}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{7cf86e96-4205-5778-a69c-911c8c3dbce0}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{45d7dc4c-731f-5ced-b783-d8114490cc57}">
+                  <labels>
+                    <label description="Relationships" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{490a9896-9c1a-5f0e-a9b5-79ae2ad348c3}">
+                        <labels>
+                          <label description="Criteria Group" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_criteriagroup" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_criteriagroup" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{93bfebe0-d4a5-5b97-bec6-23f0f2ea3f02}">
+                  <labels>
+                    <label description="Details" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{1385dfd7-67e3-57d2-b1e4-554ddfdc9884}">
+                        <labels>
+                          <label description="Field Name" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_fieldname" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_fieldname" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{9d05c506-103b-5842-95ca-241f6e73cb22}">
+                        <labels>
+                          <label description="Operator" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_operator" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_operator" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c1779e9e-f56f-5807-bbfa-5d608f8efd3e}">
+                        <labels>
+                          <label description="Value" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_value" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_value" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{CC652D6A-11D1-5189-A77A-652B705B9CDA}" name="sc_general">
+                  <labels>
+                    <label description="Search Criterion" languagecode="1033" />
+                  </labels>
+                  <rows />
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

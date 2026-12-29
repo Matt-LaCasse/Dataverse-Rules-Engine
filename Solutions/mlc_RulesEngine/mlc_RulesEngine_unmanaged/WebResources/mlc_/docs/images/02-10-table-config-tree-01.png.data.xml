@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{ba08af11-4ad1-51b4-bd56-525bc7addf38}</WebResourceId>
+  <Name>mlc_/docs/images/02-10-table-config-tree-01.png</Name>
+  <DisplayName>Docs image 02-10-table-config-tree-01.png</DisplayName>
+  <WebResourceType>5</WebResourceType>
+  <IntroducedVersion>1.0.0.51</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_docsimages02-10-table-config-tree-01pngBA08AF11-4AD1-51B4-BD56-525BC7ADDF38</FileName>
+</WebResource>

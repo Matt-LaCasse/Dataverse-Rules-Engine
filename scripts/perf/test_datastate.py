@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import datastate  # noqa: E402
 
-COUNTS = {"perf_root": 5, "perf_child1": 50000, "asx_rule": 101}
+COUNTS = {"perf_root": 5, "perf_child1": 50000, "mlc_rule": 101}
 
 
 def test_a_saved_step_matches_only_the_same_fingerprint_and_the_same_counts():

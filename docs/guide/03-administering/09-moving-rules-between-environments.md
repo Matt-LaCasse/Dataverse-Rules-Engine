@@ -33,12 +33,12 @@ Before you start, install Microsoft's **Power Platform Build Tools** extension i
 organization. It provides the **Power Platform** service connection type the tasks sign in with.
 
 1. Install **Rules Transport Tasks** from the
-   [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=AscentixSoftware.rules-transport-tasks).
+   [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=MattLaCasse.rules-transport-tasks).
 2. Create a **Power Platform** service connection for each environment you read from or write to.
    Both authentication types work: a client secret, or workload identity federation (no secret to
    store or rotate).
 3. In each environment, add the connection's service principal as an **application user** and
-   give it the **Rules Engine Author** role (*Security Roles*). Export reads rules; import creates,
+   give it the **MLC Rules Engine Author** role (*Security Roles*). Export reads rules; import creates,
    updates, publishes and archives them. Import needs Write on **Rule**, and Create as well for a
    rule that is new in the target.
 
@@ -51,7 +51,7 @@ organization. It provides the **Power Platform** service connection type the tas
 | `connection` | The service connection to export from |
 | `ruleSets` | Rule set names, one per line |
 | `rules` | Optional rule names, one per line. Narrows the rule sets to these rules |
-| `outputPath` | Where to write the `.asxrules.json` package |
+| `outputPath` | Where to write the `.rulespackage.json` package |
 
 Only **Published** rules are exported. A draft or archived rule in a selected set is skipped with a
 warning, and so is a name in `rules` that matches no rule.
@@ -78,20 +78,20 @@ steps:
       connection: 'Dataverse-Dev'
       ruleSets: |
         Finance
-      outputPath: '$(Build.ArtifactStagingDirectory)/rules.asxrules.json'
+      outputPath: '$(Build.ArtifactStagingDirectory)/rules.rulespackage.json'
 
   - task: RulesTransportImport@0
     displayName: Check the import against test
     inputs:
       connection: 'Dataverse-Test'
-      packagePath: '$(Build.ArtifactStagingDirectory)/rules.asxrules.json'
+      packagePath: '$(Build.ArtifactStagingDirectory)/rules.rulespackage.json'
       dryRun: true
 
   - task: RulesTransportImport@0
     displayName: Import into test
     inputs:
       connection: 'Dataverse-Test'
-      packagePath: '$(Build.ArtifactStagingDirectory)/rules.asxrules.json'
+      packagePath: '$(Build.ArtifactStagingDirectory)/rules.rulespackage.json'
       targetChanges: skip
       missingRules: leave
 ```

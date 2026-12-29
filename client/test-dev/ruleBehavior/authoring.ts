@@ -56,51 +56,51 @@ export async function ensureTableConfig(): Promise<TableConfigGraph> {
 
   try {
     const order = await createNode({
-      asx_name: "ZZ_RB_TC_order",
-      asx_tablelogicalname: "sample_order",
-      asx_tableconfigtype: 1, // Root
+      mlc_name: "ZZ_RB_TC_order",
+      mlc_tablelogicalname: "sample_order",
+      mlc_tableconfigtype: 1, // Root
     });
     const customer = await createNode({
-      asx_name: "ZZ_RB_TC_customer",
-      asx_tablelogicalname: "sample_customer",
-      asx_tableconfigtype: 2, // Lookup
-      asx_lookupcolumnlogicalname: "sample_customerid",
-      // Required on every LookupTable node (docs/Schema.md, Table Config, asx_lookuptargetidattribute): the target table's own
+      mlc_name: "ZZ_RB_TC_customer",
+      mlc_tablelogicalname: "sample_customer",
+      mlc_tableconfigtype: 2, // Lookup
+      mlc_lookupcolumnlogicalname: "sample_customerid",
+      // Required on every LookupTable node (docs/Schema.md, Table Config, mlc_lookuptargetidattribute): the target table's own
       // primary-id attribute, used to batch-load lookup targets. Confirmed live via
       // EntityDefinitions(LogicalName='sample_customer')/PrimaryIdAttribute == sample_customerid.
-      asx_lookuptargetidattribute: "sample_customerid",
+      mlc_lookuptargetidattribute: "sample_customerid",
       [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${order})`,
     });
     const parent = await createNode({
-      asx_name: "ZZ_RB_TC_parent",
-      asx_tablelogicalname: "sample_customer",
-      asx_tableconfigtype: 2, // Lookup (self-ref)
-      asx_lookupcolumnlogicalname: "sample_parentcustomerid",
-      asx_lookuptargetidattribute: "sample_customerid", // self-ref: same target table as `customer`
+      mlc_name: "ZZ_RB_TC_parent",
+      mlc_tablelogicalname: "sample_customer",
+      mlc_tableconfigtype: 2, // Lookup (self-ref)
+      mlc_lookupcolumnlogicalname: "sample_parentcustomerid",
+      mlc_lookuptargetidattribute: "sample_customerid", // self-ref: same target table as `customer`
       [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${customer})`,
     });
     const line = await createNode({
-      asx_name: "ZZ_RB_TC_line",
-      asx_tablelogicalname: "sample_orderline",
-      asx_tableconfigtype: 3, // Child
-      asx_childlinkfield: "sample_orderid",
+      mlc_name: "ZZ_RB_TC_line",
+      mlc_tablelogicalname: "sample_orderline",
+      mlc_tableconfigtype: 3, // Child
+      mlc_childlinkfield: "sample_orderid",
       [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${order})`,
     });
     const product = await createNode({
-      asx_name: "ZZ_RB_TC_product",
-      asx_tablelogicalname: "sample_product",
-      asx_tableconfigtype: 2, // Lookup
-      asx_lookupcolumnlogicalname: "sample_productid",
+      mlc_name: "ZZ_RB_TC_product",
+      mlc_tablelogicalname: "sample_product",
+      mlc_tableconfigtype: 2, // Lookup
+      mlc_lookupcolumnlogicalname: "sample_productid",
       // Confirmed live via EntityDefinitions(LogicalName='sample_product')/PrimaryIdAttribute.
-      asx_lookuptargetidattribute: "sample_productid",
+      mlc_lookuptargetidattribute: "sample_productid",
       [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${line})`,
     });
 
     const shipment = await createNode({
-      asx_name: "ZZ_RB_TC_shipment",
-      asx_tablelogicalname: "sample_shipment",
-      asx_tableconfigtype: 3, // Child (sibling collection of line, under order)
-      asx_childlinkfield: "sample_orderid",
+      mlc_name: "ZZ_RB_TC_shipment",
+      mlc_tablelogicalname: "sample_shipment",
+      mlc_tableconfigtype: 3, // Child (sibling collection of line, under order)
+      mlc_childlinkfield: "sample_orderid",
       [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${order})`,
     });
 
@@ -115,7 +115,7 @@ export async function ensureTableConfig(): Promise<TableConfigGraph> {
   }
 }
 
-// A freshly created asx_tableconfig row is not immediately visible to the engine's id-filtered
+// A freshly created mlc_tableconfig row is not immediately visible to the engine's id-filtered
 // RetrieveMultiple over that table (settle.ts configsVisible, the config-tree settle; 60s cap).
 async function awaitConfigsVisible(ids: string[], capMs = 60000): Promise<void> {
   await configsVisible(ids, capMs);
@@ -145,23 +145,23 @@ export async function ensureLineRootedConfig(): Promise<LineRootedGraph> {
 
   try {
     const lineRoot = await createNode({
-      asx_name: "ZZ_RB_TC_lineroot",
-      asx_tablelogicalname: "sample_orderline",
-      asx_tableconfigtype: 1, // Root
+      mlc_name: "ZZ_RB_TC_lineroot",
+      mlc_tablelogicalname: "sample_orderline",
+      mlc_tableconfigtype: 1, // Root
     });
     const order = await createNode({
-      asx_name: "ZZ_RB_TC_lineroot_order",
-      asx_tablelogicalname: "sample_order",
-      asx_tableconfigtype: 2, // Lookup
-      asx_lookupcolumnlogicalname: "sample_orderid",
-      asx_lookuptargetidattribute: "sample_orderid",
+      mlc_name: "ZZ_RB_TC_lineroot_order",
+      mlc_tablelogicalname: "sample_order",
+      mlc_tableconfigtype: 2, // Lookup
+      mlc_lookupcolumnlogicalname: "sample_orderid",
+      mlc_lookuptargetidattribute: "sample_orderid",
       [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${lineRoot})`,
     });
     const siblings = await createNode({
-      asx_name: "ZZ_RB_TC_lineroot_siblings",
-      asx_tablelogicalname: "sample_orderline",
-      asx_tableconfigtype: 3, // Child
-      asx_childlinkfield: "sample_orderid",
+      mlc_name: "ZZ_RB_TC_lineroot_siblings",
+      mlc_tablelogicalname: "sample_orderline",
+      mlc_tableconfigtype: 3, // Child
+      mlc_childlinkfield: "sample_orderid",
       [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${order})`,
     });
 
@@ -190,11 +190,11 @@ export async function ensureAccountSetConfig(): Promise<AccountSetGraph> {
     return id;
   }
   try {
-    const account = await createNode({ asx_name: "ZZ_RB_TC_set_account", asx_tablelogicalname: "account", asx_tableconfigtype: 1 });
-    const contacts = await createNode({ asx_name: "ZZ_RB_TC_set_contacts", asx_tablelogicalname: "contact", asx_tableconfigtype: 3,
-      asx_childlinkfield: "parentcustomerid", [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${account})` });
-    const tasks = await createNode({ asx_name: "ZZ_RB_TC_set_tasks", asx_tablelogicalname: "task", asx_tableconfigtype: 3,
-      asx_childlinkfield: "regardingobjectid", [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${contacts})` });
+    const account = await createNode({ mlc_name: "ZZ_RB_TC_set_account", mlc_tablelogicalname: "account", mlc_tableconfigtype: 1 });
+    const contacts = await createNode({ mlc_name: "ZZ_RB_TC_set_contacts", mlc_tablelogicalname: "contact", mlc_tableconfigtype: 3,
+      mlc_childlinkfield: "parentcustomerid", [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${account})` });
+    const tasks = await createNode({ mlc_name: "ZZ_RB_TC_set_tasks", mlc_tablelogicalname: "task", mlc_tableconfigtype: 3,
+      mlc_childlinkfield: "regardingobjectid", [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${contacts})` });
     await awaitConfigsVisible([account, contacts, tasks]);
     return { account, contacts, tasks, cleanup: () => deleteInReverse(created) };
   } catch (err) {
@@ -212,23 +212,23 @@ export interface ConditionCfg {
   column?: string; // FieldComparison LHS column; RegexMatch target column
   operator?: number; // comparison operator enum (FieldComparison / Expression)
   valueSource?: number; // 1 Literal | 2 FieldReference
-  literal?: string; // asx_comparisonvalue payload: Literal (src 1) / Template string (src 3) / DateExpression JSON (src 4); RegexMatch pattern; Expression literal RHS
+  literal?: string; // mlc_comparisonvalue payload: Literal (src 1) / Template string (src 3) / DateExpression JSON (src 4); RegexMatch pattern; Expression literal RHS
   valueColumn?: string; // FieldReference RHS column (source 2)
-  valueNodeId?: string; // FieldReference RHS node (source 2) -> asx_ComparisonValueNode
-  minRows?: number; // RowCount asx_minexpectedrows
-  maxRows?: number; // RowCount asx_maxexpectedrows
-  expression?: string; // Expression (Calculation, type 4): asx_conditionexpression (mathexpr LHS)
-  expressionFilters?: string; // Expression (Calculation): asx_expressionfilters JSON map
+  valueNodeId?: string; // FieldReference RHS node (source 2) -> mlc_ComparisonValueNode
+  minRows?: number; // RowCount mlc_minexpectedrows
+  maxRows?: number; // RowCount mlc_maxexpectedrows
+  expression?: string; // Expression (Calculation, type 4): mlc_conditionexpression (mathexpr LHS)
+  expressionFilters?: string; // Expression (Calculation): mlc_expressionfilters JSON map
   nodeFilter?: {
-    // "Only consider records where…": one flat AND asx_nodefiltergroup on targetNodeId.
-    targetNodeId: string; // asx_tableconfignode, the node whose rows are filtered
+    // "Only consider records where…": one flat AND mlc_nodefiltergroup on targetNodeId.
+    targetNodeId: string; // mlc_tableconfignode, the node whose rows are filtered
     criteria: Array<{
       fieldName?: string;
       operator?: string; // TEXT token: eq/ne/gt/ge/lt/le/like/not-like/null/not-null/contains/not-contains
       value?: string; // literal RHS
       valueSource?: number; // 1 Literal (default) | 2 FieldReference | 4 DateExpression (JSON in value)
       valueColumn?: string; // FieldReference RHS column
-      valueNodeId?: string; // FieldReference RHS node (asx_comparisonvaluenode); omit ⇒ same record
+      valueNodeId?: string; // FieldReference RHS node (mlc_comparisonvaluenode); omit ⇒ same record
       exists?: {
         // EXISTS criterion (criteriontype 2): the target's related collection has min..max rows
         // matching the sub-filter. Sub-filter group hangs off the criterion (owningcriterion).
@@ -256,17 +256,17 @@ export interface ActionCfg {
   fireOn?: number; // 1 | 2
   when?: WhenCfg; // explicit Fires-when tree; neither `when` nor `fireOn` -> Always (empty root ALL)
   targetColumn?: string; // SetVisible/SetRequired target; field-level Block; omit for form-level
-  valueBool?: boolean; // SetVisible/SetRequired: asx_valuebool (show / required when true)
+  valueBool?: boolean; // SetVisible/SetRequired: mlc_valuebool (show / required when true)
   message?: string; // ShowMessage / Block text (not used by SetVisible/SetRequired)
   severity?: number; // 1 Information | 2 Warning | 3 Error
-  targetTable?: string; // CreateRecord: asx_targettable (logical name, singular)
-  targetNodeId?: string; // Update/Delete/Deactivate/CreateRecord: asx_TargetNode @odata.bind — a
+  targetTable?: string; // CreateRecord: mlc_targettable (logical name, singular)
+  targetNodeId?: string; // Update/Delete/Deactivate/CreateRecord: mlc_TargetNode @odata.bind — a
   // single-cardinality node (root/lookup: writes that one record), or a collection node (writes
   // every filtered row: a set action, docs/Schema.md §2.9/§4)
-  fieldMapping?: string; // Create/Update: asx_fieldmapping JSON string
-  applyToPrevious?: boolean; // Update Record: asx_applytoprevious
-  order?: number; // asx_order: dispatch order among the actions that fire (default 1)
-  // a set action's Rows filter: one AND group on targetNodeId (asx_RuleAction bind), criteria like ConditionCfg.nodeFilter
+  fieldMapping?: string; // Create/Update: mlc_fieldmapping JSON string
+  applyToPrevious?: boolean; // Update Record: mlc_applytoprevious
+  order?: number; // mlc_order: dispatch order among the actions that fire (default 1)
+  // a set action's Rows filter: one AND group on targetNodeId (mlc_RuleAction bind), criteria like ConditionCfg.nodeFilter
   rowFilter?: {
     criteria: Array<{
       fieldName?: string;
@@ -285,24 +285,24 @@ export interface ActionCfg {
 export interface RuleConfig {
   name: string; // will be prefixed ZZ_RB_ if not already
   rootNodeId: string; // the order root node
-  tableLogicalName?: string; // asx_tablelogicalname; default "sample_order" (must match rootNodeId's table)
+  tableLogicalName?: string; // mlc_tablelogicalname; default "sample_order" (must match rootNodeId's table)
   triggers?: string; // default "1,2,4" (OnCreate,OnForm,OnUpdate)
-  channels?: number[]; // asx_channels (1 Standard | 2 Portal); empty/omitted ⇒ all channels
+  channels?: number[]; // mlc_channels (1 Standard | 2 Portal); empty/omitted ⇒ all channels
   groupOp?: number; // 1 And (default) | 2 Or
   conditions: ConditionCfg[];
   // Named outcomes (top-level validation groups). When given, replaces the single `conditions` group
   // (which is ignored); each is created named exactly `name`, and actions' `when` trees refer to it.
   outcomes?: { name: string; groupOp?: 1 | 2; conditions: ConditionCfg[] }[];
   token?: string; // authors as this principal (e.g. the Author-only SP) instead of the az user; cleanup still runs as the az user
-  executionConditions?: ConditionCfg[]; // rule gate (asx_isexecutioncondition=true), its own group evaluated before `conditions` (docs/Schema.md §2.3)
+  executionConditions?: ConditionCfg[]; // rule gate (mlc_isexecutioncondition=true), its own group evaluated before `conditions` (docs/Schema.md §2.3)
   actions: ActionCfg[];
   publish?: boolean; // default true; false leaves the rule Draft (e2e specs publish via the UI)
-  requireValid?: boolean; // default true; false skips the asx_ValidateRule gate (e2e invalid-rule fixtures)
+  requireValid?: boolean; // default true; false skips the mlc_ValidateRule gate (e2e invalid-rule fixtures)
   settleProbe?: () => Promise<boolean>; // post-publish enforcement settle (see awaitEnforcement)
   settleConsecutive?: number; // consecutive successful probes required (default 1)
-  evaluationContext?: number; // asx_evaluationcontext: 1 User (default) | 2 System
-  evaluationTimeZone?: string; // asx_evaluationtimezone: Windows time zone id (blank = UTC)
-  onDemandScope?: number; // asx_ondemandscope: 1 Given record (default) | 2 All records that pass its execution conditions; On demand rules only
+  evaluationContext?: number; // mlc_evaluationcontext: 1 User (default) | 2 System
+  evaluationTimeZone?: string; // mlc_evaluationtimezone: Windows time zone id (blank = UTC)
+  onDemandScope?: number; // mlc_ondemandscope: 1 Given record (default) | 2 All records that pass its execution conditions; On demand rules only
 }
 
 // Enforcement settle: repeat a sacrificial violating probe until the block is observed (the
@@ -325,7 +325,7 @@ export interface AuthoredRule {
 type FilterCriteriaCfg = NonNullable<ConditionCfg["nodeFilter"]>["criteria"];
 
 // Creates the criteria (Comparison or Exists, with a nested sub-filter group for Exists) of one
-// already-created `asx_nodefiltergroup` (`fgId`). Shared by a condition's nodeFilter ("Only
+// already-created `mlc_nodefiltergroup` (`fgId`). Shared by a condition's nodeFilter ("Only
 // consider records where…") and an action's rowFilter (Rows filter): both are one flat AND group
 // with the same criterion shape, just parented to a different owner (the condition group vs. the
 // action, via BIND_NAV.filterGroupCondition vs. BIND_NAV.filterGroupAction).
@@ -339,46 +339,46 @@ async function createFilterCriteria(
     if (crit.exists) {
       const ex = crit.exists;
       const exCritId = await api.createRecord(ENTITY_SET.nodeFilterCriterion, {
-        asx_criteriontype: 2, // Exists
-        asx_mincount: ex.minCount,
-        ...(ex.maxCount !== undefined ? { asx_maxcount: ex.maxCount } : {}),
+        mlc_criteriontype: 2, // Exists
+        mlc_mincount: ex.minCount,
+        ...(ex.maxCount !== undefined ? { mlc_maxcount: ex.maxCount } : {}),
         [`${BIND_NAV.filterCriterionGroup}@odata.bind`]: `/${ENTITY_SET.nodeFilterGroup}(${fgId})`,
         [`${BIND_NAV.filterCriterionCollectionNode}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${ex.collectionNodeId})`,
       });
       created.push({ set: ENTITY_SET.nodeFilterCriterion, id: exCritId });
       // Sub-filter group owned by the Exists criterion (NOT scoped to the condition group).
       const subFgId = await api.createRecord(ENTITY_SET.nodeFilterGroup, {
-        asx_logicaloperator: 1, // And
+        mlc_logicaloperator: 1, // And
         [`${BIND_NAV.filterGroupOwningCriterion}@odata.bind`]: `/${ENTITY_SET.nodeFilterCriterion}(${exCritId})`,
       });
       created.push({ set: ENTITY_SET.nodeFilterGroup, id: subFgId });
       for (const sc of ex.sub) {
         const scId = await api.createRecord(ENTITY_SET.nodeFilterCriterion, {
-          asx_fieldname: sc.fieldName,
-          asx_operator: sc.operator,
-          asx_criteriontype: 1, // Comparison
-          asx_value: sc.value,
+          mlc_fieldname: sc.fieldName,
+          mlc_operator: sc.operator,
+          mlc_criteriontype: 1, // Comparison
+          mlc_value: sc.value,
           [`${BIND_NAV.filterCriterionGroup}@odata.bind`]: `/${ENTITY_SET.nodeFilterGroup}(${subFgId})`,
         });
         created.push({ set: ENTITY_SET.nodeFilterCriterion, id: scId });
       }
     } else {
       const critData: Record<string, unknown> = {
-        asx_fieldname: crit.fieldName,
-        asx_operator: crit.operator,
-        asx_criteriontype: 1, // Comparison
+        mlc_fieldname: crit.fieldName,
+        mlc_operator: crit.operator,
+        mlc_criteriontype: 1, // Comparison
         [`${BIND_NAV.filterCriterionGroup}@odata.bind`]: `/${ENTITY_SET.nodeFilterGroup}(${fgId})`,
       };
       if ((crit.valueSource ?? 1) === 2) {
-        critData.asx_comparisonvaluesource = 2; // FieldReference
-        critData.asx_comparisonvaluecolumn = crit.valueColumn;
+        critData.mlc_comparisonvaluesource = 2; // FieldReference
+        critData.mlc_comparisonvaluecolumn = crit.valueColumn;
         if (crit.valueNodeId)
           critData[`${BIND_NAV.filterCriterionValueNode}@odata.bind`] = `/${ENTITY_SET.tableConfig}(${crit.valueNodeId})`;
       } else if (crit.valueSource === 4) {
-        critData.asx_comparisonvaluesource = 4; // DateExpression
-        critData.asx_value = crit.value;
+        critData.mlc_comparisonvaluesource = 4; // DateExpression
+        critData.mlc_value = crit.value;
       } else {
-        critData.asx_value = crit.value;
+        critData.mlc_value = crit.value;
       }
       const critId = await api.createRecord(ENTITY_SET.nodeFilterCriterion, critData);
       created.push({ set: ENTITY_SET.nodeFilterCriterion, id: critId });
@@ -387,62 +387,62 @@ async function createFilterCriteria(
 }
 
 // Assembles a rule + one exec group + its conditions + actions, then validates via
-// asx_ValidateRule before returning: the engine only enforces a valid Published rule, so a rule
+// mlc_ValidateRule before returning: the engine only enforces a valid Published rule, so a rule
 // this function returns is guaranteed structurally sound. Any failure along the way (create 400,
 // or a failed validate) drains everything created so far and rethrows.
 export async function authorRule(cfg: RuleConfig): Promise<AuthoredRule> {
   const api = createDevApi(cfg.token);
   const created: TrackedRecord[] = [];
 
-  // Creates one asx_rulecondition (+ any node filter) per entry in `conditions`, all parented to
+  // Creates one mlc_rulecondition (+ any node filter) per entry in `conditions`, all parented to
   // `groupId`, named `${namePrefix}<n>`. Shared by the validation group and an optional
   // execution-condition gate group (RuleConfig.executionConditions) below.
   async function addConditions(groupId: string, conditions: ConditionCfg[], namePrefix: string): Promise<void> {
     for (let i = 0; i < conditions.length; i++) {
       const c = conditions[i];
       const data: Record<string, unknown> = {
-        asx_name: `${namePrefix}${i + 1}`,
-        asx_conditiontype: c.conditionType,
+        mlc_name: `${namePrefix}${i + 1}`,
+        mlc_conditiontype: c.conditionType,
         [`${BIND_NAV.conditionGroup}@odata.bind`]: `/${ENTITY_SET.group}(${groupId})`,
         [`${BIND_NAV.conditionTableConfig}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${c.nodeId})`,
       };
       if (c.conditionType === 1) {
         // FieldComparison
-        data.asx_comparisoncolumn = c.column;
-        data.asx_comparisonoperator = c.operator;
-        data.asx_comparisonvaluesource = c.valueSource;
+        data.mlc_comparisoncolumn = c.column;
+        data.mlc_comparisonoperator = c.operator;
+        data.mlc_comparisonvaluesource = c.valueSource;
         if (c.valueSource === 1 || c.valueSource === 3 || c.valueSource === 4) {
-          // Literal (1), Template (3) string, or DateExpression (4) JSON: all live in asx_comparisonvalue.
-          data.asx_comparisonvalue = c.literal;
+          // Literal (1), Template (3) string, or DateExpression (4) JSON: all live in mlc_comparisonvalue.
+          data.mlc_comparisonvalue = c.literal;
         } else if (c.valueSource === 2) {
-          data.asx_comparisonvaluecolumn = c.valueColumn;
+          data.mlc_comparisonvaluecolumn = c.valueColumn;
           if (c.valueNodeId) {
             data[`${BIND_NAV.conditionValueNode}@odata.bind`] = `/${ENTITY_SET.tableConfig}(${c.valueNodeId})`;
           }
         }
       } else if (c.conditionType === 2) {
         // RowCount
-        data.asx_minexpectedrows = c.minRows;
-        if (c.maxRows !== undefined) data.asx_maxexpectedrows = c.maxRows;
-        data.asx_comparisonvaluesource = 1;
+        data.mlc_minexpectedrows = c.minRows;
+        if (c.maxRows !== undefined) data.mlc_maxexpectedrows = c.maxRows;
+        data.mlc_comparisonvaluesource = 1;
       } else if (c.conditionType === 3) {
-        // RegexMatch: asx_comparisoncolumn tested against the pattern in asx_comparisonvalue.
-        data.asx_comparisoncolumn = c.column;
-        data.asx_comparisonvalue = c.literal; // the regex pattern
+        // RegexMatch: mlc_comparisoncolumn tested against the pattern in mlc_comparisonvalue.
+        data.mlc_comparisoncolumn = c.column;
+        data.mlc_comparisonvalue = c.literal; // the regex pattern
       } else if (c.conditionType === 4) {
         // Expression (Calculation): mathexpr LHS vs a literal numeric RHS.
-        data.asx_conditionexpression = c.expression;
-        if (c.expressionFilters) data.asx_expressionfilters = c.expressionFilters;
-        data.asx_comparisonoperator = c.operator;
-        data.asx_comparisonvaluesource = 1; // Literal RHS
-        data.asx_comparisonvalue = c.literal;
+        data.mlc_conditionexpression = c.expression;
+        if (c.expressionFilters) data.mlc_expressionfilters = c.expressionFilters;
+        data.mlc_comparisonoperator = c.operator;
+        data.mlc_comparisonvaluesource = 1; // Literal RHS
+        data.mlc_comparisonvalue = c.literal;
       }
       const conditionId = await api.createRecord(ENTITY_SET.condition, data);
       created.push({ set: ENTITY_SET.condition, id: conditionId });
 
       if (c.nodeFilter) {
         const fgId = await api.createRecord(ENTITY_SET.nodeFilterGroup, {
-          asx_logicaloperator: 1, // And
+          mlc_logicaloperator: 1, // And
           [`${BIND_NAV.filterGroupConditionGroup}@odata.bind`]: `/${ENTITY_SET.group}(${groupId})`,
           [`${BIND_NAV.filterGroupCondition}@odata.bind`]: `/${ENTITY_SET.condition}(${conditionId})`,
           [`${BIND_NAV.filterGroupTargetNode}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${c.nodeFilter.targetNodeId})`,
@@ -459,9 +459,9 @@ export async function authorRule(cfg: RuleConfig): Promise<AuthoredRule> {
 
   async function createValidationGroup(name: string, op: number): Promise<string> {
     const id = await api.createRecord(ENTITY_SET.group, {
-      asx_name: name,
-      asx_logicaloperator: op,
-      asx_isexecutioncondition: false,
+      mlc_name: name,
+      mlc_logicaloperator: op,
+      mlc_isexecutioncondition: false,
       [`${BIND_NAV.groupRule}@odata.bind`]: `/${ENTITY_SET.rule}(${ruleId})`,
     });
     created.push({ set: ENTITY_SET.group, id });
@@ -469,11 +469,11 @@ export async function authorRule(cfg: RuleConfig): Promise<AuthoredRule> {
   }
 
   // One node of an action's Fires-when tree. Every node (not just the root) is bound to the action
-  // (asx_RuleAction) so one query loads the whole tree; nested nodes also bind asx_ParentGroup.
+  // (mlc_RuleAction) so one query loads the whole tree; nested nodes also bind mlc_ParentGroup.
   async function createFiresWhenGroup(actionId: string, op: number, order: number, parentId?: string): Promise<string> {
     const id = await api.createRecord(ENTITY_SET.actionConditionGroup, {
-      asx_logicaloperator: op,
-      asx_order: order,
+      mlc_logicaloperator: op,
+      mlc_order: order,
       [`${BIND_NAV.actionConditionGroupAction}@odata.bind`]: `/${ENTITY_SET.action}(${actionId})`,
       ...(parentId
         ? { [`${BIND_NAV.actionConditionGroupParent}@odata.bind`]: `/${ENTITY_SET.actionConditionGroup}(${parentId})` }
@@ -488,8 +488,8 @@ export async function authorRule(cfg: RuleConfig): Promise<AuthoredRule> {
     if (!outcome)
       throw new Error(`authorRule: a Fires-when test names outcome "${outcomeName}", which this rule does not have (outcomes: ${outcomes.map(o => o.name).join(", ")}).`);
     const id = await api.createRecord(ENTITY_SET.actionConditionTest, {
-      asx_expected: expected,
-      asx_order: order,
+      mlc_expected: expected,
+      mlc_order: order,
       [`${BIND_NAV.actionConditionTestGroup}@odata.bind`]: `/${ENTITY_SET.actionConditionGroup}(${groupId})`,
       [`${BIND_NAV.actionConditionTestOutcome}@odata.bind`]: `/${ENTITY_SET.group}(${outcome.id})`,
     });
@@ -539,16 +539,16 @@ export async function authorRule(cfg: RuleConfig): Promise<AuthoredRule> {
 
   try {
     ruleId = await api.createRecord(ENTITY_SET.rule, {
-      asx_name: ruleName,
-      asx_tablelogicalname: cfg.tableLogicalName ?? "sample_order",
+      mlc_name: ruleName,
+      mlc_tablelogicalname: cfg.tableLogicalName ?? "sample_order",
       // No statuscode here: the rule is born Draft, exactly like the editor's createRule
       // (client/src/editor/save/operations.ts). Published happens later via publishRule below.
-      asx_triggers: cfg.triggers ?? "1,2,4",
+      mlc_triggers: cfg.triggers ?? "1,2,4",
       // Multi-select choice: Web API wants a comma-separated string of the int values. Empty ⇒ omit ⇒ all channels.
-      ...(cfg.channels && cfg.channels.length ? { asx_channels: cfg.channels.join(",") } : {}),
-      ...(cfg.evaluationContext ? { asx_evaluationcontext: cfg.evaluationContext } : {}),
-      ...(cfg.evaluationTimeZone ? { asx_evaluationtimezone: cfg.evaluationTimeZone } : {}),
-      ...(cfg.onDemandScope ? { asx_ondemandscope: cfg.onDemandScope } : {}),
+      ...(cfg.channels && cfg.channels.length ? { mlc_channels: cfg.channels.join(",") } : {}),
+      ...(cfg.evaluationContext ? { mlc_evaluationcontext: cfg.evaluationContext } : {}),
+      ...(cfg.evaluationTimeZone ? { mlc_evaluationtimezone: cfg.evaluationTimeZone } : {}),
+      ...(cfg.onDemandScope ? { mlc_ondemandscope: cfg.onDemandScope } : {}),
       [`${BIND_NAV.ruleRootTableConfig}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${cfg.rootNodeId})`,
     });
     created.push({ set: ENTITY_SET.rule, id: ruleId });
@@ -567,13 +567,13 @@ export async function authorRule(cfg: RuleConfig): Promise<AuthoredRule> {
       outcomes.push({ name: `${ruleName}_g`, id });
     }
 
-    // Optional execution-condition gate group (asx_isexecutioncondition=true), evaluated before
+    // Optional execution-condition gate group (mlc_isexecutioncondition=true), evaluated before
     // the validation group above: a record that doesn't pass it never reaches match/no-match.
     if (cfg.executionConditions && cfg.executionConditions.length) {
       const execGroupId = await api.createRecord(ENTITY_SET.group, {
-        asx_name: `${ruleName}_eg`,
-        asx_logicaloperator: 1, // And
-        asx_isexecutioncondition: true,
+        mlc_name: `${ruleName}_eg`,
+        mlc_logicaloperator: 1, // And
+        mlc_isexecutioncondition: true,
         [`${BIND_NAV.groupRule}@odata.bind`]: `/${ENTITY_SET.rule}(${ruleId})`,
       });
       created.push({ set: ENTITY_SET.group, id: execGroupId });
@@ -583,17 +583,17 @@ export async function authorRule(cfg: RuleConfig): Promise<AuthoredRule> {
     for (let i = 0; i < cfg.actions.length; i++) {
       const a = cfg.actions[i];
       const data: Record<string, unknown> = {
-        asx_name: `${ruleName}_a${i + 1}`,
-        asx_actiontype: a.actionType,
-        asx_order: a.order ?? 1,
-        asx_isactive: true,
-        ...(a.targetColumn ? { asx_targetcolumn: a.targetColumn } : {}),
-        ...(a.valueBool !== undefined ? { asx_valuebool: a.valueBool } : {}),
-        ...(a.message !== undefined ? { asx_message: a.message } : {}),
-        ...(a.severity ? { asx_severity: a.severity } : {}),
-        ...(a.targetTable ? { asx_targettable: a.targetTable } : {}),
-        ...(a.fieldMapping !== undefined ? { asx_fieldmapping: a.fieldMapping } : {}),
-        ...(a.applyToPrevious !== undefined ? { asx_applytoprevious: a.applyToPrevious } : {}),
+        mlc_name: `${ruleName}_a${i + 1}`,
+        mlc_actiontype: a.actionType,
+        mlc_order: a.order ?? 1,
+        mlc_isactive: true,
+        ...(a.targetColumn ? { mlc_targetcolumn: a.targetColumn } : {}),
+        ...(a.valueBool !== undefined ? { mlc_valuebool: a.valueBool } : {}),
+        ...(a.message !== undefined ? { mlc_message: a.message } : {}),
+        ...(a.severity ? { mlc_severity: a.severity } : {}),
+        ...(a.targetTable ? { mlc_targettable: a.targetTable } : {}),
+        ...(a.fieldMapping !== undefined ? { mlc_fieldmapping: a.fieldMapping } : {}),
+        ...(a.applyToPrevious !== undefined ? { mlc_applytoprevious: a.applyToPrevious } : {}),
         ...(a.targetNodeId
           ? { [`${BIND_NAV.actionTargetNode}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${a.targetNodeId})` }
           : {}),
@@ -607,7 +607,7 @@ export async function authorRule(cfg: RuleConfig): Promise<AuthoredRule> {
         if (!a.targetNodeId)
           throw new Error(`authorRule: action ${i + 1} has a rowFilter but no targetNodeId to filter — a Rows filter needs the action's own target node.`);
         const fgId = await api.createRecord(ENTITY_SET.nodeFilterGroup, {
-          asx_logicaloperator: 1, // And
+          mlc_logicaloperator: 1, // And
           [`${BIND_NAV.filterGroupAction}@odata.bind`]: `/${ENTITY_SET.action}(${actionId})`,
           [`${BIND_NAV.filterGroupTargetNode}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${a.targetNodeId})`,
         });

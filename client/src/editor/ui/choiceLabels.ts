@@ -2,15 +2,15 @@ import type { OptionMeta } from "../metadata";
 
 // Friendly key → Dataverse global-choice logical name (docs/Schema.md §1).
 export const SYSTEM_CHOICE = {
-  logicalOperator: "asx_logicaloperator",
-  tableConfigType: "asx_tableconfigtype",
-  conditionType: "asx_conditiontype",
-  comparisonOperator: "asx_comparisonoperator",
-  severity: "asx_severity",
-  actionType: "asx_actiontype",
-  triggers: "asx_triggers",
-  channel: "asx_channel",
-  comparisonValueSource: "asx_comparisonvaluesource",
+  logicalOperator: "mlc_logicaloperator",
+  tableConfigType: "mlc_tableconfigtype",
+  conditionType: "mlc_conditiontype",
+  comparisonOperator: "mlc_comparisonoperator",
+  severity: "mlc_severity",
+  actionType: "mlc_actiontype",
+  triggers: "mlc_triggers",
+  channel: "mlc_channel",
+  comparisonValueSource: "mlc_comparisonvaluesource",
 } as const;
 
 export const SYSTEM_CHOICE_NAMES: string[] = Object.values(SYSTEM_CHOICE);

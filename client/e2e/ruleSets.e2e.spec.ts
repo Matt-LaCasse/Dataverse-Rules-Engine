@@ -14,7 +14,7 @@ const BLOCKED = "Move or remove its rules first.";
 
 test.beforeAll(async () => { await sweepRuleBehaviorOrphans(); });
 
-const setIdOf = (name: string) => findIdByName(ENTITY_SET.ruleSet, "asx_name", "asx_rulesetid", name);
+const setIdOf = (name: string) => findIdByName(ENTITY_SET.ruleSet, "mlc_name", "mlc_rulesetid", name);
 
 async function ruleSetOf(ruleId: string): Promise<string | null> {
   const row = await createDevApi().retrieveRecord(ENTITY_SET.rule, ruleId, `?$select=${LOOKUP.ruleSetOfRule}`);

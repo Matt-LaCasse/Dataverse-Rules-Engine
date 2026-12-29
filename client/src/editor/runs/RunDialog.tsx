@@ -30,7 +30,7 @@ const MAX_GIVEN_RECORDS = 250;
 const HIDDEN: React.CSSProperties = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" };
 const WRITES = new Set(["CreateRecord", "UpdateRecord", "DeleteRecord", "DeactivateRecord"]);
 
-/** "As if" labels for the trigger names asx_RunRules takes. */
+/** "As if" labels for the trigger names mlc_RunRules takes. */
 const AS_IF: Record<number, string> = { 1: "Created", 4: "Updated", 2: "On form", 3: "Run on demand", 5: "Deleted" };
 
 export interface RunDialogRule {
@@ -50,7 +50,7 @@ export interface RunDialogRule {
 }
 
 type RunApi = WebApiPort & Pick<BatchApi, "getClientUrl"> & {
-  /** With draftRuleId, asx_RunRules runs that draft's saved rows in place of the live rule. */
+  /** With draftRuleId, mlc_RunRules runs that draft's saved rows in place of the live rule. */
   dryRun?(table: string, recordId: string, triggers: string, draftRuleId?: string): Promise<DryRunResult>;
 };
 
@@ -63,7 +63,7 @@ function currentUserName(): string | null {
 }
 
 /**
- * Pairs each of the rule's actions with what fired, in rule order. asx_RunRules reports fired
+ * Pairs each of the rule's actions with what fired, in rule order. mlc_RunRules reports fired
  * actions without their ids, so a fired result is matched to the first unmatched action of the
  * same type, target column and message.
  */

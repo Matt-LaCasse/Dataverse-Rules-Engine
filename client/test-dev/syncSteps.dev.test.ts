@@ -6,7 +6,7 @@ import { createDevApi, deleteDevRecord } from "./devApi";
 import { devOrg } from "./devOrg";
 import { drainCleanups } from "./ruleBehavior/cleanups";
 
-// Live proof: the asx_SyncSteps Custom API against real DEV drift
+// Live proof: the mlc_SyncSteps Custom API against real DEV drift
 // (docs/Schema.md §6, docs/Plugin-Registration.md "Reconciliation"):
 //   1. Sync repairs real drift: an engine step deleted out-of-band comes back and enforces.
 //   2. RemoveAll deletes every engine-owned step (pre-uninstall teardown), Sync regenerates.
@@ -14,14 +14,14 @@ import { drainCleanups } from "./ruleBehavior/cleanups";
 // Sync. Even a mid-test crash leaves DEV reconciled.
 
 const STEP_SET = "sdkmessageprocessingsteps";
-const STEP_PREFIX = "Ascentix.RulesEngine: ";
+const STEP_PREFIX = "MLC.RulesEngine: ";
 
 async function callSyncSteps(mode?: string): Promise<{
   tablesProcessed: number; stepsCreated: number; stepsUpdated: number;
   stepsDeleted: number; deactivatedStepsFound: number; details: string;
 }> {
-  const res = await devOrg("user").request("POST", "asx_SyncSteps", mode ? { Mode: mode } : {});
-  if (!res.ok) throw new Error(`asx_SyncSteps failed (${res.status}): ${res.text}`);
+  const res = await devOrg("user").request("POST", "mlc_SyncSteps", mode ? { Mode: mode } : {});
+  if (!res.ok) throw new Error(`mlc_SyncSteps failed (${res.status}): ${res.text}`);
   const raw = res.json ?? {};
   return {
     tablesProcessed: raw.TablesProcessed ?? 0,
@@ -61,7 +61,7 @@ afterAll(async () => {
   await tc.cleanup();
 });
 
-describe("asx_SyncSteps — drift repair + RemoveAll teardown, live", () => {
+describe("mlc_SyncSteps — drift repair + RemoveAll teardown, live", () => {
   it("Sync recreates an engine step deleted out-of-band and enforcement returns", async () => {
     const r = await authorRule({
       name: "ZZ_RB_sync_drift",
@@ -112,7 +112,7 @@ describe("asx_SyncSteps — drift repair + RemoveAll teardown, live", () => {
 
     // The Author-only application user, via the DevOrg module; request() never throws on a
     // non-2xx so the gate's status is the assertion.
-    const res = await devOrg("authorSp").request("POST", "asx_SyncSteps", { Mode: "RemoveAll" }); // even the destructive mode: gate first
+    const res = await devOrg("authorSp").request("POST", "mlc_SyncSteps", { Mode: "RemoveAll" }); // even the destructive mode: gate first
     // Two-layer gate, outer layer observed live: the customapi's executeprivilegename
     // (prvWriteSdkMessageProcessingStep) makes the PLATFORM reject the call with 403
     // before the plugin ever runs. The in-code fail-closed 400 (with the named-privilege

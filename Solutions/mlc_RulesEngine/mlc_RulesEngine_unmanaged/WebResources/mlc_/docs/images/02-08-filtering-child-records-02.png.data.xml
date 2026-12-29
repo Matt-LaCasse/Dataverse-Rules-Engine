@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{2e7cba8b-6d7a-5bb4-a218-6bf09d5c3bb4}</WebResourceId>
+  <Name>mlc_/docs/images/02-08-filtering-child-records-02.png</Name>
+  <DisplayName>Rules Engine docs: 02-08-filtering-child-records-02.png</DisplayName>
+  <WebResourceType>5</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_docsimages02-08-filtering-child-records-02png2E7CBA8B-6D7A-5BB4-A218-6BF09D5C3BB4</FileName>
+</WebResource>

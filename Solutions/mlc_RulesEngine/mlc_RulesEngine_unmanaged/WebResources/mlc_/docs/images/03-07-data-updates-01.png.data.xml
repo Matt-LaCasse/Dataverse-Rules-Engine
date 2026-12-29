@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{0d39b45d-8cf7-5d52-8516-1d34d79e0ff2}</WebResourceId>
+  <Name>mlc_/docs/images/03-07-data-updates-01.png</Name>
+  <DisplayName>Rules Engine docs: 03-07-data-updates-01.png</DisplayName>
+  <WebResourceType>5</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_docsimages03-07-data-updates-01png0D39B45D-8CF7-5D52-8516-1D34D79E0FF2</FileName>
+</WebResource>

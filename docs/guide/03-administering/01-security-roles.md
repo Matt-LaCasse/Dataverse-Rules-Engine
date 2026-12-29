@@ -11,18 +11,18 @@ The solution ships two roles for working with rules.
 
 | Role | Privileges | On |
 |---|---|---|
-| **Rules Engine Author** | Create, Read, Write, Delete, Append, Append To | The 12 configuration tables and **Rule Set** (`asx_ruleset`) |
-| **Rules Engine Reader** | Read | The same 13 tables |
+| **MLC Rules Engine Author** | Create, Read, Write, Delete, Append, Append To | The 12 configuration tables and **Rule Set** (`mlc_ruleset`) |
+| **MLC Rules Engine Reader** | Read | The same 13 tables |
 
-The 12 configuration tables are `asx_rule`, `asx_conditiongroup`, `asx_rulecondition`,
-`asx_tableconfig`, `asx_searchcriteriagroup`, `asx_searchcriterion`, `asx_nodefiltergroup`,
-`asx_nodefiltercriterion`, `asx_ruleaction`, `asx_localizedmessage`, `asx_actionconditiongroup` and
-`asx_actionconditiontest`. Rule sets group the rules that move between environments together
+The 12 configuration tables are `mlc_rule`, `mlc_conditiongroup`, `mlc_rulecondition`,
+`mlc_tableconfig`, `mlc_searchcriteriagroup`, `mlc_searchcriterion`, `mlc_nodefiltergroup`,
+`mlc_nodefiltercriterion`, `mlc_ruleaction`, `mlc_localizedmessage`, `mlc_actionconditiongroup` and
+`mlc_actionconditiontest`. Rule sets group the rules that move between environments together
 (*Moving Rules Between Environments*).
 
 - Both roles are **additive**: assign them on top of a user's existing roles.
 - All privileges are at **Organization** depth, since rule configuration is org-wide.
-- **Authors can publish.** Publishing is a Write on `asx_rule`; what stops a rule going live is
+- **Authors can publish.** Publishing is a Write on `mlc_rule`; what stops a rule going live is
   validation, not a role (*Rule Lifecycle*). Authors need nothing on platform tables such as
   `sdkmessageprocessingstep`: the engine registers steps itself.
 - Nothing at runtime needs **Reader**.
@@ -31,7 +31,7 @@ The 12 configuration tables are `asx_rule`, `asx_conditiongroup`, `asx_rulecondi
 
 The engine reads rule configuration as the system user, so rules apply to every user's saves
 whatever roles they hold. The roles only control who can read or edit the configuration in views,
-the Rule Builder and the `asx_RunRules` / `asx_ReadRules` APIs.
+the Rule Builder and the `mlc_RunRules` / `mlc_ReadRules` APIs.
 
 The business data a rule reads is controlled per rule by its **Evaluation Context**, not by these
 roles (*Evaluation Context*).
@@ -42,8 +42,8 @@ Grant these separately, for example with a small role on top:
 
 | To | Grant |
 |---|---|
-| Run rules (Run now, Apply to records, `asx_ApplyRules`, `asx_ProcessRunPage`) | Create, Read, Append, Write on **Rule Run** (`asx_rulerun`); Append To on **Rule** |
-| Set schedules | Create, Read, Write, Append on **Rule Schedule** (`asx_ruleschedule`); Append To on **Rule** |
+| Run rules (Run now, Apply to records, `mlc_ApplyRules`, `mlc_ProcessRunPage`) | Create, Read, Append, Write on **Rule Run** (`mlc_rulerun`); Append To on **Rule** |
+| Set schedules | Create, Read, Write, Append on **Rule Schedule** (`mlc_ruleschedule`); Append To on **Rule** |
 | Apply a data update | System Administrator or System Customizer |
 
 - Without Read on Rule Schedule, the Schedule section shows "You don't have access to rule

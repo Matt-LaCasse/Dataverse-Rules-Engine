@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{fafc1f53-7f38-57cf-b731-01ecd57b043a}</WebResourceId>
+  <Name>mlc_/icons/tables/localizedmessages.svg</Name>
+  <DisplayName>localized-messages.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_iconstableslocalizedmessagessvgFAFC1F53-7F38-57CF-B731-01ECD57B043A</FileName>
+</WebResource>

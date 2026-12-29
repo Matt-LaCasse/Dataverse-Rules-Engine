@@ -67,7 +67,7 @@ describe("hub schedule indicators", () => {
 
   it("shows no chip when nothing is scheduled, even if the scheduler is installed", async () => {
     const rules = makeRules([{ name: "Rule 01" }]);
-    render(<HubApp api={apiWithStatus([{ asx_lastseenon: new Date().toISOString() }])} rules={rules} configs={CONFIGS} />);
+    render(<HubApp api={apiWithStatus([{ mlc_lastseenon: new Date().toISOString() }])} rules={rules} configs={CONFIGS} />);
 
     // Give the status-load microtask a turn to resolve before asserting absence.
     await Promise.resolve();

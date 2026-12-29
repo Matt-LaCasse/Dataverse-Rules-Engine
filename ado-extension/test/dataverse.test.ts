@@ -8,9 +8,9 @@ describe('Dataverse client', () => {
   it('sends the Web API headers against the v9.2 base', async () => {
     const f = vi.fn().mockResolvedValue(json(200, { ok: 1 }));
     const dv = new Dataverse('https://org.crm.dynamics.com/', 'tok', f as unknown as typeof fetch);
-    await dv.get('asx_rules?$top=1');
+    await dv.get('mlc_rules?$top=1');
     const [url, init] = f.mock.calls[0];
-    expect(url).toBe('https://org.crm.dynamics.com/api/data/v9.2/asx_rules?$top=1');
+    expect(url).toBe('https://org.crm.dynamics.com/api/data/v9.2/mlc_rules?$top=1');
     expect(init.headers).toMatchObject({
       Authorization: 'Bearer tok',
       Accept: 'application/json',
@@ -33,7 +33,7 @@ describe('Dataverse client', () => {
   it('posts a JSON body', async () => {
     const f = vi.fn().mockResolvedValue(json(200, { r: 1 }));
     const dv = new Dataverse('https://org', 't', f as unknown as typeof fetch);
-    expect(await dv.post('asx_ExportRule', { a: 1 })).toEqual({ r: 1 });
+    expect(await dv.post('mlc_ExportRule', { a: 1 })).toEqual({ r: 1 });
     expect(f.mock.calls[0][1].method).toBe('POST');
     expect(f.mock.calls[0][1].body).toBe('{"a":1}');
   });

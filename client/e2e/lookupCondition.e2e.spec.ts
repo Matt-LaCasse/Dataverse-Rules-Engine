@@ -56,8 +56,8 @@ test("lookup condition via the record picker persists the GUID and re-resolves t
     // Persisted: the condition's literal comparison value carries the record's GUID.
     const conds = await api.retrieveMultipleRecords(
       ENTITY_SET.condition,
-      `?$filter=_asx_conditiongroup_value ne null and contains(asx_comparisonvalue,'${customerId}')` +
-        `&$select=asx_comparisonvalue,${LOOKUP.conditionTableConfig}`,
+      `?$filter=_mlc_conditiongroup_value ne null and contains(mlc_comparisonvalue,'${customerId}')` +
+        `&$select=mlc_comparisonvalue,${LOOKUP.conditionTableConfig}`,
     );
     expect(conds.entities.length).toBeGreaterThanOrEqual(1);
 
@@ -68,10 +68,10 @@ test("lookup condition via the record picker persists the GUID and re-resolves t
     // The UI-authored condition hangs off the fixture group: fixture cleanup deletes the
     // group only after its conditions, so delete the UI condition first.
     const uiConds = await api.retrieveMultipleRecords(
-      ENTITY_SET.condition, `?$filter=contains(asx_comparisonvalue,'${customerId}')&$select=asx_ruleconditionid`,
+      ENTITY_SET.condition, `?$filter=contains(mlc_comparisonvalue,'${customerId}')&$select=mlc_ruleconditionid`,
     ).catch(() => ({ entities: [] as Array<Record<string, unknown>> }));
     for (const c of uiConds.entities) {
-      await deleteDevRecord(ENTITY_SET.condition, c.asx_ruleconditionid as string).catch(() => {});
+      await deleteDevRecord(ENTITY_SET.condition, c.mlc_ruleconditionid as string).catch(() => {});
     }
     await rule.cleanup();
     await tc.cleanup();

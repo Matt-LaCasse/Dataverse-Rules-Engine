@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{e43e6f11-15f9-5313-b9fa-dc6a586febee}</WebResourceId>
+  <Name>mlc_/rulesengine/mlc_rulesengine.js</Name>
+  <DisplayName>Rules Engine (form library)</DisplayName>
+  <Description>Runs OnForm rules via mlc_RunRules and applies client actions.</Description>
+  <LanguageCode>0</LanguageCode>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_rulesenginemlc_rulesenginejsE43E6F11-15F9-5313-B9FA-DC6A586FEBEE</FileName>
+</WebResource>

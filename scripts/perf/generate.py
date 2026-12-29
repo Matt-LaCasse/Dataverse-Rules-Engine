@@ -1,4 +1,4 @@
-"""Perf volume generator: seeds lookup pool, perf_root rows, child fan-out, and asx_rule records.
+"""Perf volume generator: seeds lookup pool, perf_root rows, child fan-out, and mlc_rule records.
 
 All generated names are PERF-namespaced. Deterministic via --seed.
 Bulk creates via the Web API $batch endpoint (chunked at BATCH_SIZE per request).
@@ -7,7 +7,7 @@ Every seeded row (lookup pool, roots, children) also gets a perf_date 0-60 days 
 
 Rules are created as Draft (no statuscode on create) and published one at a time afterward with a
 statuscode-only PATCH (see publish_rules) — exactly how the Rule Builder publishes. The
-RuleRevisionGuardPlugin refuses creating an asx_rule directly as Published ("Create and save a
+RuleRevisionGuardPlugin refuses creating an mlc_rule directly as Published ("Create and save a
 draft before publishing it."), and publishing this way also registers the RulesEnginePlugin steps
 a save needs, so the seeded rules enforce real perf_root saves.
 
@@ -47,8 +47,8 @@ Option values used (PUBLISHED here, the rest in profiles.py; sources cited):
   LOG_OR           = 2         — docs/Schema.md s1 (Or = 2); author-rules.py line 142
   ACT_SHOWMSG      = 3         — docs/Schema.md s1 (Show Message = 3); author-rules.py line 149
   ACT_BLOCK        = 4         — docs/Schema.md s1 (Block = 4); author-rules.py line 116
-  FIREON_MATCH     = 1         — shorthand only: translated into a Fires when tree (asx_fireon is never sent)
-  FIREON_NOMATCH   = 2         — shorthand only: translated into a Fires when tree (asx_fireon is never sent)
+  FIREON_MATCH     = 1         — shorthand only: translated into a Fires when tree (mlc_fireon is never sent)
+  FIREON_NOMATCH   = 2         — shorthand only: translated into a Fires when tree (mlc_fireon is never sent)
   CATEGORY values  = 30001, 30002, 30003 — create-schema.py line 231 (Option A/B/C)
 
 Operator pools per column type (ConditionEvaluator.cs authoritative):
@@ -57,8 +57,8 @@ Operator pools per column type (ConditionEvaluator.cs authoritative):
   BOOL_OPS     — Equals, NotEquals  (compare to literal "1"/"0")
   CHOICE_OPS   — Equals, NotEquals  (compare to int option value as string)
   perf_date    — not used by the background rules; the S1/S6 profiles compare it with date
-                 expressions (asx_comparisonvaluesource 4)
-  IsNull/IsNotNull conditions omit asx_comparisonvalue entirely (no value needed).
+                 expressions (mlc_comparisonvaluesource 4)
+  IsNull/IsNotNull conditions omit mlc_comparisonvalue entirely (no value needed).
 """
 import argparse
 import datetime
@@ -101,7 +101,7 @@ STRING_OPS  = [OP_EQUALS, OP_NOT_EQUALS, OP_CONTAINS, OP_NOT_CONTAINS, OP_IS_NUL
 BOOL_OPS    = [OP_EQUALS, OP_NOT_EQUALS]
 CHOICE_OPS  = [OP_EQUALS, OP_NOT_EQUALS]
 
-# asx_actiontype (profiles.ACT_SHOWMSG=3, profiles.ACT_BLOCK=4) and perf_category option values
+# mlc_actiontype (profiles.ACT_SHOWMSG=3, profiles.ACT_BLOCK=4) and perf_category option values
 # (profiles.CATEGORY_OPTIONS = [30001, 30002, 30003], create-schema.py line 231) also live in
 # profiles.py.
 
@@ -186,7 +186,7 @@ def batch_post(requests_list):
 
 
 def _name_field(entity_set):
-    return "asx_name" if entity_set.startswith("asx_") else "perf_name"
+    return "mlc_name" if entity_set.startswith("mlc_") else "perf_name"
 
 
 def _recover_chunk(entity_set, chunk):
@@ -243,11 +243,11 @@ def bulk_create(entity_set, payloads, label="records"):
 
 def resolve_tableconfig_ids():
     """Fetch all PERF tableconfig nodes and return name->guid dict."""
-    result = get("asx_tableconfigs?$select=asx_tableconfigid,asx_name"
-                 "&$filter=startswith(asx_name,'PERF%20')")
+    result = get("mlc_tableconfigs?$select=mlc_tableconfigid,mlc_name"
+                 "&$filter=startswith(mlc_name,'PERF%20')")
     mapping = {}
     for rec in result.get("value", []):
-        mapping[rec["asx_name"]] = rec["asx_tableconfigid"]
+        mapping[rec["mlc_name"]] = rec["mlc_tableconfigid"]
     required = [
         "PERF Root", "PERF L1", "PERF L2", "PERF L3", "PERF Self",
         "PERF Sib1", "PERF Sib2", "PERF Sib3", "PERF Sib4", "PERF Sib5", "PERF Sib6",
@@ -507,7 +507,7 @@ def _choice_op_and_value(rng):
 # Rule + record shape builders
 # Each helper returns a dict:
 #   {
-#     "rule":        <asx_rule payload dict>,
+#     "rule":        <mlc_rule payload dict>,
 #     "groups":      [<group payload>, ...],
 #     "conditions":  [(group_index, <condition payload>), ...],
 #     "actions":     [<action payload>, ...],
@@ -516,12 +516,12 @@ def _choice_op_and_value(rng):
 # ---------------------------------------------------------------------------
 
 def _group_payload(rule_id, op, is_exec=False):
-    nav_cg_rule = nav("asx_conditiongroup", "asx_rule", "asx_rule")
+    nav_cg_rule = nav("mlc_conditiongroup", "mlc_rule", "mlc_rule")
     return {
-        "asx_name":                 f"grp-{rule_id[:8]}",
-        "asx_logicaloperator":      op,           # LOG_AND=1 or LOG_OR=2; docs/Schema.md s1
-        "asx_isexecutioncondition": is_exec,
-        f"{nav_cg_rule}@odata.bind": f"/asx_rules({rule_id})",
+        "mlc_name":                 f"grp-{rule_id[:8]}",
+        "mlc_logicaloperator":      op,           # LOG_AND=1 or LOG_OR=2; docs/Schema.md s1
+        "mlc_isexecutioncondition": is_exec,
+        f"{nav_cg_rule}@odata.bind": f"/mlc_rules({rule_id})",
     }
 
 
@@ -529,73 +529,73 @@ def _cond_fieldcmp(group_id, tc_id, col, op, value, src=SRC_LITERAL, val_node_id
     """FieldComparison condition payload.
 
     For IsNull / IsNotNull operators (OP_IS_NULL=9, OP_IS_NOT_NULL=10) pass value=None;
-    asx_comparisonvalue is omitted entirely — the engine evaluates nullness without a RHS.
+    mlc_comparisonvalue is omitted entirely — the engine evaluates nullness without a RHS.
     """
-    nav_cond_cg = nav("asx_rulecondition", "asx_conditiongroup", "asx_conditiongroup")
-    nav_cond_tc = nav("asx_rulecondition", "asx_tableconfig", "asx_tableconfig")
+    nav_cond_cg = nav("mlc_rulecondition", "mlc_conditiongroup", "mlc_conditiongroup")
+    nav_cond_tc = nav("mlc_rulecondition", "mlc_tableconfig", "mlc_tableconfig")
     p = {
-        "asx_name":                  f"cond-{group_id[:8]}-{col}",
-        "asx_conditiontype":         COND_FIELD,   # docs/Schema.md s1; author-rules.py line 94
-        "asx_comparisoncolumn":      col,
-        "asx_comparisonoperator":    op,
-        "asx_comparisonvaluesource": src,
-        f"{nav_cond_cg}@odata.bind": f"/asx_conditiongroups({group_id})",
-        f"{nav_cond_tc}@odata.bind": f"/asx_tableconfigs({tc_id})",
+        "mlc_name":                  f"cond-{group_id[:8]}-{col}",
+        "mlc_conditiontype":         COND_FIELD,   # docs/Schema.md s1; author-rules.py line 94
+        "mlc_comparisoncolumn":      col,
+        "mlc_comparisonoperator":    op,
+        "mlc_comparisonvaluesource": src,
+        f"{nav_cond_cg}@odata.bind": f"/mlc_conditiongroups({group_id})",
+        f"{nav_cond_tc}@odata.bind": f"/mlc_tableconfigs({tc_id})",
     }
-    # IsNull / IsNotNull need no comparison value — omit asx_comparisonvalue entirely.
+    # IsNull / IsNotNull need no comparison value — omit mlc_comparisonvalue entirely.
     value_less_ops = (OP_IS_NULL, OP_IS_NOT_NULL)
     if src == SRC_LITERAL and op not in value_less_ops:
-        p["asx_comparisonvalue"] = str(value)
+        p["mlc_comparisonvalue"] = str(value)
     if src == SRC_FIELDREF:
-        p["asx_comparisonvaluecolumn"] = val_col
+        p["mlc_comparisonvaluecolumn"] = val_col
         if val_node_id:
-            nav_val_node = nav("asx_rulecondition", "asx_tableconfig", "asx_comparisonvaluenode")
-            p[f"{nav_val_node}@odata.bind"] = f"/asx_tableconfigs({val_node_id})"
+            nav_val_node = nav("mlc_rulecondition", "mlc_tableconfig", "mlc_comparisonvaluenode")
+            p[f"{nav_val_node}@odata.bind"] = f"/mlc_tableconfigs({val_node_id})"
     return p
 
 
 def _cond_rowcount(group_id, tc_id, min_rows, max_rows=None):
     """RowCount condition payload."""
-    nav_cond_cg = nav("asx_rulecondition", "asx_conditiongroup", "asx_conditiongroup")
-    nav_cond_tc = nav("asx_rulecondition", "asx_tableconfig", "asx_tableconfig")
+    nav_cond_cg = nav("mlc_rulecondition", "mlc_conditiongroup", "mlc_conditiongroup")
+    nav_cond_tc = nav("mlc_rulecondition", "mlc_tableconfig", "mlc_tableconfig")
     p = {
-        "asx_name":                  f"cond-{group_id[:8]}-rowcount",
-        "asx_conditiontype":         COND_ROWCOUNT,  # docs/Schema.md s1; author-rules.py line 123
-        "asx_minexpectedrows":       min_rows,
-        "asx_comparisonvaluesource": SRC_LITERAL,
-        f"{nav_cond_cg}@odata.bind": f"/asx_conditiongroups({group_id})",
-        f"{nav_cond_tc}@odata.bind": f"/asx_tableconfigs({tc_id})",
+        "mlc_name":                  f"cond-{group_id[:8]}-rowcount",
+        "mlc_conditiontype":         COND_ROWCOUNT,  # docs/Schema.md s1; author-rules.py line 123
+        "mlc_minexpectedrows":       min_rows,
+        "mlc_comparisonvaluesource": SRC_LITERAL,
+        f"{nav_cond_cg}@odata.bind": f"/mlc_conditiongroups({group_id})",
+        f"{nav_cond_tc}@odata.bind": f"/mlc_tableconfigs({tc_id})",
     }
     if max_rows is not None:
-        p["asx_maxexpectedrows"] = max_rows
+        p["mlc_maxexpectedrows"] = max_rows
     return p
 
 
 def _action_showmsg(rule_id, msg, severity=1, fireon=FIREON_MATCH):
     """Returns (action payload, fireon shorthand); the shorthand becomes a Fires when tree in seed_rules."""
-    nav_act_rule = nav("asx_ruleaction", "asx_rule", "asx_rule")
+    nav_act_rule = nav("mlc_ruleaction", "mlc_rule", "mlc_rule")
     return {
-        "asx_name":      f"act-{rule_id[:8]}-msg",
-        "asx_actiontype": profiles.ACT_SHOWMSG,  # docs/Schema.md s1; author-rules.py line 149
-        "asx_message":   msg,
-        "asx_severity":  severity,
-        "asx_order":     1,
-        "asx_isactive":  True,
-        f"{nav_act_rule}@odata.bind": f"/asx_rules({rule_id})",
+        "mlc_name":      f"act-{rule_id[:8]}-msg",
+        "mlc_actiontype": profiles.ACT_SHOWMSG,  # docs/Schema.md s1; author-rules.py line 149
+        "mlc_message":   msg,
+        "mlc_severity":  severity,
+        "mlc_order":     1,
+        "mlc_isactive":  True,
+        f"{nav_act_rule}@odata.bind": f"/mlc_rules({rule_id})",
     }, fireon
 
 
 def _action_block(rule_id, msg, severity=3, fireon=FIREON_NOMATCH):
     """Returns (action payload, fireon shorthand); the shorthand becomes a Fires when tree in seed_rules."""
-    nav_act_rule = nav("asx_ruleaction", "asx_rule", "asx_rule")
+    nav_act_rule = nav("mlc_ruleaction", "mlc_rule", "mlc_rule")
     return {
-        "asx_name":      f"act-{rule_id[:8]}-block",
-        "asx_actiontype": profiles.ACT_BLOCK,  # docs/Schema.md s1; author-rules.py line 116
-        "asx_message":   msg,
-        "asx_severity":  severity,
-        "asx_order":     1,
-        "asx_isactive":  True,
-        f"{nav_act_rule}@odata.bind": f"/asx_rules({rule_id})",
+        "mlc_name":      f"act-{rule_id[:8]}-block",
+        "mlc_actiontype": profiles.ACT_BLOCK,  # docs/Schema.md s1; author-rules.py line 116
+        "mlc_message":   msg,
+        "mlc_severity":  severity,
+        "mlc_order":     1,
+        "mlc_isactive":  True,
+        f"{nav_act_rule}@odata.bind": f"/mlc_rules({rule_id})",
     }, fireon
 
 
@@ -741,7 +741,7 @@ def make_and_or_rule(rng, rule_id, tc_ids, lookup_breadth):
         op=OP_NOT_EQUALS,
         value=str(rng.randint(100, 500)),
     )
-    cond1["asx_name"] = f"cond-{rule_id[:8]}-multi-1"
+    cond1["mlc_name"] = f"cond-{rule_id[:8]}-multi-1"
 
     # Condition 2: root perf_flag or category compare
     col2 = rng.choice(["perf_flag", "perf_category"])
@@ -751,7 +751,7 @@ def make_and_or_rule(rng, rule_id, tc_ids, lookup_breadth):
         cat_val = rng.choice(profiles.CATEGORY_OPTIONS)  # 30001/30002/30003 — create-schema.py line 231
         cond2 = _cond_fieldcmp(rule_id, tc_ids["PERF Root"], "perf_category", OP_EQUALS,
                                str(cat_val))
-    cond2["asx_name"] = f"cond-{rule_id[:8]}-multi-2"
+    cond2["mlc_name"] = f"cond-{rule_id[:8]}-multi-2"
 
     action = _action_showmsg(
         rule_id, f"PERF-RULE {'OR' if use_or else 'AND'} multi-condition", severity=1,
@@ -821,21 +821,21 @@ def build_shape(shape_name, rng, rule_id, tc_ids, lookup_breadth):
 # ---------------------------------------------------------------------------
 
 def seed_rules(rng, rule_count, tc_ids, lookup_breadth, block_as_message=False):
-    """Create asx_rule + conditiongroup + rulecondition + ruleaction records. Rules are created as
+    """Create mlc_rule + conditiongroup + rulecondition + ruleaction records. Rules are created as
     Draft (no statuscode); publish_rules publishes them afterward with a statuscode PATCH, exactly
     as the Rule Builder does. block_as_message downgrades every Block action to a Show Message
     (profiles.downgrade_block) — used by save-driven profiles so a seeded rule can never fail the
     save being measured.
     Returns (shape_distribution, rule_guids)."""
-    print(f"\n[4/5] Seeding {rule_count} asx_rule records...")
+    print(f"\n[4/5] Seeding {rule_count} mlc_rule records...")
 
     if rule_count == 0:
         return {}, []
 
     shape_distribution = {s: 0 for s in SHAPE_NAMES}
-    nav_root_tc = nav("asx_rule", "asx_tableconfig", "asx_roottableconfig")
+    nav_root_tc = nav("mlc_rule", "mlc_tableconfig", "mlc_roottableconfig")
 
-    # Step 1: bulk-create asx_rule records (Draft — no statuscode; publish_rules publishes them)
+    # Step 1: bulk-create mlc_rule records (Draft — no statuscode; publish_rules publishes them)
     rule_payloads = []
     rule_shapes = []
     for i in range(rule_count):
@@ -843,13 +843,13 @@ def seed_rules(rng, rule_count, tc_ids, lookup_breadth, block_as_message=False):
         rule_shapes.append(shape)
         shape_distribution[shape] += 1
         rule_payloads.append({
-            "asx_name":             f"PERF-RULE-{i:04d}",
-            "asx_tablelogicalname": "perf_root",
-            "asx_triggers":         TRIG_ON_UPDATE,  # "4" — docs/Schema.md s1 On Update=4
-            f"{nav_root_tc}@odata.bind": f"/asx_tableconfigs({tc_ids['PERF Root']})",
+            "mlc_name":             f"PERF-RULE-{i:04d}",
+            "mlc_tablelogicalname": "perf_root",
+            "mlc_triggers":         TRIG_ON_UPDATE,  # "4" — docs/Schema.md s1 On Update=4
+            f"{nav_root_tc}@odata.bind": f"/mlc_tableconfigs({tc_ids['PERF Root']})",
         })
 
-    rule_guids = bulk_create("asx_rules", rule_payloads, "rules")
+    rule_guids = bulk_create("mlc_rules", rule_payloads, "rules")
     print(f"  Rules created: {len(rule_guids)}")
 
     # Step 2: create groups, conditions, actions per rule
@@ -858,7 +858,7 @@ def seed_rules(rng, rule_count, tc_ids, lookup_breadth, block_as_message=False):
     all_actions_payloads = []    # (rule_index, action_payload)
     action_fireons = []          # the fireon shorthand of each action, in the same order
 
-    nav_cg_rule = nav("asx_conditiongroup", "asx_rule", "asx_rule")
+    nav_cg_rule = nav("mlc_conditiongroup", "mlc_rule", "mlc_rule")
 
     for ri, (rule_id, shape) in enumerate(zip(rule_guids, rule_shapes)):
         groups, cond_per_group, actions = build_shape(shape, rng, rule_id, tc_ids, lookup_breadth)
@@ -866,8 +866,8 @@ def seed_rules(rng, rule_count, tc_ids, lookup_breadth, block_as_message=False):
         for gi, grp in enumerate(groups):
             # Inject proper rule binding and unique name
             grp = dict(grp)
-            grp["asx_name"] = f"grp-RULE{ri:04d}-g{gi}"
-            grp[f"{nav_cg_rule}@odata.bind"] = f"/asx_rules({rule_id})"
+            grp["mlc_name"] = f"grp-RULE{ri:04d}-g{gi}"
+            grp[f"{nav_cg_rule}@odata.bind"] = f"/mlc_rules({rule_id})"
             all_groups_payloads.append((ri, gi, grp))
 
         for gi, cond in cond_per_group:
@@ -877,14 +877,14 @@ def seed_rules(rng, rule_count, tc_ids, lookup_breadth, block_as_message=False):
             act = dict(act)
             if block_as_message:
                 act = profiles.downgrade_block(act)
-            nav_act_rule = nav("asx_ruleaction", "asx_rule", "asx_rule")
-            act[f"{nav_act_rule}@odata.bind"] = f"/asx_rules({rule_id})"
+            nav_act_rule = nav("mlc_ruleaction", "mlc_rule", "mlc_rule")
+            act[f"{nav_act_rule}@odata.bind"] = f"/mlc_rules({rule_id})"
             all_actions_payloads.append((ri, act))
             action_fireons.append(fireon)
 
     # Bulk-create groups
     group_payloads_only = [p for (_, _, p) in all_groups_payloads]
-    group_guids = bulk_create("asx_conditiongroups", group_payloads_only, "groups")
+    group_guids = bulk_create("mlc_conditiongroups", group_payloads_only, "groups")
     print(f"  Groups created: {len(group_guids)}")
 
     # Build (rule_index, group_local_index) -> group_guid mapping
@@ -893,34 +893,34 @@ def seed_rules(rng, rule_count, tc_ids, lookup_breadth, block_as_message=False):
         group_guid_map[(ri, gi)] = group_guids[idx]
 
     # Build condition payloads with actual group GUIDs
-    nav_cond_cg = nav("asx_rulecondition", "asx_conditiongroup", "asx_conditiongroup")
+    nav_cond_cg = nav("mlc_rulecondition", "mlc_conditiongroup", "mlc_conditiongroup")
     cond_payloads = []
     for ci, (ri, gi, cond) in enumerate(all_group_meta):
         cond = dict(cond)
         group_id = group_guid_map[(ri, gi)]
-        cond[f"{nav_cond_cg}@odata.bind"] = f"/asx_conditiongroups({group_id})"
-        cond["asx_name"] = f"cond-RULE{ri:04d}-g{gi}-{ci}"
+        cond[f"{nav_cond_cg}@odata.bind"] = f"/mlc_conditiongroups({group_id})"
+        cond["mlc_name"] = f"cond-RULE{ri:04d}-g{gi}-{ci}"
         cond_payloads.append(cond)
 
-    cond_guids = bulk_create("asx_ruleconditions", cond_payloads, "conditions")
+    cond_guids = bulk_create("mlc_ruleconditions", cond_payloads, "conditions")
     print(f"  Conditions created: {len(cond_guids)}")
 
     # Bulk-create actions
     action_payloads_only = [p for (_, p) in all_actions_payloads]
-    action_guids = bulk_create("asx_ruleactions", action_payloads_only, "actions")
+    action_guids = bulk_create("mlc_ruleactions", action_payloads_only, "actions")
     print(f"  Actions created: {len(action_guids)}")
 
     # Fires when trees: every shape has exactly one top-level group, which is the rule's one outcome.
     trees = [profiles.fires_when_tree(fireon, [group_guid_map[(ri, 0)]])
              for (ri, _), fireon in zip(all_actions_payloads, action_fireons)]
     root_guids = bulk_create(
-        "asx_actionconditiongroups",
+        "mlc_actionconditiongroups",
         [profiles.fires_when_root_payload(tree, action_id, nav) for tree, action_id in zip(trees, action_guids)],
         "Fires when roots")
     test_payloads = [profiles.fires_when_test_payload(test, order, root_id, nav)
                      for tree, root_id in zip(trees, root_guids)
                      for order, test in enumerate(tree["tests"], 1)]
-    test_guids = bulk_create("asx_actionconditiontests", test_payloads, "Fires when tests")
+    test_guids = bulk_create("mlc_actionconditiontests", test_payloads, "Fires when tests")
     print(f"  Fires when trees created: {len(root_guids)} ({len(test_guids)} tests)")
 
     return shape_distribution, rule_guids
@@ -932,7 +932,7 @@ def publish_rules(rule_ids):
     steps a save needs. A rule the validator rejects stops the run with its message."""
     print(f"\n[5/5] Publishing {len(rule_ids)} rule(s)...")
     for i, rule_id in enumerate(rule_ids, 1):
-        _dv.patch(f"asx_rules({rule_id})", {"statuscode": PUBLISHED}, solution=False)
+        _dv.patch(f"mlc_rules({rule_id})", {"statuscode": PUBLISHED}, solution=False)
         if i % 10 == 0 or i == len(rule_ids):
             print(f"  published {i}/{len(rule_ids)}")
 
@@ -940,25 +940,25 @@ def publish_rules(rule_ids):
 def author_spec(spec, tc_ids):
     """Create one profile rule as a Draft: rule, group, conditions (+ node filters) and actions
     (+ Rows filters), mirroring client/test-dev/ruleBehavior/authoring.ts. Returns the rule id."""
-    rule_id = post("asx_rules", profiles.rule_payload(spec, tc_ids, nav))
-    group_id = post("asx_conditiongroups", profiles.group_payload(spec, rule_id, nav))
+    rule_id = post("mlc_rules", profiles.rule_payload(spec, tc_ids, nav))
+    group_id = post("mlc_conditiongroups", profiles.group_payload(spec, rule_id, nav))
     for i, cond in enumerate(spec["conditions"]):
-        condition_id = post("asx_ruleconditions", profiles.condition_payload(cond, i, spec["name"], group_id, tc_ids, nav))
+        condition_id = post("mlc_ruleconditions", profiles.condition_payload(cond, i, spec["name"], group_id, tc_ids, nav))
         if cond.get("filter"):
-            fg = post("asx_nodefiltergroups", profiles.condition_filter_group_payload(cond, group_id, condition_id, tc_ids, nav))
+            fg = post("mlc_nodefiltergroups", profiles.condition_filter_group_payload(cond, group_id, condition_id, tc_ids, nav))
             for crit in cond["filter"]:
-                post("asx_nodefiltercriterions", profiles.criterion_payload(crit, fg, nav))
+                post("mlc_nodefiltercriterions", profiles.criterion_payload(crit, fg, nav))
     for i, action in enumerate(spec["actions"]):
-        action_id = post("asx_ruleactions", profiles.action_payload(action, i, spec["name"], rule_id, tc_ids, nav))
+        action_id = post("mlc_ruleactions", profiles.action_payload(action, i, spec["name"], rule_id, tc_ids, nav))
         # The action's "Fires when" tree: the rule's one outcome is its group.
         tree = profiles.fires_when_tree(action.get("fireOn", profiles.FIREON_MATCH), [group_id])
-        root_id = post("asx_actionconditiongroups", profiles.fires_when_root_payload(tree, action_id, nav))
+        root_id = post("mlc_actionconditiongroups", profiles.fires_when_root_payload(tree, action_id, nav))
         for order, test in enumerate(tree["tests"], 1):
-            post("asx_actionconditiontests", profiles.fires_when_test_payload(test, order, root_id, nav))
+            post("mlc_actionconditiontests", profiles.fires_when_test_payload(test, order, root_id, nav))
         if action.get("rowFilter"):
-            fg = post("asx_nodefiltergroups", profiles.row_filter_group_payload(action, action_id, tc_ids, nav))
+            fg = post("mlc_nodefiltergroups", profiles.row_filter_group_payload(action, action_id, tc_ids, nav))
             for crit in action["rowFilter"]:
-                post("asx_nodefiltercriterions", profiles.criterion_payload(crit, fg, nav))
+                post("mlc_nodefiltercriterions", profiles.criterion_payload(crit, fg, nav))
     print(f"  Authored {spec['name']} ({rule_id})")
     return rule_id
 
@@ -972,7 +972,7 @@ def main():
         description="Perf volume generator: seed lookup pool, roots, children, and rules."
     )
     parser.add_argument("--rules", type=int, default=None,
-                        help="Background asx_rule records (default: 100, or the profile's default: S1/S2/S6 100, S3/S4/S5 0)")
+                        help="Background mlc_rule records (default: 100, or the profile's default: S1/S2/S6 100, S3/S4/S5 0)")
     parser.add_argument("--records",        type=int, default=100, help="Number of perf_root records (default 100)")
     parser.add_argument("--child-fanout",   type=int, default=10,  help="Child fan-out per level (default 10)")
     parser.add_argument("--rows-per-root", type=int, default=None,
@@ -1037,7 +1037,7 @@ def main():
     for spec, rule_id in zip(specs, profile_ids):
         if spec.get("schedule"):
             # After publishing: a schedule belongs to the published rule. Next run on is engine-owned.
-            post("asx_ruleschedules", profiles.schedule_payload(spec["schedule"], rule_id, nav), solution=False)
+            post("mlc_ruleschedules", profiles.schedule_payload(spec["schedule"], rule_id, nav), solution=False)
             print(f"  Scheduled {spec['name']} every {spec['schedule']['every']} minutes")
 
     # Summary — the effective rule count is len(rule_guids) (what was actually seeded and

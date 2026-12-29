@@ -27,29 +27,29 @@ const num = (v: unknown): number | null => (v == null ? null : Number(v));
 
 export function registerCondition(xrm: XrmAdapter): void {
   const recompute = () =>
-    applyMap(xrm, conditionVisibility(num(xrm.getValue("asx_conditiontype")), num(xrm.getValue("asx_comparisonvaluesource"))));
-  xrm.addOnChange("asx_conditiontype", recompute);
-  xrm.addOnChange("asx_comparisonvaluesource", recompute);
+    applyMap(xrm, conditionVisibility(num(xrm.getValue("mlc_conditiontype")), num(xrm.getValue("mlc_comparisonvaluesource"))));
+  xrm.addOnChange("mlc_conditiontype", recompute);
+  xrm.addOnChange("mlc_comparisonvaluesource", recompute);
   recompute();
 }
 export function registerAction(xrm: XrmAdapter): void {
-  const recompute = () => applyMap(xrm, actionVisibility(num(xrm.getValue("asx_actiontype"))));
-  xrm.addOnChange("asx_actiontype", recompute);
+  const recompute = () => applyMap(xrm, actionVisibility(num(xrm.getValue("mlc_actiontype"))));
+  xrm.addOnChange("mlc_actiontype", recompute);
   recompute();
 }
 export function registerTableConfig(xrm: XrmAdapter): void {
-  const recompute = () => applyMap(xrm, tableConfigVisibility(num(xrm.getValue("asx_tableconfigtype"))));
-  xrm.addOnChange("asx_tableconfigtype", recompute);
+  const recompute = () => applyMap(xrm, tableConfigVisibility(num(xrm.getValue("mlc_tableconfigtype"))));
+  xrm.addOnChange("mlc_tableconfigtype", recompute);
   recompute();
 }
 
 function onLoad(executionContext: Xrm.Events.EventContext, register: (x: XrmAdapter) => void): void {
   try { register(createXrmAdapter(executionContext.getFormContext())); }
-  catch (e) { console.error("Ascentix Authoring: visibility wiring failed.", e); }
+  catch (e) { console.error("MLC Authoring: visibility wiring failed.", e); }
 }
 
 if (typeof window !== "undefined") {
-  const ns = ((window as any).Ascentix = (window as any).Ascentix || {});
+  const ns = ((window as any).MLC = (window as any).MLC || {});
   ns.Authoring = {
     onConditionLoad: (c: Xrm.Events.EventContext) => onLoad(c, registerCondition),
     onActionLoad: (c: Xrm.Events.EventContext) => onLoad(c, registerAction),

@@ -32,7 +32,7 @@ export async function createSubjectOrder(
 }
 
 // Navigate to the record form and wait for the form-library OnLoad evaluate→apply
-// cycle to settle. The library round-trips to asx_RunRules on load; give it time,
+// cycle to settle. The library round-trips to mlc_RunRules on load; give it time,
 // then confirm Xrm's form context is ready.
 export async function openOrderForm(page: Page, appId: string, recordId: string): Promise<void> {
   await gotoUciFormWithScriptRetry(page, orderFormUrl(appId, recordId), "sample_order existing-record form");

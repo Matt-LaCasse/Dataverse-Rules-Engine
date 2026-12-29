@@ -251,8 +251,8 @@ describe("diffRuleGraph — node filters (list of single-target blocks)", () => 
     const critUpdate = ops.find((o) => o.kind === "update" && o.entity === ENTITY.nodeFilterCriterion) as any;
     expect(critUpdate).toBeDefined();
     expect(critUpdate.id).toBe("fc1");
-    expect(Object.keys(critUpdate.attrs)).toEqual(["asx_value"]);
-    expect(critUpdate.attrs.asx_value).toBe("2");
+    expect(Object.keys(critUpdate.attrs)).toEqual(["mlc_value"]);
+    expect(critUpdate.attrs.mlc_value).toBe("2");
 
     const groupOps = ops.filter((o) => o.entity === ENTITY.nodeFilterGroup);
     expect(groupOps).toEqual([]);
@@ -277,9 +277,9 @@ describe("diffRuleGraph — node filters (list of single-target blocks)", () => 
 
     const ops = diffRuleGraph(snap, w);
     const critCreate = ops.find((o) => o.kind === "create" && o.entity === ENTITY.nodeFilterCriterion) as any;
-    expect(critCreate.attrs.asx_operator).toBe("like");
-    expect(critCreate.attrs.asx_comparisonvaluesource).toBe(2);
-    expect(critCreate.attrs.asx_comparisonvaluecolumn).toBe("othername");
+    expect(critCreate.attrs.mlc_operator).toBe("like");
+    expect(critCreate.attrs.mlc_comparisonvaluesource).toBe(2);
+    expect(critCreate.attrs.mlc_comparisonvaluecolumn).toBe("othername");
     expect(critCreate.binds).toContainEqual({
       navProp: BIND_NAV.filterCriterionValueNode, targetSet: ENTITY_SET.tableConfig,
       ref: { kind: "existing", id: "node-ref" },
@@ -358,7 +358,7 @@ describe("diffRuleGraph — EXISTS predicate persistence (save side, inverse of 
     expect(subLeafCreate).toBeDefined();
 
     // Exists criterion attrs/binds.
-    expect(existsCreate.attrs).toEqual({ asx_criteriontype: 2, asx_mincount: 1, asx_maxcount: null });
+    expect(existsCreate.attrs).toEqual({ mlc_criteriontype: 2, mlc_mincount: 1, mlc_maxcount: null });
     expect(existsCreate.binds).toContainEqual({
       navProp: BIND_NAV.filterCriterionGroup, targetSet: ENTITY_SET.nodeFilterGroup,
       ref: { kind: "new", tempId: rootGroupId },

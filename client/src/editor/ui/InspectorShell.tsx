@@ -127,14 +127,14 @@ export const InspectorShell: React.FC<{
 
 /**
  * A collapsible inspector section (an Accordion item). The open state persists per
- * section for the tab's session under asx.inspector.<id>. `summary` shows while
+ * section for the tab's session under mlc.inspector.<id>. `summary` shows while
  * collapsed. Sections sit flush: the inspector body's padding is cancelled with
  * negative margins so the header rows span the panel.
  */
 export const InspectorSection: React.FC<{
   id: string; title: string; summary?: string; defaultOpen?: boolean; children: React.ReactNode;
 }> = ({ id, title, summary, defaultOpen = false, children }) => {
-  const key = `asx.inspector.${id}`;
+  const key = `mlc.inspector.${id}`;
   const [open, setOpen] = React.useState<boolean>(() => {
     try {
       const v = sessionStorage.getItem(key);

@@ -29,6 +29,8 @@ export const DOC_RULE_SETS = {
   billing: { name: "Billing", description: "Credit and order checks for the finance team." },
   seasonal: { name: "Seasonal pricing", description: null },
 } as const;
+// An order whose contact email is invalid: the email rule's Preview fires on it.
+export const DOC_PREVIEW_ORDER = "Order 1042 (contact email needs fixing)";
 
 export interface DocModel { rootId: string; customerId: string; linesId: string; productId: string }
 
@@ -42,8 +44,8 @@ async function ensureNode(parentId: string | null, data: Record<string, unknown>
   const api = createDevApi();
   const parentFilter = parentId ? `${LOOKUP.parentTableOfConfig} eq ${parentId}` : `${LOOKUP.parentTableOfConfig} eq null`;
   const found = await findOne(ENTITY_SET.tableConfig,
-    `asx_name eq ${q(String(data.asx_name))} and ${parentFilter}`, "asx_tableconfigid");
-  if (found) return found.asx_tableconfigid;
+    `mlc_name eq ${q(String(data.mlc_name))} and ${parentFilter}`, "mlc_tableconfigid");
+  if (found) return found.mlc_tableconfigid;
   return api.createRecord(ENTITY_SET.tableConfig, {
     ...data,
     ...(parentId ? { [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${parentId})` } : {}),
@@ -52,18 +54,18 @@ async function ensureNode(parentId: string | null, data: Record<string, unknown>
 
 /** Orders: Order (root) → Customer (looks up) and Order lines (has many) → Product (looks up). */
 export async function ensureDocModel(): Promise<DocModel> {
-  const rootId = await ensureNode(null, { asx_name: DOC_MODEL, asx_tablelogicalname: "sample_order", asx_tableconfigtype: 1 });
+  const rootId = await ensureNode(null, { mlc_name: DOC_MODEL, mlc_tablelogicalname: "sample_order", mlc_tableconfigtype: 1 });
   const customerId = await ensureNode(rootId, {
-    asx_name: "Customer", asx_tablelogicalname: "sample_customer", asx_tableconfigtype: 2,
-    asx_lookupcolumnlogicalname: "sample_customerid", asx_lookuptargetidattribute: "sample_customerid",
+    mlc_name: "Customer", mlc_tablelogicalname: "sample_customer", mlc_tableconfigtype: 2,
+    mlc_lookupcolumnlogicalname: "sample_customerid", mlc_lookuptargetidattribute: "sample_customerid",
   });
   const linesId = await ensureNode(rootId, {
-    asx_name: "Order lines", asx_tablelogicalname: "sample_orderline", asx_tableconfigtype: 3,
-    asx_childlinkfield: "sample_orderid",
+    mlc_name: "Order lines", mlc_tablelogicalname: "sample_orderline", mlc_tableconfigtype: 3,
+    mlc_childlinkfield: "sample_orderid",
   });
   const productId = await ensureNode(linesId, {
-    asx_name: "Product", asx_tablelogicalname: "sample_product", asx_tableconfigtype: 2,
-    asx_lookupcolumnlogicalname: "sample_productid", asx_lookuptargetidattribute: "sample_productid",
+    mlc_name: "Product", mlc_tablelogicalname: "sample_product", mlc_tableconfigtype: 2,
+    mlc_lookupcolumnlogicalname: "sample_productid", mlc_lookuptargetidattribute: "sample_productid",
   });
   return { rootId, customerId, linesId, productId };
 }
@@ -74,34 +76,39 @@ export const DOC_ONLY_IF_GROUP = "Has a customer";
 
 async function tidy(ruleId: string, name: string): Promise<void> {
   const api = createDevApi();
-  await updateDevRecord(ENTITY_SET.rule, ruleId, { asx_name: name });
+  await updateDevRecord(ENTITY_SET.rule, ruleId, { mlc_name: name });
   const groups = await api.retrieveMultipleRecords(ENTITY_SET.group,
-    `?$select=asx_conditiongroupid,asx_isexecutioncondition&$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}`);
+    `?$select=mlc_conditiongroupid,mlc_isexecutioncondition&$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}`);
   for (const g of groups.entities) {
     // The Only if group (the demo set has one, on the credit rule).
-    if (g.asx_isexecutioncondition) await updateDevRecord(ENTITY_SET.group, g.asx_conditiongroupid, { asx_name: DOC_ONLY_IF_GROUP });
+    if (g.mlc_isexecutioncondition) await updateDevRecord(ENTITY_SET.group, g.mlc_conditiongroupid, { mlc_name: DOC_ONLY_IF_GROUP });
     const conds = await api.retrieveMultipleRecords(ENTITY_SET.condition,
-      `?$select=asx_ruleconditionid&$filter=_asx_conditiongroup_value eq ${g.asx_conditiongroupid}`);
-    for (const c of conds.entities) await updateDevRecord(ENTITY_SET.condition, c.asx_ruleconditionid, { asx_name: null });
+      `?$select=mlc_ruleconditionid&$filter=_mlc_conditiongroup_value eq ${g.mlc_conditiongroupid}`);
+    for (const c of conds.entities) await updateDevRecord(ENTITY_SET.condition, c.mlc_ruleconditionid, { mlc_name: null });
   }
   const actions = await api.retrieveMultipleRecords(ENTITY_SET.action,
-    `?$select=asx_ruleactionid&$filter=${LOOKUP.ruleOfAction} eq ${ruleId}`);
-  for (const a of actions.entities) await updateDevRecord(ENTITY_SET.action, a.asx_ruleactionid, { asx_name: null });
+    `?$select=mlc_ruleactionid&$filter=${LOOKUP.ruleOfAction} eq ${ruleId}`);
+  for (const a of actions.entities) await updateDevRecord(ENTITY_SET.action, a.mlc_ruleactionid, { mlc_name: null });
 }
 
 async function ensureRule(name: string, cfg: Omit<RuleConfig, "name">, after?: (ruleId: string) => Promise<void>): Promise<string> {
-  const found = await findOne(ENTITY_SET.rule, `asx_name eq ${q(name)} and _asx_draftof_value eq null`, "asx_ruleid");
-  if (found) return found.asx_ruleid;
+  const found = await findOne(ENTITY_SET.rule, `mlc_name eq ${q(name)} and _mlc_draftof_value eq null`, "mlc_ruleid");
+  if (found) return found.mlc_ruleid;
   const rule = await authorRule({ ...cfg, name: `doc_${Date.now()}`, publish: false, requireValid: false });
   await tidy(rule.ruleId, name);
   if (after) await after(rule.ruleId);
   return rule.ruleId;
 }
 
+async function ensurePreviewOrder(): Promise<void> {
+  if (await findOne("sample_orders", `sample_name eq ${q(DOC_PREVIEW_ORDER)}`, "sample_orderid")) return;
+  await createDevApi().createRecord("sample_orders", { sample_name: DOC_PREVIEW_ORDER, sample_contactemail: "orders.contoso.com" });
+}
+
 async function ensureRuleSet(name: string, description: string | null): Promise<string> {
-  const found = await findOne(ENTITY_SET.ruleSet, `asx_name eq ${q(name)}`, "asx_rulesetid");
-  if (found) return found.asx_rulesetid;
-  return createDevApi().createRecord(ENTITY_SET.ruleSet, { asx_name: name, ...(description ? { asx_description: description } : {}) });
+  const found = await findOne(ENTITY_SET.ruleSet, `mlc_name eq ${q(name)}`, "mlc_rulesetid");
+  if (found) return found.mlc_rulesetid;
+  return createDevApi().createRecord(ENTITY_SET.ruleSet, { mlc_name: name, ...(description ? { mlc_description: description } : {}) });
 }
 
 /** Puts the rule in a doc set (on the stable rule row, as the hub does), but never takes it out of
@@ -113,8 +120,8 @@ async function ensureInRuleSet(ruleId: string, ruleName: string, target: { id: s
   const current = (row[LOOKUP.ruleSetOfRule] as string | null) ?? null;
   if (current === target.id) return;
   if (current && !docSetIds.includes(current)) {
-    const set = await api.retrieveRecord(ENTITY_SET.ruleSet, current, "?$select=asx_name");
-    console.warn(`Docs: "${ruleName}" is in rule set "${set.asx_name}"; move it to "${target.name}" for the screenshots.`);
+    const set = await api.retrieveRecord(ENTITY_SET.ruleSet, current, "?$select=mlc_name");
+    console.warn(`Docs: "${ruleName}" is in rule set "${set.mlc_name}"; move it to "${target.name}" for the screenshots.`);
     return;
   }
   await updateDevRecord(ENTITY_SET.rule, ruleId, {
@@ -125,17 +132,17 @@ async function ensureInRuleSet(ruleId: string, ruleName: string, target: { id: s
 /** A nested subgroup under an outcome: what the building-conditions screenshot shows. */
 async function addSubgroup(ruleId: string, outcome: string, name: string, op: 1 | 2, conditions: ConditionCfg[]): Promise<void> {
   const api = createDevApi();
-  const parent = await findOne(ENTITY_SET.group, `${LOOKUP.ruleOfGroup} eq ${ruleId} and asx_name eq ${q(outcome)}`, "asx_conditiongroupid");
+  const parent = await findOne(ENTITY_SET.group, `${LOOKUP.ruleOfGroup} eq ${ruleId} and mlc_name eq ${q(outcome)}`, "mlc_conditiongroupid");
   if (!parent) throw new Error(`Outcome ${outcome} not found on ${ruleId}`);
   const groupId = await api.createRecord(ENTITY_SET.group, {
-    asx_name: name, asx_logicaloperator: op, asx_isexecutioncondition: false,
+    mlc_name: name, mlc_logicaloperator: op, mlc_isexecutioncondition: false,
     [`${BIND_NAV.groupRule}@odata.bind`]: `/${ENTITY_SET.rule}(${ruleId})`,
-    [`${BIND_NAV.groupParent}@odata.bind`]: `/${ENTITY_SET.group}(${parent.asx_conditiongroupid})`,
+    [`${BIND_NAV.groupParent}@odata.bind`]: `/${ENTITY_SET.group}(${parent.mlc_conditiongroupid})`,
   });
   for (const c of conditions) {
     await api.createRecord(ENTITY_SET.condition, {
-      asx_conditiontype: c.conditionType, asx_comparisoncolumn: c.column, asx_comparisonoperator: c.operator,
-      asx_comparisonvaluesource: c.valueSource ?? 1, asx_comparisonvalue: c.literal,
+      mlc_conditiontype: c.conditionType, mlc_comparisoncolumn: c.column, mlc_comparisonoperator: c.operator,
+      mlc_comparisonvaluesource: c.valueSource ?? 1, mlc_comparisonvalue: c.literal,
       [`${BIND_NAV.conditionGroup}@odata.bind`]: `/${ENTITY_SET.group}(${groupId})`,
       [`${BIND_NAV.conditionTableConfig}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${c.nodeId})`,
     });
@@ -145,6 +152,7 @@ async function addSubgroup(ruleId: string, outcome: string, name: string, op: 1 
 export async function ensureDocSet(): Promise<{
   model: DocModel; rules: Record<keyof typeof DOC_RULES, string>; ruleSets: Record<keyof typeof DOC_RULE_SETS, string>;
 }> {
+  await ensurePreviewOrder();
   const m = await ensureDocModel();
   const credit = await ensureRule(DOC_RULES.credit, {
     rootNodeId: m.rootId, triggers: "1,2,4",

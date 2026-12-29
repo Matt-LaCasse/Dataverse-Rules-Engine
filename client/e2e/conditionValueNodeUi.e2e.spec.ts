@@ -9,7 +9,7 @@ import { openRuleFromHub, pickFromCombobox, checkNoIssues, unsavedCount, pickVal
 import { CHOICE } from "./liveLabels";
 
 // A condition's RIGHT-HAND SIDE pointed at a related node and saved from a real browser, so that
-// `BIND_NAV.conditionValueNode` ("asx_ComparisonValueNode", one of the PascalCased entries
+// `BIND_NAV.conditionValueNode` ("mlc_ComparisonValueNode", one of the PascalCased entries
 // odata.ts:93 flags as CASE-SENSITIVE) is emitted by an actual save.
 //
 // WHY L2 DOES NOT COVER THIS. test-dev/bindNav.dev.test.ts round-trips all 18 nav props against
@@ -31,9 +31,9 @@ import { CHOICE } from "./liveLabels";
 // semantically what the author sees. Any other pair would make this spec assert a persisted rule
 // that cannot be right, whatever the bind says.
 //
-// ORACLE: `_asx_comparisonvaluenode_value` read straight off the persisted asx_rulecondition row,
+// ORACLE: `_mlc_comparisonvaluenode_value` read straight off the persisted mlc_rulecondition row,
 // then the same value re-loaded into the "Other column's record" dropdown after a hub reload,
-// then asx_ValidateRule.
+// then mlc_ValidateRule.
 // Engine-side evaluation of a node-referencing comparison stays covered by ruleBehaviorTraversal.
 
 test.beforeAll(async () => {
@@ -45,13 +45,13 @@ test.describe.configure({ timeout: 180_000 });
 const conditionOf = async (ruleId: string) => {
   const api = createDevApi();
   const groups = await api.retrieveMultipleRecords(
-    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=asx_conditiongroupid`,
+    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=mlc_conditiongroupid`,
   );
   const r = await api.retrieveMultipleRecords(
     ENTITY_SET.condition,
-    `?$filter=_asx_conditiongroup_value eq ${groups.entities[0].asx_conditiongroupid}` +
-    `&$select=asx_comparisoncolumn,asx_comparisonoperator,asx_comparisonvaluesource,` +
-    `asx_comparisonvaluecolumn,${LOOKUP.conditionTableConfig},${LOOKUP.comparisonValueNode}`,
+    `?$filter=_mlc_conditiongroup_value eq ${groups.entities[0].mlc_conditiongroupid}` +
+    `&$select=mlc_comparisoncolumn,mlc_comparisonoperator,mlc_comparisonvaluesource,` +
+    `mlc_comparisonvaluecolumn,${LOOKUP.conditionTableConfig},${LOOKUP.comparisonValueNode}`,
   );
   return r.entities[0] as Record<string, unknown>;
 };
@@ -61,7 +61,7 @@ const sameGuid = (a: unknown, b: string) => String(a).toLowerCase() === b.toLowe
 
 // Root sample_customer + a self-referential Lookup node on sample_parentcustomerid. devHelpers
 // builds Root and ChildTable nodes only; the Lookup field set is copied from
-// test-dev/ruleBehavior/authoring.ensureTableConfig's `parent` node (asx_lookuptargetidattribute
+// test-dev/ruleBehavior/authoring.ensureTableConfig's `parent` node (mlc_lookuptargetidattribute
 // is required on every LookupTable node and is the TARGET table's own primary-id attribute).
 // The child id needs no bookkeeping: createZzRootConfig's cleanup walks descendants depth-first.
 async function customerChain(name: string) {
@@ -69,11 +69,11 @@ async function customerChain(name: string) {
   try {
     const api = createDevApi();
     const parentId = await api.createRecord(ENTITY_SET.tableConfig, {
-      asx_name: `${name}_parent`,
-      asx_tablelogicalname: "sample_customer",
-      asx_tableconfigtype: 2 /* LookupTable */,
-      asx_lookupcolumnlogicalname: "sample_parentcustomerid",
-      asx_lookuptargetidattribute: "sample_customerid",
+      mlc_name: `${name}_parent`,
+      mlc_tablelogicalname: "sample_customer",
+      mlc_tableconfigtype: 2 /* LookupTable */,
+      mlc_lookupcolumnlogicalname: "sample_parentcustomerid",
+      mlc_lookuptargetidattribute: "sample_customerid",
       [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${root.id})`,
     });
     // The closing Validate goes through the engine's own id-filtered RetrieveMultiple, which does
@@ -88,7 +88,7 @@ async function customerChain(name: string) {
 
 const rand = () => Math.random().toString(36).slice(2, 8);
 
-test("a condition authored in the editor with a related right-hand node persists asx_ComparisonValueNode", async ({ page }) => {
+test("a condition authored in the editor with a related right-hand node persists mlc_ComparisonValueNode", async ({ page }) => {
   const appId = await resolveAppId();
   const NAME = "ZZ_RB_cvn_new";
   const cfg = await customerChain(NAME);
@@ -137,12 +137,12 @@ test("a condition authored in the editor with a related right-hand node persists
     await saveRule(frame);
 
     const c = await conditionOf(rule.ruleId);
-    expect(c.asx_comparisonvaluesource).toBe(2); // FieldReference
-    expect(c.asx_comparisonvaluecolumn).toBe("sample_creditlimit");
+    expect(c.mlc_comparisonvaluesource).toBe(2); // FieldReference
+    expect(c.mlc_comparisonvaluecolumn).toBe("sample_creditlimit");
     expect(sameGuid(c[LOOKUP.conditionTableConfig], cfg.rootId)).toBe(true);
     // THE assertion. A dropped bind reads as null here while every other column looks perfect,
     // and the rule would then compare the record against ITSELF, always true, silently.
-    expect(sameGuid(c[LOOKUP.comparisonValueNode], cfg.parentId), "the create branch (save/diff.ts:450) must emit asx_ComparisonValueNode with exactly that casing; a null here means the browser save dropped the bind and the comparison reads the triggering record").toBe(true);
+    expect(sameGuid(c[LOOKUP.comparisonValueNode], cfg.parentId), "the create branch (save/diff.ts:450) must emit mlc_ComparisonValueNode with exactly that casing; a null here means the browser save dropped the bind and the comparison reads the triggering record").toBe(true);
 
     // ROUND TRIP: the loader has to hand `comparisonValueNodeId` back
     // (load/*, LOOKUP.comparisonValueNode) or the next edit of this condition re-saves it as
@@ -200,11 +200,11 @@ test("re-pointing an already-persisted condition at a related node emits the bin
     await saveRule(frame);
 
     const after = await conditionOf(rule.ruleId);
-    expect(sameGuid(after[LOOKUP.comparisonValueNode], cfg.parentId), "the update branch (save/diff.ts:655) must PATCH asx_ComparisonValueNode; a null here means the editor reported 'Saved.' over a change it never sent").toBe(true);
+    expect(sameGuid(after[LOOKUP.comparisonValueNode], cfg.parentId), "the update branch (save/diff.ts:655) must PATCH mlc_ComparisonValueNode; a null here means the editor reported 'Saved.' over a change it never sent").toBe(true);
     // Nothing else may have moved: condBindChanges runs alongside changedAttrs, and a bind change
     // that also rewrote the comparison column would be a different, quieter defect.
-    expect(after.asx_comparisonvaluecolumn).toBe("sample_creditlimit");
-    expect(after.asx_comparisonvaluesource).toBe(2);
+    expect(after.mlc_comparisonvaluecolumn).toBe("sample_creditlimit");
+    expect(after.mlc_comparisonvaluesource).toBe(2);
   } finally {
     await deleteRuleCascade(rule.ruleId);
     await rule.cleanup().catch(() => {});

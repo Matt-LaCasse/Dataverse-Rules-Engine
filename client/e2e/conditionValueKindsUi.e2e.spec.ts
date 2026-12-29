@@ -14,7 +14,7 @@ import { CHOICE } from "./liveLabels";
 //   * LITERAL VALUE EDITORS. Beyond the plain <Input> at MetadataPickers.tsx:376, ValueEditor has
 //     an optionset branch (:364), a multiselect branch (:367) and a boolean branch (:370), and
 //     each renders from the live option-set metadata of the org's own columns. What matters is
-//     not that the control appears but WHAT IT STORES: asx_comparisonvalue is compared by the
+//     not that the control appears but WHAT IT STORES: mlc_comparisonvalue is compared by the
 //     engine against the raw attribute value, so a display LABEL leaking into that column
 //     ("Submitted" instead of "2", "Yes" instead of "true") gives a rule that saves, validates,
 //     publishes, and then silently matches nothing at runtime. That is the assertion the first
@@ -26,7 +26,7 @@ import { CHOICE } from "./liveLabels";
 //     the second case saves the STALE state first, changes the column kind, and saves again with
 //     nothing re-picked: the persisted row is then the only place the truth can hide.
 //
-// ORACLE throughout: the asx_rulecondition row read straight back over the Web API, plus the
+// ORACLE throughout: the mlc_rulecondition row read straight back over the Web API, plus the
 // GraphTree row's re-resolved label (useResolvedConditionValue.ts:33-38) after a hub reload.
 
 test.beforeAll(async () => {
@@ -38,15 +38,15 @@ test.describe.configure({ timeout: 180_000 });
 const conditionsOf = async (ruleId: string) => {
   const api = createDevApi();
   const groups = await api.retrieveMultipleRecords(
-    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=asx_conditiongroupid`,
+    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=mlc_conditiongroupid`,
   );
   const out: Record<string, unknown>[] = [];
   for (const g of groups.entities) {
     const r = await api.retrieveMultipleRecords(
       ENTITY_SET.condition,
-      `?$filter=_asx_conditiongroup_value eq ${g.asx_conditiongroupid}` +
-      `&$select=asx_name,asx_conditiontype,asx_comparisoncolumn,asx_comparisonoperator,` +
-      `asx_comparisonvaluesource,asx_comparisonvalue,asx_comparisonvaluecolumn`,
+      `?$filter=_mlc_conditiongroup_value eq ${g.mlc_conditiongroupid}` +
+      `&$select=mlc_name,mlc_conditiontype,mlc_comparisoncolumn,mlc_comparisonoperator,` +
+      `mlc_comparisonvaluesource,mlc_comparisonvalue,mlc_comparisonvaluecolumn`,
     );
     out.push(...(r.entities as Record<string, unknown>[]));
   }
@@ -54,7 +54,7 @@ const conditionsOf = async (ruleId: string) => {
 };
 
 const byColumn = (rows: Record<string, unknown>[], col: string) => {
-  const hit = rows.filter((r) => r.asx_comparisoncolumn === col);
+  const hit = rows.filter((r) => r.mlc_comparisoncolumn === col);
   expect(hit.length, `exactly one persisted condition on ${col}`).toBe(1);
   return hit[0];
 };
@@ -142,23 +142,23 @@ test("condition literals for Choice, Yes/No and Multi-select persist the option 
     expect(rows.length).toBe(3);
 
     // THE assertions. Each one is the difference between a rule that fires and a rule that is
-    // silently dead: the engine compares asx_comparisonvalue against the raw attribute value.
+    // silently dead: the engine compares mlc_comparisonvalue against the raw attribute value.
     const status = byColumn(rows, "sample_status");
-    expect(status.asx_comparisonvaluesource).toBe(1);
-    expect(status.asx_comparisonoperator).toBe(1);
-    expect(status.asx_comparisonvalue, "a Choice literal must store the option VALUE ('2'), not its label ('Submitted') — a label here compares against a string the engine never sees").toBe("2");
+    expect(status.mlc_comparisonvaluesource).toBe(1);
+    expect(status.mlc_comparisonoperator).toBe(1);
+    expect(status.mlc_comparisonvalue, "a Choice literal must store the option VALUE ('2'), not its label ('Submitted') — a label here compares against a string the engine never sees").toBe("2");
 
     const expedited = byColumn(rows, "sample_isexpedited");
-    expect(expedited.asx_comparisonoperator).toBe(1);
+    expect(expedited.mlc_comparisonoperator).toBe(1);
     // "true"/"false", NOT the org label ("Yes") and NOT the option's numeric value ("1"), both of
     // which a Boolean picker could plausibly emit and neither of which Core decodes.
-    expect(expedited.asx_comparisonvalue, "a Yes/No literal must store the lowercase boolean token").toBe("true");
+    expect(expedited.mlc_comparisonvalue, "a Yes/No literal must store the lowercase boolean token").toBe("true");
 
     const tags = byColumn(rows, "sample_ordertags");
-    expect(tags.asx_comparisonoperator).toBe(7); // Contains
+    expect(tags.mlc_comparisonoperator).toBe(7); // Contains
     // serializeCsvValues (valueFormat.ts:16), comma-separated option values, the same encoding the
     // Web API wants for a multi-select column, with no spaces and no labels.
-    expect(tags.asx_comparisonvalue, "a Multi-select literal must store comma-separated option values").toBe("2,3");
+    expect(tags.mlc_comparisonvalue, "a Multi-select literal must store comma-separated option values").toBe("2,3");
 
     // --- ROUND TRIP: the DISPLAY half (useResolvedConditionValue.ts:33-38) -------------------
     // Storing "2" is only half the contract: the tree row has to turn it back into the localized
@@ -212,10 +212,10 @@ test("changing the comparison column's KIND re-gates the operator list and clear
     // The stale state is now PERSISTED. Without this the next save proves nothing: a bind that was
     // never written is indistinguishable from one that was correctly cleared.
     let [c] = await conditionsOf(rule.ruleId);
-    expect(c.asx_comparisoncolumn).toBe("sample_contactemail");
-    expect(c.asx_comparisonoperator).toBe(7); // Contains
-    expect(c.asx_comparisonvaluesource).toBe(3); // Template
-    expect(c.asx_comparisonvalue).toBe(TEMPLATE);
+    expect(c.mlc_comparisoncolumn).toBe("sample_contactemail");
+    expect(c.mlc_comparisonoperator).toBe(7); // Contains
+    expect(c.mlc_comparisonvaluesource).toBe(3); // Template
+    expect(c.mlc_comparisonvalue).toBe(TEMPLATE);
 
     // --- Re-point at a MONEY column: kind text -> number -------------------------------------
     // A successful save CLOSES THE INSPECTOR: RuleEditorApp.tsx:166 resets selection to
@@ -251,11 +251,11 @@ test("changing the comparison column's KIND re-gates the operator list and clear
     await saveRule(frame);
 
     [c] = await conditionsOf(rule.ruleId);
-    expect(c.asx_comparisoncolumn).toBe("sample_ordertotal");
-    expect(c.asx_comparisonoperator ?? null,
+    expect(c.mlc_comparisoncolumn).toBe("sample_ordertotal");
+    expect(c.mlc_comparisonoperator ?? null,
       "the cleared operator must be PATCHed to null, not left at Contains on a Money column").toBeNull();
-    expect(c.asx_comparisonvaluesource).toBe(1); // reset to Literal
-    expect(c.asx_comparisonvalue ?? null,
+    expect(c.mlc_comparisonvaluesource).toBe(1); // reset to Literal
+    expect(c.mlc_comparisonvalue ?? null,
       "the template payload must not survive as a literal — '{root.sample_name}' compared against a Money column matches nothing").toBeNull();
 
     // --- Finish the rule so the gating is proven on a shape that is actually publishable -----
@@ -265,8 +265,8 @@ test("changing the comparison column's KIND re-gates the operator list and clear
     await saveRule(frame);
 
     [c] = await conditionsOf(rule.ruleId);
-    expect(c.asx_comparisonoperator).toBe(3); // GreaterThan
-    expect(c.asx_comparisonvalue).toBe("250");
+    expect(c.mlc_comparisonoperator).toBe(3); // GreaterThan
+    expect(c.mlc_comparisonvalue).toBe("250");
 
     // --- The Expression condition's SEPARATE operator list (allowedOperatorsForExpression) ----
     // Six numeric operators, no "contains" and no "is empty": a different function from
@@ -322,13 +322,13 @@ test("a right-hand node on a DIFFERENT table offers THAT table's columns (regres
   const api = createDevApi();
   // A LookupTable node: devHelpers builds Root and ChildTable only. The field set is copied from
   // ensureTableConfig's `customer` node (test-dev/ruleBehavior/authoring.ts): every LookupTable node
-  // needs asx_lookuptargetidattribute, which is the TARGET table's own primary-id attribute.
+  // needs mlc_lookuptargetidattribute, which is the TARGET table's own primary-id attribute.
   const custId = await api.createRecord(ENTITY_SET.tableConfig, {
-    asx_name: `${CFG}_cust`,
-    asx_tablelogicalname: "sample_customer",
-    asx_tableconfigtype: 2 /* LookupTable */,
-    asx_lookupcolumnlogicalname: "sample_customerid",
-    asx_lookuptargetidattribute: "sample_customerid",
+    mlc_name: `${CFG}_cust`,
+    mlc_tablelogicalname: "sample_customer",
+    mlc_tableconfigtype: 2 /* LookupTable */,
+    mlc_lookupcolumnlogicalname: "sample_customerid",
+    mlc_lookuptargetidattribute: "sample_customerid",
     [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${root.id})`,
   }).catch(async (err) => { await root.cleanup(); throw err; });
   await configsVisible([root.id, custId]);

@@ -29,7 +29,7 @@ export async function deleteDevRecord(entitySet: string, id: string, tokenOverri
   return devOrg("user", tokenOverride ? { tokenOverride } : {}).deleteRecord(entitySet, id);
 }
 
-// Report-only verdict probe. asx_RunRules never throws on a rule outcome and never writes.
+// Report-only verdict probe. mlc_RunRules never throws on a rule outcome and never writes.
 // It returns which actions fired. Triggers ∈ OnCreate|OnForm|Manual|OnUpdate|OnDelete (default Manual).
 // tokenOverride: same seam as updateDevRecord, to drive the call as a different origin channel.
 export async function runRules(
@@ -51,7 +51,7 @@ export async function applyRules(
 }
 
 // Advances one Rule Run by a page (docs/Schema.md §7). `failed` is sent only on the call right
-// after a `asx_ProcessRunPage:record-failed:<guid>:<message>` error. tokenOverride: same seam as above.
+// after a `mlc_ProcessRunPage:record-failed:<guid>:<message>` error. tokenOverride: same seam as above.
 export async function processRunPage(
   runId: string,
   failed?: { recordId: string; message: string },
@@ -60,7 +60,7 @@ export async function processRunPage(
   return devOrg("user", tokenOverride ? { tokenOverride } : {}).processRunPage(runId, failed);
 }
 
-// Calls asx_StartDueSchedules (docs/Schema.md §9): starts or continues every due Rule Schedule
+// Calls mlc_StartDueSchedules (docs/Schema.md §9): starts or continues every due Rule Schedule
 // and records the scheduler heartbeat. No request parameters. tokenOverride: same seam as above.
 export async function startDueSchedules(
   tokenOverride?: string,

@@ -1,0 +1,181 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{e3c1b908-1778-532e-86c2-96cacb317daf}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{331f72dc-d2fe-556c-9109-3cce369944a0}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{62ecb23b-6782-503b-9341-e0dfadcf7c79}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{f682883f-4856-5f89-8aa8-0eaddd7de114}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{2f47ffb6-a84b-5116-9870-5353783e2a5d}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{8d74873a-e92c-56e7-97e7-6af018bc562c}">
+                  <labels>
+                    <label description="Relationships" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{24d8a3e5-45bc-541c-8f85-cb207d788775}">
+                        <labels>
+                          <label description="Parent Table" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_parenttable" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_parenttable" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{2366d968-95e9-5795-85d1-2762a26e728b}">
+                  <labels>
+                    <label description="Details" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{c96df15b-d889-5f9f-8c28-5fdd77b15cef}">
+                        <labels>
+                          <label description="Table Logical Name" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_tablelogicalname" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_tablelogicalname" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{3c6a7c32-fef7-5d72-b229-4b15e98b7348}">
+                        <labels>
+                          <label description="Table Config Type" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_tableconfigtype" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="mlc_tableconfigtype" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{fd5804cc-d3c1-5954-b3f1-ed5c0608c571}">
+                        <labels>
+                          <label description="Lookup Column Logical Name" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_lookupcolumnlogicalname" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_lookupcolumnlogicalname" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{88ed02cc-afc3-5360-8f87-079be799c540}">
+                        <labels>
+                          <label description="Child Link Field" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_childlinkfield" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_childlinkfield" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{12837C80-6195-5F1C-BE9E-420E01A5D6FF}" name="tc_general">
+                  <labels>
+                    <label description="Table Config" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{D705DB83-55E9-5CAA-BAA9-8336B1F88A14}">
+                        <labels>
+                          <label description="Lookup Target ID Attribute" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_lookuptargetidattribute" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_lookuptargetidattribute" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+        <tab name="children" id="{3E4AC8D9-0878-5B8F-B565-835A163B7FED}" IsUserDefined="1" locklevel="0" showlabel="true" expanded="true">
+          <labels>
+            <label description="Children" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{E11C1DA4-179D-5FFA-869D-8D4B529DB853}" name="tc_children">
+                  <labels>
+                    <label description="Children" languagecode="1033" />
+                  </labels>
+                  <rows />
+                </section>
+                <section showlabel="true" showbar="true" IsUserDefined="0" id="{B06A74CA-F938-536E-AE05-BF92EE213DA0}">
+                  <labels>
+                    <label description="Child Nodes" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{59FAA499-3B81-5019-BFEB-7956B949F7AF}" showlabel="true" rowspan="6" colspan="1" auto="false">
+                        <labels>
+                          <label description="Child Nodes" languagecode="1033" />
+                        </labels>
+                        <control id="TableConfigChildNodesGrid" classid="{E7A81278-8635-4d9e-8D4D-59480B391C5B}">
+                          <parameters>
+                            <ViewId>{6BE60367-4968-55FB-8E5F-31CCD28DD0D4}</ViewId>
+                            <IsUserView>false</IsUserView>
+                            <RelationshipName>mlc_tableconfig_tableconfig</RelationshipName>
+                            <TargetEntityType>mlc_tableconfig</TargetEntityType>
+                            <AutoExpand>Fixed</AutoExpand>
+                            <RecordsPerPage>5</RecordsPerPage>
+                            <EnableQuickFind>false</EnableQuickFind>
+                            <EnableJumpBar>false</EnableJumpBar>
+                            <EnableViewPicker>false</EnableViewPicker>
+                            <ViewIds>{6BE60367-4968-55FB-8E5F-31CCD28DD0D4}</ViewIds>
+                            <ChartGridMode>Grid</ChartGridMode>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <formLibraries>
+        <Library name="$webresource:mlc_/authoringforms/mlc_authoringforms.js" libraryUniqueId="{5BF3F41D-25C2-51C6-AC74-245FE05B495E}" />
+      </formLibraries>
+      <events>
+        <event name="onload" application="false" active="false">
+          <InternalHandlers />
+          <Handlers>
+            <Handler functionName="MLC.Authoring.onTableConfigLoad" libraryName="$webresource:mlc_/authoringforms/mlc_authoringforms.js" handlerUniqueId="{9EA44BAF-ED1F-57E5-B205-6F74B7CD18B2}" enabled="true" parameters="" passExecutionContext="true" />
+          </Handlers>
+        </event>
+      </events>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

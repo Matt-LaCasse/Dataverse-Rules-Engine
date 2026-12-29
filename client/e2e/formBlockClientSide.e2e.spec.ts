@@ -41,7 +41,7 @@ import type { SaveVerdict } from "./formSaveOracle";
 //
 // KNOWN TIMING EXPOSURE, read this before believing a red verdict from either save-blocking test.
 // formSaveOrderOnce fills Order Total, presses Tab, and presses Control+s essentially back to
-// back. Tab fires the library's OnChange cycle, whose asx_RunRules round-trip lands in ~240 ms
+// back. Tab fires the library's OnChange cycle, whose mlc_RunRules round-trip lands in ~240 ms
 // (measured, formHarness.ts) and only THEN applies the notification. So the client
 // block may not be armed at the instant Control+s is pressed. Consequences:
 //   * a SAVED where the field-level Block test expects BLOCKED is ambiguous: either the platform
@@ -245,10 +245,10 @@ test("a form-level Block shows an ERROR banner but does NOT stop the save client
       const w = window as any;
       const ui = w.Xrm?.Page?.ui;
       if (!ui || typeof ui.setFormNotification !== "function") return false;
-      w.__asxFormNotes = [];
+      w.__mlcFormNotes = [];
       const orig = ui.setFormNotification.bind(ui);
       ui.setFormNotification = (message: string, level: string, uid: string) => {
-        w.__asxFormNotes.push({ message, level, uid });
+        w.__mlcFormNotes.push({ message, level, uid });
         return orig(message, level, uid);
       };
       return true;
@@ -418,7 +418,7 @@ async function awaitFormNotificationCall(
   const started = Date.now();
   for (;;) {
     const notes = await page.evaluate(
-      () => ((window as any).__asxFormNotes ?? []) as Array<{ message: string; level: string; uid: string }>,
+      () => ((window as any).__mlcFormNotes ?? []) as Array<{ message: string; level: string; uid: string }>,
     );
     const hit = notes.find((n) => n.message === message);
     if (hit) return hit;

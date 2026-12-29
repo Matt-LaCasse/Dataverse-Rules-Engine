@@ -110,10 +110,10 @@ describe("action Rows filter: load and save", () => {
 
   it("maps loaded rows into one block per action", () => {
     const rows = [
-      { asx_nodefiltergroupid: "g1", asx_logicaloperator: 1, [LOOKUP.filterGroupAction]: A, [LOOKUP.filterGroupTargetNode]: C,
-        asx_nodefiltergroup_criterion: [{ asx_nodefiltercriterionid: "c1", asx_fieldname: "statecode", asx_operator: "eq", asx_value: "0" }] },
-      { asx_nodefiltergroupid: "g2", asx_logicaloperator: 2, [LOOKUP.filterGroupAction]: A, [LOOKUP.filterGroupTargetNode]: C,
-        [LOOKUP.filterParentGroup]: "g1", asx_nodefiltergroup_criterion: [] },
+      { mlc_nodefiltergroupid: "g1", mlc_logicaloperator: 1, [LOOKUP.filterGroupAction]: A, [LOOKUP.filterGroupTargetNode]: C,
+        mlc_nodefiltergroup_criterion: [{ mlc_nodefiltercriterionid: "c1", mlc_fieldname: "statecode", mlc_operator: "eq", mlc_value: "0" }] },
+      { mlc_nodefiltergroupid: "g2", mlc_logicaloperator: 2, [LOOKUP.filterGroupAction]: A, [LOOKUP.filterGroupTargetNode]: C,
+        [LOOKUP.filterParentGroup]: "g1", mlc_nodefiltergroup_criterion: [] },
     ];
     const block = mapActionRowFilters(rows)[A];
     expect(block.targetNodeId).toBe(C);

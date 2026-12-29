@@ -1,6 +1,6 @@
 import type { XrmAdapter } from "./xrm";
 
-// Builds the asx_RunRules RecordJson object from current form values for the
+// Builds the mlc_RunRules RecordJson object from current form values for the
 // given root dependency columns. Mirrors the server RecordJsonDeserializer
 // contract. Columns not present on the form layout are
 // OMITTED (so the server's RetrieveAndOverlay uses the persisted value rather

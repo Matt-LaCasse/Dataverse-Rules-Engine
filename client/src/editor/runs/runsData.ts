@@ -29,8 +29,8 @@ export interface RunRow {
 }
 
 const RUN_SELECT =
-  "asx_rulerunid,asx_status,asx_evaluated,asx_changed,asx_blocked,asx_failed,asx_skipped," +
-  "asx_startedon,asx_lastpageon,asx_finishedon,asx_failures,_ownerid_value";
+  "mlc_rulerunid,mlc_status,mlc_evaluated,mlc_changed,mlc_blocked,mlc_failed,mlc_skipped," +
+  "mlc_startedon,mlc_lastpageon,mlc_finishedon,mlc_failures,_ownerid_value";
 
 /** Loads the newest 50 runs for a rule (Dataverse gives formatted values on
  *  lookups by default; there is no way to force `Prefer: odata.include-annotations`
@@ -40,28 +40,28 @@ export async function loadRuns(api: WebApiPort, ruleId: string): Promise<RunRow[
   // retrieveMultipleRecords goes to Xrm.WebApi, which takes the LOGICAL name, not the entity set.
   const resp = await api.retrieveMultipleRecords(
     ENTITY.ruleRun,
-    `?$select=${RUN_SELECT}&$filter=${LOOKUP_RULE_OF_RUN} eq ${ruleId}&$orderby=asx_startedon desc&$top=50`,
+    `?$select=${RUN_SELECT}&$filter=${LOOKUP_RULE_OF_RUN} eq ${ruleId}&$orderby=mlc_startedon desc&$top=50`,
   );
   return resp.entities.map((r: any) => ({
-    id: r.asx_rulerunid,
-    status: r.asx_status,
-    evaluated: r.asx_evaluated ?? 0,
-    changed: r.asx_changed ?? 0,
-    blocked: r.asx_blocked ?? 0,
-    failed: r.asx_failed ?? 0,
-    skipped: r.asx_skipped ?? 0,
-    startedOn: r.asx_startedon ?? null,
-    lastPageOn: r.asx_lastpageon ?? null,
-    finishedOn: r.asx_finishedon ?? null,
+    id: r.mlc_rulerunid,
+    status: r.mlc_status,
+    evaluated: r.mlc_evaluated ?? 0,
+    changed: r.mlc_changed ?? 0,
+    blocked: r.mlc_blocked ?? 0,
+    failed: r.mlc_failed ?? 0,
+    skipped: r.mlc_skipped ?? 0,
+    startedOn: r.mlc_startedon ?? null,
+    lastPageOn: r.mlc_lastpageon ?? null,
+    finishedOn: r.mlc_finishedon ?? null,
     startedBy: r["_ownerid_value" + FV] ?? null,
-    failures: r.asx_failures ? JSON.parse(r.asx_failures) : [],
+    failures: r.mlc_failures ? JSON.parse(r.mlc_failures) : [],
   }));
 }
 
-// asx_rulerun.asx_rule has no LOOKUP entry of its own in odata.ts (only its BIND_NAV
+// mlc_rulerun.mlc_rule has no LOOKUP entry of its own in odata.ts (only its BIND_NAV
 // name is registered there, for @odata.bind on create); the $filter lookup-value
 // attribute is always the lowercase `_<attr>_value` form regardless of nav casing.
-const LOOKUP_RULE_OF_RUN = "_asx_rule_value";
+const LOOKUP_RULE_OF_RUN = "_mlc_rule_value";
 
 const TWO_MINUTES_MS = 2 * 60 * 1000;
 
@@ -94,7 +94,7 @@ export function runStatusLabel(status: number): string {
 }
 
 /** The execution groups' condition names, in the same naming the editor shows
- *  (its persisted `asx_name`, falling back to the derived name for a blank one —
+ *  (its persisted `mlc_name`, falling back to the derived name for a blank one —
  *  see model/autoName.ts's reconcileAutoNames, which this mirrors without needing
  *  the manual-name set a freshly loaded graph doesn't carry). */
 export function executionConditionNames(graph: RuleGraph): string[] {

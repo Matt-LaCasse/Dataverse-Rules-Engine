@@ -4,7 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { readPackage, writePackage, RulePackage } from '../src/package';
 
-const tmp = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'asxpkg-')), 'x.asxrules.json');
+const tmp = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mlcpkg-')), 'x.rulespackage.json');
 
 describe('package file', () => {
   it('writes byte-identical output for packages built in different key orders', () => {

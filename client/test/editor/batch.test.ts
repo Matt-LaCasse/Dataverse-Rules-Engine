@@ -12,12 +12,12 @@ const opts = {
 describe("buildBatch", () => {
   it("wires a new child to a new parent via Content-ID and binds the rule by URL", () => {
     const ops: Operation[] = [
-      { kind: "create", entity: "asx_conditiongroup", set: "asx_conditiongroups", tempId: "new-1",
-        attrs: { asx_name: "G", asx_logicaloperator: 1, asx_isexecutioncondition: false },
-        binds: [{ navProp: "asx_rule_conditiongroup", targetSet: "asx_rules", ref: { kind: "existing", id: "r1" } }] },
-      { kind: "create", entity: "asx_rulecondition", set: "asx_ruleconditions", tempId: "new-2",
-        attrs: { asx_name: "C" },
-        binds: [{ navProp: "asx_conditiongroup_condition", targetSet: "asx_conditiongroups", ref: { kind: "new", tempId: "new-1" } }] },
+      { kind: "create", entity: "mlc_conditiongroup", set: "mlc_conditiongroups", tempId: "new-1",
+        attrs: { mlc_name: "G", mlc_logicaloperator: 1, mlc_isexecutioncondition: false },
+        binds: [{ navProp: "mlc_rule_conditiongroup", targetSet: "mlc_rules", ref: { kind: "existing", id: "r1" } }] },
+      { kind: "create", entity: "mlc_rulecondition", set: "mlc_ruleconditions", tempId: "new-2",
+        attrs: { mlc_name: "C" },
+        binds: [{ navProp: "mlc_conditiongroup_condition", targetSet: "mlc_conditiongroups", ref: { kind: "new", tempId: "new-1" } }] },
     ];
     const { boundary, body } = buildBatch(ops, opts);
     expect(boundary).toBe("batch_B1");
@@ -25,39 +25,39 @@ describe("buildBatch", () => {
     expect(body).toContain("boundary=changeset_C1");
     expect(body).toContain("Content-ID: 1");
     expect(body).toContain("Content-ID: 2");
-    expect(body).toContain("POST https://org.crm.dynamics.com/api/data/v9.2/asx_conditiongroups HTTP/1.1");
+    expect(body).toContain("POST https://org.crm.dynamics.com/api/data/v9.2/mlc_conditiongroups HTTP/1.1");
     // existing rule bind = absolute URL
-    expect(body).toContain('"asx_rule_conditiongroup@odata.bind":"https://org.crm.dynamics.com/api/data/v9.2/asx_rules(r1)"');
+    expect(body).toContain('"mlc_rule_conditiongroup@odata.bind":"https://org.crm.dynamics.com/api/data/v9.2/mlc_rules(r1)"');
     // new parent bind = $1 content-id ref
-    expect(body).toContain('"asx_conditiongroup_condition@odata.bind":"$1"');
+    expect(body).toContain('"mlc_conditiongroup_condition@odata.bind":"$1"');
     expect(body.trimEnd().endsWith("--batch_B1--")).toBe(true);
   });
 
   it("updates the latest existing version even when an old etag is supplied", () => {
     const ops: Operation[] = [
-      { kind: "update", entity: "asx_rule", set: "asx_rules", id: "r1",
-        attrs: { asx_name: "X" }, binds: [], etag: 'W/"42"' },
+      { kind: "update", entity: "mlc_rule", set: "mlc_rules", id: "r1",
+        attrs: { mlc_name: "X" }, binds: [], etag: 'W/"42"' },
     ];
     const { body } = buildBatch(ops, opts);
-    expect(body).toContain("PATCH https://org.crm.dynamics.com/api/data/v9.2/asx_rules(r1) HTTP/1.1");
+    expect(body).toContain("PATCH https://org.crm.dynamics.com/api/data/v9.2/mlc_rules(r1) HTTP/1.1");
     expect(body).toContain('If-Match: *');
     expect(body).not.toContain('If-Match: W/"42"');
   });
 
   it("emits a DELETE request", () => {
     const ops: Operation[] = [
-      { kind: "delete", entity: "asx_ruleaction", set: "asx_ruleactions", id: "a1" },
+      { kind: "delete", entity: "mlc_ruleaction", set: "mlc_ruleactions", id: "a1" },
     ];
     const { body } = buildBatch(ops, opts);
-    expect(body).toContain("DELETE https://org.crm.dynamics.com/api/data/v9.2/asx_ruleactions(a1) HTTP/1.1");
+    expect(body).toContain("DELETE https://org.crm.dynamics.com/api/data/v9.2/mlc_ruleactions(a1) HTTP/1.1");
   });
 
   it("emits a DELETE $ref request for an unbind", () => {
     const ops: Operation[] = [
-      { kind: "unbind", entity: "asx_ruleaction", set: "asx_ruleactions", id: "a1", navProp: "asx_TargetNode" },
+      { kind: "unbind", entity: "mlc_ruleaction", set: "mlc_ruleactions", id: "a1", navProp: "mlc_TargetNode" },
     ];
     const { body } = buildBatch(ops, opts);
-    expect(body).toContain("DELETE https://org.crm.dynamics.com/api/data/v9.2/asx_ruleactions(a1)/asx_TargetNode/$ref HTTP/1.1");
+    expect(body).toContain("DELETE https://org.crm.dynamics.com/api/data/v9.2/mlc_ruleactions(a1)/mlc_TargetNode/$ref HTTP/1.1");
   });
 });
 

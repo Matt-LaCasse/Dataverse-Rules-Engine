@@ -3,17 +3,17 @@
 ## Expectations
 
 - **One maintainer.** Issues and pull requests get attention as time allows. There is no SLA.
-- **[GitHub Issues](https://github.com/ascentix-software/Ascentix-Rules-Engine/issues) is the
+- **[GitHub Issues](https://github.com/Matt-LaCasse/Rules-Engine/issues) is the
   tracker.** Bugs, questions and feature requests go there. Templates for a bug report and a
-  question are in `.github/ISSUE_TEMPLATE/`. To file privately instead, email <info@ascentix.ca>.
+  question are in `.github/ISSUE_TEMPLATE/`.
 - **Open an issue before building anything substantial.** A new condition type, a schema change,
   a change to evaluation semantics, or a refactor across modules may conflict with work in
   progress or with a design decision recorded in `docs/`. Small, self-contained fixes (a bug with
   a failing test, a typo, a documentation correction) are welcome directly as a pull request.
 - **Security problems do not go in issues or pull requests.** Report them privately: the
   repository's **Security** tab →
-  [Report a vulnerability](https://github.com/ascentix-software/Ascentix-Rules-Engine/security/advisories/new),
-  or email <info@ascentix.ca> with `SECURITY` in the subject. See [SECURITY.md](SECURITY.md).
+  [Report a vulnerability](https://github.com/Matt-LaCasse/Rules-Engine/security/advisories/new).
+  See [SECURITY.md](SECURITY.md).
 - **Contributions are accepted under Apache-2.0** (see [LICENSE](LICENSE)), per section 5 of the
   license: anything you deliberately submit for inclusion is licensed under those terms, with no
   additional conditions.
@@ -31,9 +31,9 @@ depth, leverage, locality) and does not redefine it.
 
 | Path | Contents |
 |---|---|
-| `Ascentix.RulesEngine.Core/` | The engine: loaders, evaluation, actions, resolution, validation, localization, schema names |
-| `Ascentix.RulesEngine.Plugin/` | The Dataverse plug-in. It compiles all of Core in as **linked source**, so the whole engine registers as one signed assembly with no `Core.dll` runtime dependency. A file added to Core is picked up automatically |
-| `tests/Ascentix.RulesEngine.Tests/` | Engine unit tests (xunit + FakeXrmEasy) |
+| `MLC.RulesEngine.Core/` | The engine: loaders, evaluation, actions, resolution, validation, localization, schema names |
+| `MLC.RulesEngine.Plugin/` | The Dataverse plug-in. It compiles all of Core in as **linked source**, so the whole engine registers as one signed assembly with no `Core.dll` runtime dependency. A file added to Core is picked up automatically |
+| `tests/MLC.RulesEngine.Tests/` | Engine unit tests (xunit + FakeXrmEasy) |
 | `client/src/` | TypeScript: the client form library, the authoring forms, and the React Rule Builder (`client/src/editor/`) |
 | `client/test/`, `client/test-dev/`, `client/e2e/` | The three verification layers (below) |
 | `docs/` | `Schema.md`, `Security.md`, `Plugin-Registration.md`, the other engine reference docs, and the customer documentation under `docs/guide/` |
@@ -54,12 +54,12 @@ plug-in assemblies run on: C# 9+ syntax will not compile in Core. (The plug-in p
 set to LangVersion 10.0, but the code that matters is Core's.)
 
 Dataverse requires plug-in assemblies to be strong-name signed. This repository commits a
-**development key**, `Ascentix.RulesEngine.Plugin/Ascentix.Dev.snk`, and every ordinary build signs
+**development key**, `MLC.RulesEngine.Plugin/MLC.Dev.snk`, and every ordinary build signs
 with it: a clean clone builds and the whole test suite runs with no key of your own. That key is
 public and signs nothing anyone should trust. Official release artifacts are signed with a
 separate key that is not in this repository, which is why an official build and your build have
 different assembly identities. The public half of the release key is published at
-`Ascentix.RulesEngine.Plugin/Ascentix.Release.publickey` so anyone can verify an official
+`MLC.RulesEngine.Plugin/MLC.Release.publickey` so anyone can verify an official
 artifact (see "Verifying a release" in `README.md`).
 
 To produce a build signed with your own key instead:
@@ -81,7 +81,7 @@ npm run build
 ```
 
 That runs the docs and font-CSS generators and then esbuild, emitting the web-resource bundles
-(`asx_rulesengine.js`, `asx_authoringforms.js`, `asx_ruleeditor.js`, `asx_editor.css`) into
+(`mlc_rulesengine.js`, `mlc_authoringforms.js`, `mlc_ruleeditor.js`, `mlc_editor.css`) into
 `client/dist/`.
 
 **Building is not releasing.** The shipped managed solution is exported from the maintainer's
@@ -107,25 +107,25 @@ environments, give it its own identity first. The four values that matter, as sh
 
 | What | Shipped value | Element |
 |---|---|---|
-| Publisher unique name | `ascentix` | `SolutionManifest/Publisher/UniqueName` |
-| Customization prefix | `asx` | `SolutionManifest/Publisher/CustomizationPrefix` |
-| Option value prefix | `10000` | `SolutionManifest/Publisher/CustomizationOptionValuePrefix` |
-| Solution unique name | `AscentixRulesEngine` | `SolutionManifest/UniqueName` |
+| Publisher unique name | `mattlacasse` | `SolutionManifest/Publisher/UniqueName` |
+| Customization prefix | `mlc` | `SolutionManifest/Publisher/CustomizationPrefix` |
+| Option value prefix | `75384` | `SolutionManifest/Publisher/CustomizationOptionValuePrefix` |
+| Solution unique name | `mlc_RulesEngine` | `SolutionManifest/UniqueName` |
 
 They are visible in `Other/Solution.xml` under both
-`Solutions/AscentixRulesEngine/AscentixRulesEngine_unmanaged/` and
+`Solutions/mlc_RulesEngine/mlc_RulesEngine_unmanaged/` and
 `…_managed/`. Read them there, but do not change them there: `Solutions/` is a generated mirror
 (see below), and the identity lives in the Dataverse environment the solution is exported from.
 A fork creates its own publisher and its own solution in its own environment, and exports from
 that.
 
 **Changing the customization prefix is not a cheap rename.** Every table and column logical name
-carries it (`asx_rule`, `asx_tableconfig`, `asx_conditiongroup`, `asx_rulecondition`,
-`asx_ruleaction`, and the rest), and Dataverse does not let you change a logical name after the
+carries it (`mlc_rule`, `mlc_tableconfig`, `mlc_conditiongroup`, `mlc_rulecondition`,
+`mlc_ruleaction`, and the rest), and Dataverse does not let you change a logical name after the
 component is created, so a new prefix means building the schema again under the new publisher.
 The engine side is prepared for it: the fragments in
-`Ascentix.RulesEngine.Core/Schema/SchemaNames.cs` are deliberately prefix-agnostic and
-`SchemaNames.DefaultPrefix` is a single point of change. The client is not: `asx_` appears
+`MLC.RulesEngine.Core/Schema/SchemaNames.cs` are deliberately prefix-agnostic and
+`SchemaNames.DefaultPrefix` is a single point of change. The client is not: `mlc_` appears
 literally around 600 times across `client/src`, with no constant behind it.
 
 **Assembly identity.** Dataverse registers a plug-in assembly by its strong name, and the
@@ -141,7 +141,7 @@ Three layers, named L1 / L2 / L3 throughout the repo and the docs.
 outside contributor works in.
 
 ```
-dotnet test tests/Ascentix.RulesEngine.Tests/Ascentix.RulesEngine.Tests.csproj
+dotnet test tests/MLC.RulesEngine.Tests/MLC.RulesEngine.Tests.csproj
 
 cd client
 npm test          # vitest
@@ -182,37 +182,23 @@ there is none.
 
 ## Continuous integration
 
-The pipelines that build and test this project are in `pipelines/`, written for Azure Pipelines.
-Two of them, `plugin-ci.yml` and `client-ci.yml`, are in two halves. The first half runs the
-tests and needs nothing but the repository. The second half deploys to the maintainer's Dataverse
-development environment and needs a `dataverse-dev` variable group, an `Azure-DataverseCI`
-service connection, and, for the plug-in, the release signing key as a secure file.
+The workflows are in `.github/workflows/`, and the scripts they run are in `pipelines/`.
 
-To run these in your own Azure DevOps project, set the `deployToDev` parameter to `false` at the
-top of the file:
+| Workflow | Runs | What it does |
+|---|---|---|
+| `ci.yml` | pull requests, pushes to `main` | Builds and runs the offline tests |
+| `deploy.yml` | merges to `develop`, or by hand | Runs `ci.yml`, deploys what changed to the maintainer's development environment, then runs the live suite |
+| `release.yml` | by hand, on `main` | Runs the live suite, exports the solutions after approval, and creates a draft release |
 
-```yaml
-parameters:
-  - name: deployToDev
-    type: boolean
-    default: false
-```
-
-That leaves you the test stages and drops every reference to the maintainer's environment. It has
-to be a template parameter rather than a runtime `condition:`, because Azure Pipelines resolves a
-secure file and a variable group when it validates the YAML, before any condition is read. A
-pipeline that merely skips those stages at run time still fails to compile without them.
-
-`client-live.yml`, `solution-release.yml` and `localization-deploy.yml` run the live suites,
-export the shipped solution, and deploy to the localization org, all against the maintainer's
-environments. There is nothing in them to run elsewhere.
+`deploy.yml` and `release.yml` need the maintainer's environment, so they skip themselves in a fork.
+Only `ci.yml` runs there.
 
 None of this is needed to contribute. The build and the two offline test suites run from a clean
 clone with no credentials at all, which is the same thing CI checks.
 
 ## The schema is contract-driven
 
-**`Ascentix.RulesEngine.Core/Schema/SchemaNames.cs` and `docs/Schema.md` are the source
+**`MLC.RulesEngine.Core/Schema/SchemaNames.cs` and `docs/Schema.md` are the source
 of truth for the data model**: the first is the set of logical names the engine binds to, and the
 second is the human-readable specification. Solution XML is *not* the source of truth.
 
@@ -225,7 +211,7 @@ Dataverse environment* using the Dataverse tooling, never by hand-editing soluti
 components. After any schema change, update `docs/Schema.md` and `SchemaNames.cs` so the contract
 matches the environment. A change that lands in only one of the three is a defect.
 
-Product components use the `asx_` prefix and belong to the `AscentixRulesEngine`
+Product components use the `mlc_` prefix and belong to the `mlc_RulesEngine`
 solution. Fixture and sample schema (for example `sample_*`) must **never** be added to that
 solution: doing so pulls a partial customer table into the shipping package, and the managed
 import then fails on any organization that lacks the table. Fixture schema goes in no solution,

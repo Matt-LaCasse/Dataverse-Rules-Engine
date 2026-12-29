@@ -8,7 +8,7 @@ import { openRuleFromHub, headerMenu, addTrigger, removeTrigger, saveRule } from
 // The "Runs for" field (RuleInspector.tsx): hidden unless the On demand trigger is ticked,
 // defaults to "A record it's given", and — per model/enums.ts's ON_DEMAND_SCOPE comment and
 // save/diff.ts's ruleAttrs — is always PERSISTED as 1 while On demand isn't ticked, regardless
-// of whatever scope was chosen earlier. Oracle: asx_rule.asx_ondemandscope.
+// of whatever scope was chosen earlier. Oracle: mlc_rule.mlc_ondemandscope.
 
 test.beforeAll(async () => { await sweepRuleBehaviorOrphans(); });
 
@@ -48,9 +48,9 @@ test("Runs for: hidden without On demand, defaults to 'A record it's given', and
     await saveRule(frame);
 
     const r = await api.retrieveMultipleRecords(
-      ENTITY_SET.rule, `?$filter=asx_ruleid eq ${rule.ruleId}&$select=asx_ondemandscope`,
+      ENTITY_SET.rule, `?$filter=mlc_ruleid eq ${rule.ruleId}&$select=mlc_ondemandscope`,
     );
-    expect(r.entities[0].asx_ondemandscope).toBe(1);
+    expect(r.entities[0].mlc_ondemandscope).toBe(1);
   } finally {
     await rule.cleanup().catch(() => {});
     await root.cleanup();

@@ -26,16 +26,16 @@ async function createSecondOrderTree() {
     created.push(id);
     return id;
   };
-  const order = await node({ asx_name: "ZZ_RB_TC2_order", asx_tablelogicalname: "sample_order", asx_tableconfigtype: 1 });
+  const order = await node({ mlc_name: "ZZ_RB_TC2_order", mlc_tablelogicalname: "sample_order", mlc_tableconfigtype: 1 });
   const line = await node({
-    asx_name: "ZZ_RB_TC2_line", asx_tablelogicalname: "sample_orderline", asx_tableconfigtype: 3,
-    asx_childlinkfield: "sample_orderid",
+    mlc_name: "ZZ_RB_TC2_line", mlc_tablelogicalname: "sample_orderline", mlc_tableconfigtype: 3,
+    mlc_childlinkfield: "sample_orderid",
     [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${order})`,
   });
   // Freshly created config rows are not always visible to the engine's id-filtered load yet.
   for (const id of created) {
     for (let i = 0; i < 30; i++) {
-      const r = await api.retrieveMultipleRecords(ENTITY_SET.tableConfig, `?$select=asx_name&$filter=asx_tableconfigid eq ${id}`);
+      const r = await api.retrieveMultipleRecords(ENTITY_SET.tableConfig, `?$select=mlc_name&$filter=mlc_tableconfigid eq ${id}`);
       if (r.entities.length) break;
       await new Promise((res) => setTimeout(res, 1000));
     }

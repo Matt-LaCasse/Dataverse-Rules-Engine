@@ -27,7 +27,7 @@ export function ConditionGroupInspector({
       <InfoField label="Name" required={outcome}
         info={outcome ? "Actions test this outcome by name. Must be unique in the rule; up to 100 characters." : undefined}
         validationState={nameError ? "error" : "none"} validationMessage={nameError}>
-        {/* An outcome's name is how actions refer to it, so it can't be blank (asx_name is 100 long). */}
+        {/* An outcome's name is how actions refer to it, so it can't be blank (mlc_name is 100 long). */}
         <Input value={group.name} maxLength={outcome ? 100 : undefined} onChange={(_e, d) => onPatch({ name: d.value })} />
       </InfoField>
 

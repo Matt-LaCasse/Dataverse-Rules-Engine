@@ -19,7 +19,7 @@ function fakeApi(entities: any[]): WebApiPort {
 }
 
 describe("loadRuleSchedule", () => {
-  it("uses the asx_ruleschedule LOGICAL name, filtered by the rule", async () => {
+  it("uses the mlc_ruleschedule LOGICAL name, filtered by the rule", async () => {
     const api = fakeApi([]);
     await loadRuleSchedule(api, "rule-1");
     expect(api.retrieveMultipleRecords).toHaveBeenCalledWith(
@@ -35,17 +35,17 @@ describe("loadRuleSchedule", () => {
 
   it("maps every field, including the multi-select days and the etag", async () => {
     const api = fakeApi([{
-      asx_rulescheduleid: "s1",
-      asx_on: true,
-      asx_pattern: 4,
-      asx_every: null,
-      asx_timeofday: "09:00",
-      asx_daysofweek: "1,3",
-      asx_dayofmonth: null,
-      asx_nextrunon: "2026-10-01T09:00:00Z",
-      asx_lastrunon: "2026-09-24T09:00:00Z",
-      _asx_lastrun_value: "run-1",
-      asx_lastoutcome: 1,
+      mlc_rulescheduleid: "s1",
+      mlc_on: true,
+      mlc_pattern: 4,
+      mlc_every: null,
+      mlc_timeofday: "09:00",
+      mlc_daysofweek: "1,3",
+      mlc_dayofmonth: null,
+      mlc_nextrunon: "2026-10-01T09:00:00Z",
+      mlc_lastrunon: "2026-09-24T09:00:00Z",
+      _mlc_lastrun_value: "run-1",
+      mlc_lastoutcome: 1,
       "@odata.etag": 'W/"1"',
     }]);
     const result = await loadRuleSchedule(api, "rule-1");
@@ -57,7 +57,7 @@ describe("loadRuleSchedule", () => {
   });
 
   it("maps a missing pattern to the out-of-range sentinel 0, not a silent default", async () => {
-    const api = fakeApi([{ asx_rulescheduleid: "s1", asx_on: false, asx_pattern: null }]);
+    const api = fakeApi([{ mlc_rulescheduleid: "s1", mlc_on: false, mlc_pattern: null }]);
     const result = await loadRuleSchedule(api, "rule-1");
     expect(result?.pattern).toBe(0);
   });
@@ -93,8 +93,8 @@ describe("diffSchedule", () => {
       navProp: BIND_NAV.scheduleRule, targetSet: ENTITY_SET.rule, ref: { kind: "existing", id: "rule-1" },
     });
     expect(create.attrs).toEqual({
-      asx_on: true, asx_pattern: 3, asx_every: null, asx_timeofday: "09:00",
-      asx_daysofweek: null, asx_dayofmonth: null,
+      mlc_on: true, mlc_pattern: 3, mlc_every: null, mlc_timeofday: "09:00",
+      mlc_daysofweek: null, mlc_dayofmonth: null,
     });
   });
 
@@ -104,7 +104,7 @@ describe("diffSchedule", () => {
     const ops = diffSchedule(loaded, next, "rule-1", true);
     expect(ops).toEqual([{
       kind: "update", entity: ENTITY.ruleSchedule, set: ENTITY_SET.ruleSchedule, id: "s1",
-      attrs: { asx_timeofday: "10:00" }, binds: [], etag: 'W/"1"',
+      attrs: { mlc_timeofday: "10:00" }, binds: [], etag: 'W/"1"',
     }]);
   });
 
@@ -114,7 +114,7 @@ describe("diffSchedule", () => {
     const ops = diffSchedule(loaded, next, "rule-1", false);
     expect(ops).toEqual([{
       kind: "update", entity: ENTITY.ruleSchedule, set: ENTITY_SET.ruleSchedule, id: "s1",
-      attrs: { asx_on: false }, binds: [], etag: 'W/"2"',
+      attrs: { mlc_on: false }, binds: [], etag: 'W/"2"',
     }]);
   });
 
@@ -134,7 +134,7 @@ describe("diffSchedule", () => {
     });
     const create = diffSchedule(null, next, "rule-1", true)[0] as any;
     for (const k of Object.keys(create.attrs)) {
-      expect(["asx_nextrunon", "asx_lastrunon", "asx_lastrun", "asx_lastoutcome"]).not.toContain(k);
+      expect(["mlc_nextrunon", "mlc_lastrunon", "mlc_lastrun", "mlc_lastoutcome"]).not.toContain(k);
     }
 
     const loaded: RuleSchedule = { ...on(), id: "s1", etag: 'W/"1"' };
@@ -144,7 +144,7 @@ describe("diffSchedule", () => {
     };
     const update = diffSchedule(loaded, updatedNext, "rule-1", true)[0] as any;
     for (const k of Object.keys(update.attrs)) {
-      expect(["asx_nextrunon", "asx_lastrunon", "asx_lastrun", "asx_lastoutcome"]).not.toContain(k);
+      expect(["mlc_nextrunon", "mlc_lastrunon", "mlc_lastrun", "mlc_lastoutcome"]).not.toContain(k);
     }
   });
 });

@@ -3,7 +3,7 @@ import { loadRuleSets, type RuleSetItem } from "./load/hubData";
 import { moveRulesBatch } from "./save/ruleSetWrites";
 import { parseDryRun, type DryRunResult } from "./runs/dryRunFormat";
 
-/** Parsed issue returned by the asx_ValidateRule Custom API. */
+/** Parsed issue returned by the mlc_ValidateRule Custom API. */
 export interface ApiIssue {
   severity: string;
   code: string;
@@ -11,7 +11,7 @@ export interface ApiIssue {
   target: { kind: string; id: string; field?: string };
 }
 
-/** Camel-cased outputs of the asx_ProcessRunPage Custom API (docs/Schema.md §7). */
+/** Camel-cased outputs of the mlc_ProcessRunPage Custom API (docs/Schema.md §7). */
 export interface RunPageResult {
   done: boolean;
   status: number;
@@ -21,18 +21,18 @@ export interface RunPageResult {
   failed: number;
   skipped: number;
 }
-/** A data update the environment still needs (asx_ApplyDataUpdates `Pending`, docs/Schema.md §10). */
+/** A data update the environment still needs (mlc_ApplyDataUpdates `Pending`, docs/Schema.md §10). */
 export interface DataUpdateRef { number: number; title: string; }
-/** The last-touched data update (asx_ApplyDataUpdates `Latest`). */
+/** The last-touched data update (mlc_ApplyDataUpdates `Latest`). */
 export interface DataUpdateReport {
   number: number; title: string; status: number; succeeded: number; failed: number;
   failures: { item: string; message: string }[];
 }
-/** Camel-cased outputs of the asx_ApplyDataUpdates Custom API. */
+/** Camel-cased outputs of the mlc_ApplyDataUpdates Custom API. */
 export interface DataUpdateStatus {
   required: number; pending: DataUpdateRef[]; latest: DataUpdateReport | null; canApply: boolean; done: boolean;
 }
-/** asx_dataupdate.asx_status values. */
+/** mlc_dataupdate.mlc_status values. */
 export const DATA_UPDATE_STATUS = { Running: 1, Completed: 2, CompletedWithFailures: 3 } as const;
 
 export function parseDataUpdateStatus(raw: any): DataUpdateStatus {
@@ -54,9 +54,9 @@ export interface WebApiPort {
   retrieveMultipleRecords(entity: string, options?: string): Promise<{ entities: any[] }>;
   createRecord(entity: string, data: Record<string, any>): Promise<string>;
   updateRecord(entitySet: string, id: string, data: Record<string, unknown>): Promise<void>;
-  /** Call asx_ProcessRunPage and return the camel-cased result (docs/Schema.md §7). */
+  /** Call mlc_ProcessRunPage and return the camel-cased result (docs/Schema.md §7). */
   processRunPage(runId: string, failed?: { recordId: string; message: string }): Promise<RunPageResult>;
-  /** Call asx_ValidateRule and return the parsed verdict. */
+  /** Call mlc_ValidateRule and return the parsed verdict. */
   validateRule(ruleId: string): Promise<{ isValid: boolean; issues: ApiIssue[]; draftHash?: string }>;
   /** PATCH the rule's statuscode to Published (753840000). */
   publishRule(ruleId: string): Promise<void>;
@@ -77,10 +77,10 @@ export interface WebApiPort {
   setRuleSet?(ruleId: string, ruleSetId: string | null): Promise<void>;
   /** PATCH the rule's statuscode back to Draft (1), the inverse of publishRule. */
   unpublishRule(ruleId: string): Promise<void>;
-  /** Call asx_RunRules (report-only) for one record and return its fired actions, change set and outcome values.
+  /** Call mlc_RunRules (report-only) for one record and return its fired actions, change set and outcome values.
    *  With draftRuleId, that draft's saved rows run in place of the live rule it is a draft of. */
   dryRun?(table: string, recordId: string, triggers: string, draftRuleId?: string): Promise<DryRunResult>;
-  /** asx_ApplyDataUpdates: "Status" for anyone with rule read; "Apply" for administrators (docs/Schema.md §10). */
+  /** mlc_ApplyDataUpdates: "Status" for anyone with rule read; "Apply" for administrators (docs/Schema.md §10). */
   applyDataUpdates?(mode: "Status" | "Apply", options?: { retry?: number; failed?: { item: string; message: string } }): Promise<DataUpdateStatus>;
 }
 
@@ -143,7 +143,7 @@ export function createWebApiPort(): EditorApi {
     },
     updateRecord,
     async processRunPage(runId, failed) {
-      const raw = await revisionRequest(base, "asx_ProcessRunPage", {
+      const raw = await revisionRequest(base, "mlc_ProcessRunPage", {
         RunId: runId,
         ...(failed ? { FailedRecordId: failed.recordId, FailedMessage: failed.message } : {}),
       });
@@ -158,7 +158,7 @@ export function createWebApiPort(): EditorApi {
       };
     },
     async applyDataUpdates(mode, options) {
-      const raw = await revisionRequest(base, "asx_ApplyDataUpdates", {
+      const raw = await revisionRequest(base, "mlc_ApplyDataUpdates", {
         Mode: mode,
         ...(options?.retry !== undefined ? { Retry: options.retry } : {}),
         ...(options?.failed ? { FailedItem: options.failed.item, FailedMessage: options.failed.message } : {}),
@@ -167,7 +167,7 @@ export function createWebApiPort(): EditorApi {
     },
     async dryRun(table, recordId, triggers, draftRuleId) {
       // IncludeOutcomes: the Test run lists each outcome's value; other callers leave it off and get "[]".
-      return parseDryRun(await revisionRequest(base, "asx_RunRules", {
+      return parseDryRun(await revisionRequest(base, "mlc_RunRules", {
         TableName: table, RecordId: recordId, Triggers: triggers, IncludeOutcomes: true,
         ...(draftRuleId ? { DraftRuleId: draftRuleId } : {}),
       }));
@@ -202,7 +202,7 @@ export function createWebApiPort(): EditorApi {
       return { httpStatus: res.status, text: await res.text() };
     },
     async validateRule(ruleId) {
-      const res = await fetch(`${base}/api/data/${API_VERSION}/asx_ValidateRule`, {
+      const res = await fetch(`${base}/api/data/${API_VERSION}/mlc_ValidateRule`, {
         method: "POST",
         credentials: "same-origin",
         headers: {
@@ -213,7 +213,7 @@ export function createWebApiPort(): EditorApi {
         },
         body: JSON.stringify({ RuleId: ruleId }),
       });
-      if (!res.ok) throw new Error(`asx_ValidateRule failed (${res.status})`);
+      if (!res.ok) throw new Error(`mlc_ValidateRule failed (${res.status})`);
       const raw = await res.json();
       const isValid: boolean = raw.IsValid ?? false;
       const issuesParsed = raw.Issues ? JSON.parse(raw.Issues) : { isValid, issues: [] };
@@ -223,20 +223,20 @@ export function createWebApiPort(): EditorApi {
     // Lifecycle status reasons (docs/Schema.md §2.1): Draft = 1, Published = 753840000.
     publishRule: (ruleId) => patchStatus(base, "publishRule", ruleId, 753840000),
     unpublishRule: (ruleId) => patchStatus(base, "unpublishRule", ruleId, 1),
-    readPublishedRule: async (ruleId) => (await revisionRequest(base, "asx_ReadPublishedRule", { RuleId: ruleId })).Definition,
-    openRuleDraft: async (ruleId) => (await revisionRequest(base, "asx_OpenRuleDraft", { RuleId: ruleId })).DraftId,
-    copyRule: async (ruleId) => (await revisionRequest(base, "asx_CopyRule", { RuleId: ruleId })).NewRuleId,
-    deleteRule: async (ruleId) => { await revisionRequest(base, "asx_DeleteRule", { RuleId: ruleId }); },
-    restoreRuleDraft: async (ruleId) => { await revisionRequest(base, "asx_RestoreRuleDraft", { RuleId: ruleId }); },
+    readPublishedRule: async (ruleId) => (await revisionRequest(base, "mlc_ReadPublishedRule", { RuleId: ruleId })).Definition,
+    openRuleDraft: async (ruleId) => (await revisionRequest(base, "mlc_OpenRuleDraft", { RuleId: ruleId })).DraftId,
+    copyRule: async (ruleId) => (await revisionRequest(base, "mlc_CopyRule", { RuleId: ruleId })).NewRuleId,
+    deleteRule: async (ruleId) => { await revisionRequest(base, "mlc_DeleteRule", { RuleId: ruleId }); },
+    restoreRuleDraft: async (ruleId) => { await revisionRequest(base, "mlc_RestoreRuleDraft", { RuleId: ruleId }); },
     async listRuleSets() { return loadRuleSets(port); },
     async createRuleSet(name, description) {
-      const r = await xrm.WebApi.createRecord(ENTITY.ruleSet, { asx_name: name, ...(description ? { asx_description: description } : {}) });
+      const r = await xrm.WebApi.createRecord(ENTITY.ruleSet, { mlc_name: name, ...(description ? { mlc_description: description } : {}) });
       return String(r.id).replace(/[{}]/g, "");
     },
     async updateRuleSet(id, patch) {
       const data: Record<string, unknown> = {};
-      if (patch.name !== undefined) data.asx_name = patch.name;
-      if (patch.description !== undefined) data.asx_description = patch.description;
+      if (patch.name !== undefined) data.mlc_name = patch.name;
+      if (patch.description !== undefined) data.mlc_description = patch.description;
       await xrm.WebApi.updateRecord(ENTITY.ruleSet, id, data);
     },
     async deleteRuleSet(id) { await xrm.WebApi.deleteRecord(ENTITY.ruleSet, id); },
@@ -247,7 +247,7 @@ export function createWebApiPort(): EditorApi {
 }
 
 async function patchStatus(base: string, op: string, ruleId: string, statuscode: number): Promise<void> {
-  const res = await fetch(`${base}/api/data/${API_VERSION}/asx_rules(${ruleId})`, {
+  const res = await fetch(`${base}/api/data/${API_VERSION}/mlc_rules(${ruleId})`, {
     method: "PATCH",
     credentials: "same-origin",
     headers: PATCH_HEADERS,

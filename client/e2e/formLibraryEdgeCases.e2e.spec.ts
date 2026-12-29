@@ -14,7 +14,7 @@ import {
 //
 // WHAT THIS PINS, and why each is a DIFFERENT branch from the ones the other specs drive.
 //
-//   * `asx_ReadRules` failing for real. formLibraryDegradation.e2e.spec.ts:57-82 aborts the
+//   * `mlc_ReadRules` failing for real. formLibraryDegradation.e2e.spec.ts:57-82 aborts the
 //     request, a NETWORK-layer rejection inside `Xrm.WebApi.online.execute`. The failure a
 //     customer actually hits is not a network fault at all: it is a 403 because the Rules
 //     Engine Reader role was never assigned, and its twin is a 200 whose body carries no
@@ -22,7 +22,7 @@ import {
 //     SUCCESSFUL response into a throw). L1's
 //     test/engine.test.ts:111-117 throws a synthetic Error from a stubbed readRules and
 //     never enters api.ts at all. Both legs must land on `engine.ts:54-58`.
-//   * `asx_RunRules` answering 200 with no `Results`. `api.ts:65` defaults it to `"[]"`,
+//   * `mlc_RunRules` answering 200 with no `Results`. `api.ts:65` defaults it to `"[]"`,
 //     so the library reads "nothing fired" and `engine.ts:88` calls `applier.apply([])`,
 //     which `applier.ts:40` begins with `reset()`. See the block comment above that test.
 //     Distinct from the abort case, which returns at `engine.ts:85` before apply().
@@ -68,7 +68,7 @@ test.beforeAll(async () => {
 const rand = () => Math.random().toString(36).slice(2, 8);
 
 // The library's own log prefix, used by engine.ts:56, :84 and :107.
-const LIBRARY_LOG = "Ascentix RulesEngine";
+const LIBRARY_LOG = "MLC RulesEngine";
 
 function collectConsole(page: Page): string[] {
   const lines: string[] = [];
@@ -97,15 +97,15 @@ async function visibleOrNull(page: Page, col: string): Promise<boolean | null> {
 }
 
 // ---------------------------------------------------------------------------------------------
-// asx_ReadRules fails, twice, in the two ways a real deployment produces.
+// mlc_ReadRules fails, twice, in the two ways a real deployment produces.
 //
-// Leg (a) 403, the day-one rollout failure: a user without the Rules Engine Reader role. The
+// Leg (a) 403, the day-one rollout failure: a user without the MLC Rules Engine Reader role. The
 //               platform's execute() rejects on the status, so the throw originates BELOW
 //               api.ts, in Xrm.WebApi.
 // Leg (b) 200 with no `Rules`, a degraded or partially-deployed custom API. Here the HTTP call
 //               SUCCEEDS and `api.ts:33-34` is the code that decides it is a failure:
 //                   if (body == null || body.Rules == null)
-//                     throw new Error("asx_ReadRules returned no Rules payload");
+//                     throw new Error("mlc_ReadRules returned no Rules payload");
 //               That line has never executed in a browser. It is the difference between the
 //               library degrading and the library handing `JSON.parse(undefined)` to itself.
 //
@@ -128,11 +128,11 @@ async function visibleOrNull(page: Page, col: string): Promise<boolean | null> {
 //      handler was ever registered, no cycle can run, so visibility cannot change: a claim about
 //      the wiring, not about what happened to be on screen during a 1.2 s window.
 //   3. ZERO WIRING. With the envelope never loaded there are no dependency columns, so
-//      engine.ts:91-92 registers nothing and an edit must produce NO asx_RunRules request. This
+//      engine.ts:91-92 registers nothing and an edit must produce NO mlc_RunRules request. This
 //      is the assertion that proves the library returned at :57 rather than limping on with an
 //      undefined envelope, which is precisely what leg (b) is probing.
 // ---------------------------------------------------------------------------------------------
-test("asx_ReadRules failing with 403, and answering 200 with no Rules, both degrade: form usable, failure logged, nothing wired", async ({ page }) => {
+test("mlc_ReadRules failing with 403, and answering 200 with no Rules, both degrade: form usable, failure logged, nothing wired", async ({ page }) => {
   const appId = await resolveAppId();
   const tc = await ensureTableConfig();
   const rule = await authorRule({
@@ -153,27 +153,27 @@ test("asx_ReadRules failing with 403, and answering 200 with no Rules, both degr
       code: "0x80040220",
       message:
         "Principal user (Id=00000000-0000-0000-0000-000000000001, type=8) is missing " +
-        "prvReadasx_rule privilege on OTC=10000 for entity 'asx_rule'.",
+        "prvReadmlc_rule privilege on OTC=10000 for entity 'mlc_rule'.",
     },
   });
   // A 200 whose payload is missing the `Rules` output parameter. The @odata.context is included
   // so the platform's own response handling has nothing to object to and the ONLY thing wrong
   // with this response is the thing under test.
-  const EMPTY_BODY = JSON.stringify({ "@odata.context": "https://x/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.asx_ReadRulesResponse" });
+  const EMPTY_BODY = JSON.stringify({ "@odata.context": "https://x/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.mlc_ReadRulesResponse" });
 
   let mode: "forbidden" | "empty" = "forbidden";
   let runRulesRequests = 0;
 
   try {
     const consoleLines = collectConsole(page);
-    await page.route("**/asx_ReadRules*", async (route: Route) => {
+    await page.route("**/mlc_ReadRules*", async (route: Route) => {
       await route.fulfill({
         status: mode === "forbidden" ? 403 : 200,
         contentType: "application/json",
         body: mode === "forbidden" ? FORBIDDEN_BODY : EMPTY_BODY,
       });
     });
-    await page.route("**/asx_RunRules*", async (route: Route) => {
+    await page.route("**/mlc_RunRules*", async (route: Route) => {
       runRulesRequests += 1;
       await route.continue();
     });
@@ -185,10 +185,10 @@ test("asx_ReadRules failing with 403, and answering 200 with no Rules, both degr
       () => consoleLines.some((l) => l.includes(LIBRARY_LOG) && l.includes("failed to load rules; skipping")),
       8_000,
       () =>
-        'a 403 from asx_ReadRules produced no "Ascentix RulesEngine: failed to load rules; ' +
+        'a 403 from mlc_ReadRules produced no "MLC RulesEngine: failed to load rules; ' +
         'skipping." console entry. engine.ts:52-58 must catch EVERY readRules rejection, not just ' +
         "the network-abort shape formLibraryDegradation already covers — a customer missing the " +
-        "Rules Engine Reader role otherwise gets an unhandled script error on every single form " +
+        "MLC Rules Engine Reader role otherwise gets an unhandled script error on every single form " +
         `load. The test is correct; fix the product. Console: ${JSON.stringify(consoleLines.slice(-8))}`,
     );
     await expectFormAlive(page);
@@ -214,7 +214,7 @@ test("asx_ReadRules failing with 403, and answering 200 with no Rules, both degr
           .some((l) => l.includes(LIBRARY_LOG) && l.includes("failed to load rules; skipping")),
       8_000,
       () =>
-        "a 200 asx_ReadRules response with no `Rules` output parameter did not degrade. This is " +
+        "a 200 mlc_ReadRules response with no `Rules` output parameter did not degrade. This is " +
         "the api.ts:33-34 branch — the ONLY place the library turns a SUCCESSFUL HTTP response " +
         "into a throw — and it must surface through engine.ts:52-58 exactly like a rejection. If " +
         "this line is red the library either swallowed the response and wired itself to an " +
@@ -233,7 +233,7 @@ test("asx_ReadRules failing with 403, and answering 200 with no Rules, both degr
 });
 
 // ---------------------------------------------------------------------------------------------
-// asx_RunRules answers 200 with no `Results`.
+// mlc_RunRules answers 200 with no `Results`.
 //
 // READ THIS BEFORE "FIXING" A RED HERE. This test asserts the DOCUMENTED behaviour. If it goes
 // red the test is right and the PRODUCT is wrong. The contract is docs/Client-Form-Library.md §5:
@@ -271,7 +271,7 @@ test("asx_ReadRules failing with 403, and answering 200 with no Rules, both degr
 // soft failure still fails the test. The recovery assertion below is HARD: whatever the product
 // decides about retention, a degraded response must not poison the session.
 // ---------------------------------------------------------------------------------------------
-test("asx_RunRules answering 200 with no Results must not wipe the form's existing decoration", async ({ page }) => {
+test("mlc_RunRules answering 200 with no Results must not wipe the form's existing decoration", async ({ page }) => {
   const MSG = "ZZ_RB edge: this order exceeds the approval limit";
   const appId = await resolveAppId();
   const tc = await ensureTableConfig();
@@ -294,14 +294,14 @@ test("asx_RunRules answering 200 with no Results must not wipe the form's existi
   let mode: "pass" | "degraded" = "pass";
   let degradedServed = 0;
   const EMPTY_RUN_BODY = JSON.stringify({
-    "@odata.context": "https://x/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.asx_RunRulesResponse",
+    "@odata.context": "https://x/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.mlc_RunRulesResponse",
     // Results, IsValid and FailedRuleCount ALL absent, the shape a partially-degraded custom API
     // returns. api.ts:65's `?? "[]"` is the line that decides what this means.
   });
 
   try {
     const consoleLines = collectConsole(page);
-    await page.route("**/asx_RunRules*", async (route: Route) => {
+    await page.route("**/mlc_RunRules*", async (route: Route) => {
       if (mode === "degraded") {
         degradedServed += 1;
         await route.fulfill({ status: 200, contentType: "application/json", body: EMPTY_RUN_BODY });
@@ -328,7 +328,7 @@ test("asx_RunRules answering 200 with no Results must not wipe the form's existi
       () => degradedServed >= 1,
       20_000,
       () =>
-        "no asx_RunRules request was intercepted after the edit, so the degraded response was " +
+        "no mlc_RunRules request was intercepted after the edit, so the degraded response was " +
         "never served and this run measured nothing. Either the OnChange did not reach the " +
         "library (engine.ts:91-92 registers a handler only for a column on the form layout) or " +
         "page.route is not intercepting (a service worker served it; this file blocks them).",
@@ -341,7 +341,7 @@ test("asx_RunRules answering 200 with no Results must not wipe the form's existi
     await expect
       .soft(
         banner,
-        "a 200 asx_RunRules response with NO `Results` wiped the form banner. api.ts:65 coerces " +
+        "a 200 mlc_RunRules response with NO `Results` wiped the form banner. api.ts:65 coerces " +
         'the absent output parameter to "[]", so the library cannot tell "nothing fired" from ' +
         '"the server did not answer", and engine.ts:88 hands that empty list to applier.apply — ' +
         "whose first statement (applier.ts:40) is reset(). The user is left looking at a clean " +
@@ -394,7 +394,7 @@ test("asx_RunRules answering 200 with no Results must not wipe the form's existi
 });
 
 // ---------------------------------------------------------------------------------------------
-// Two GENUINELY overlapping asx_RunRules round-trips.
+// Two GENUINELY overlapping mlc_RunRules round-trips.
 //
 // `engine.ts:70-72` stamps each cycle with `const mine = ++sequence` and `engine.ts:87` discards
 // a response whose stamp is stale:
@@ -411,7 +411,7 @@ test("asx_RunRules answering 200 with no Results must not wipe the form's existi
 // The subject starts at 150, matching NEITHER, so the form starts clean and every banner that
 // appears was produced by one of the two cycles under test.
 //
-// Then: hold the next asx_RunRules request in page.route, edit to 250 (cycle A -> STALE), and
+// Then: hold the next mlc_RunRules request in page.route, edit to 250 (cycle A -> STALE), and
 // immediately edit to 50 (cycle B -> FRESH). B is untouched and lands in ~250 ms; A is released
 // DELAY_MS later and lands last. The correct outcome is that A's response changes nothing.
 //
@@ -429,7 +429,7 @@ test("asx_RunRules answering 200 with no Results must not wipe the form's existi
 // still present in the same breath as STALE being absent: a torn-down form loses both, so the
 // pair cannot pass for the wrong reason the way `toHaveCount(0)` alone could.
 // ---------------------------------------------------------------------------------------------
-test("two overlapping asx_RunRules cycles: the form shows the newest response, and the delayed older one is discarded", async ({ page }) => {
+test("two overlapping mlc_RunRules cycles: the form shows the newest response, and the delayed older one is discarded", async ({ page }) => {
   const MSG_STALE = "ZZ_RB edge seq: STALE - the older cycle's answer";
   const MSG_FRESH = "ZZ_RB edge seq: FRESH - the newest cycle's answer";
   const DELAY_MS = 3_500;
@@ -462,7 +462,7 @@ test("two overlapping asx_RunRules cycles: the form shows the newest response, a
   let heldIndex = 0;
 
   try {
-    await page.route("**/asx_RunRules*", async (route: Route) => {
+    await page.route("**/mlc_RunRules*", async (route: Route) => {
       const index = ++seen;
       const startedAt = Date.now();
       // Hold exactly ONE request: the first that arrives after arming, which is cycle A. Holding
@@ -500,7 +500,7 @@ test("two overlapping asx_RunRules cycles: the form shows the newest response, a
       () => timings.filter((t) => t.index > armedFrom).length >= 2 && heldIndex !== 0,
       DELAY_MS + 20_000,
       () =>
-        `only ${timings.filter((t) => t.index > armedFrom).length} asx_RunRules request(s) were ` +
+        `only ${timings.filter((t) => t.index > armedFrom).length} mlc_RunRules request(s) were ` +
         "intercepted after the two edits; two overlapping cycles never happened, so this run " +
         "proved nothing about engine.ts:87. Either one edit did not fire an OnChange, or the two " +
         "were coalesced.",
@@ -575,7 +575,7 @@ test("two overlapping asx_RunRules cycles: the form shows the newest response, a
 // `sample_ordertotal_base` is the right one of the five shadows. It is a real, readable, typed
 // column (Money; IsValidForRead true, IsValidForCreate/Update false, confirmed live against
 // EntityDefinitions(LogicalName='sample_order')/Attributes), and MetadataChecks requires only
-// IsValidForRead of a condition column, so asx_ValidateRule accepts it. Being Money it takes the
+// IsValidForRead of a condition column, so mlc_ValidateRule accepts it. Being Money it takes the
 // Ordered operator set, hence `>` here rather than the `Contains` the multi-select needed.
 // Dataverse derives its value on save from `sample_ordertotal` at the record's exchange rate
 // (1 in DEV), which makes step 4 below SHARPER than the old fixture allowed: the form edits
@@ -601,11 +601,11 @@ interface CapturedRun {
   recordJson: Record<string, unknown>;
 }
 
-// Fulfil-through capture of the outgoing asx_RunRules request. A capture failure must never
+// Fulfil-through capture of the outgoing mlc_RunRules request. A capture failure must never
 // change what the page sees, hence the try/continue split.
 async function captureRunRules(page: Page): Promise<CapturedRun[]> {
   const seen: CapturedRun[] = [];
-  await page.route("**/asx_RunRules*", async (route: Route) => {
+  await page.route("**/mlc_RunRules*", async (route: Route) => {
     try {
       const body = route.request().postDataJSON();
       seen.push({ recordJson: JSON.parse(String(body?.RecordJson ?? "{}")) as Record<string, unknown> });
@@ -622,7 +622,7 @@ async function awaitRunCount(seen: CapturedRun[], atLeast: number, capMs = 20_00
     () => seen.length >= atLeast,
     capMs,
     () =>
-      `Only ${seen.length} asx_RunRules request(s) captured within ${capMs}ms; expected at least ` +
+      `Only ${seen.length} mlc_RunRules request(s) captured within ${capMs}ms; expected at least ` +
       `${atLeast}. Either the OnChange never reached the library (engine.ts:91-92 registers a ` +
       "handler only for a column on the form layout), or page.route is not intercepting.",
   );
@@ -636,7 +636,7 @@ test("an off-form condition column is omitted from RecordJson, still evaluates f
 
   // RULE-OFF: its ONLY dependency column is off the form. `>` (operator 3) is in the Ordered set
   // the server validator allows for a Money column (Core Validation/ComparisonOperatorSupport.cs:55-61),
-  // so authorRule's asx_ValidateRule gate is a real gate here rather than something being routed
+  // so authorRule's mlc_ValidateRule gate is a real gate here rather than something being routed
   // around. FieldValueResolver.cs:22-23 stringifies a Money with the invariant culture and
   // Evaluation/ValueComparer.cs:13-23 then compares numerically, so the persisted base 150 clears
   // the 100 threshold.

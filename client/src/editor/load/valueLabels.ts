@@ -40,7 +40,7 @@ export async function loadValueLabels(svc: MetadataService, graph: RuleGraph): P
     if (kind === "optionset" || kind === "multiselect") {
       // Labels only decorate names. A failed fetch leaves the raw value showing.
       try { snap[key(table, column)] = await svc.optionSet(table, column); }
-      catch (e) { console.warn(`[asx_ruleeditor] option labels for ${table}.${column} not loaded:`, e); }
+      catch (e) { console.warn(`[mlc_ruleeditor] option labels for ${table}.${column} not loaded:`, e); }
     }
   }));
   return snap;

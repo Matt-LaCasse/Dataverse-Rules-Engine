@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $origin = 'https://scheduler.invalid/api/data/v9.2/'
 $publisherId = '33333333-3333-3333-3333-333333333333'
-$solutions = @{ AscentixRulesEngine = @{ solutionid = [guid]::NewGuid().ToString(); _publisherid_value = $publisherId } }
+$solutions = @{ mlc_RulesEngine = @{ solutionid = [guid]::NewGuid().ToString(); _publisherid_value = $publisherId } }
 $connectionReferences = @{}
 $workflows = @{}
 $writes = [System.Collections.Generic.List[string]]::new()
@@ -20,7 +20,7 @@ function Invoke-RestMethod {
     Assert ($Uri.StartsWith($origin)) 'Unexpected request origin.'
     $path = $Uri.Substring($origin.Length)
     $record = if ($Body) { $Body | ConvertFrom-Json -AsHashtable } else { @{} }
-    $inAddOn = $Headers['MSCRM.SolutionUniqueName'] -eq 'AscentixRulesEngineScheduler'
+    $inAddOn = $Headers['MSCRM.SolutionUniqueName'] -eq 'mlc_RulesEngineScheduler'
     if ($Method -eq 'GET') {
         switch -Regex ($path) {
             "^solutions\?.*uniquename eq '([^']+)'" {
@@ -85,14 +85,14 @@ function Deploy {
 # First run creates exactly the solution, the connection reference and the flow.
 $output = Deploy
 Assert (($writes -join ',') -eq 'POST solutions,POST connectionreferences,POST workflows') "Unexpected first-run writes: $($writes -join ',')"
-Assert ($output -match [regex]::Escape('Bind a Dataverse connection to asx_SchedulerDataverse in the maker portal, then turn the flow on.')) 'Expected the binding instruction while no connection is bound.'
+Assert ($output -match [regex]::Escape('Bind a Dataverse connection to mlc_SchedulerDataverse in the maker portal, then turn the flow on.')) 'Expected the binding instruction while no connection is bound.'
 $flow = $workflows['Rules Engine Scheduler']
 Assert ($flow.statecode -eq 0) 'The flow must stay switched off without a bound connection.'
 
 # The clientdata is the flow definition.
 $clientData = $flow.clientdata | ConvertFrom-Json -AsHashtable
 $reference = $clientData.properties.connectionReferences.shared_commondataserviceforapps
-Assert ($reference.connection.connectionReferenceLogicalName -eq 'asx_SchedulerDataverse' -and $reference.api.name -eq 'shared_commondataserviceforapps') 'The flow must use the asx_SchedulerDataverse connection reference.'
+Assert ($reference.connection.connectionReferenceLogicalName -eq 'mlc_SchedulerDataverse' -and $reference.api.name -eq 'shared_commondataserviceforapps') 'The flow must use the mlc_SchedulerDataverse connection reference.'
 $definition = $clientData.properties.definition
 $trigger = $definition.triggers.Recurrence
 Assert ($trigger.type -eq 'Recurrence' -and $trigger.recurrence.frequency -eq 'Minute' -and $trigger.recurrence.interval -eq 15) 'Expected a 15-minute recurrence.'
@@ -107,7 +107,7 @@ function AllActions($Actions) {
 $actions = @{}
 foreach ($entry in AllActions $definition.actions) { $actions[$entry.Name] = $entry.Action }
 Assert ($definition.actions.Initialize_start.inputs.variables[0].value -match 'utcNow\(\)') 'Initialize_start must capture utcNow().'
-foreach ($spec in @(@('Start_due_schedules', 'asx_StartDueSchedules'), @('Process_page', 'asx_ProcessRunPage'))) {
+foreach ($spec in @(@('Start_due_schedules', 'mlc_StartDueSchedules'), @('Process_page', 'mlc_ProcessRunPage'))) {
     $action = $actions[$spec[0]]
     Assert ($null -ne $action -and $action.type -eq 'OpenApiConnection') "Missing Dataverse action $($spec[0])."
     Assert ($action.inputs.host.operationId -eq 'PerformUnboundAction' -and $action.inputs.host.connectionName -eq 'shared_commondataserviceforapps') "$($spec[0]) must perform an unbound action."
@@ -132,7 +132,7 @@ Assert ($pageParameters.'item/FailedMessage' -ceq "@variables('failedMessage')")
 $failure = @($until[0].actions.Values | Where-Object { $_.type -eq 'Scope' -and $_.runAfter.Process_page -contains 'Failed' })
 Assert ($failure.Count -eq 1) 'Expected a failure scope after Process_page.'
 $failureJson = $failure[0] | ConvertTo-Json -Depth 30 -Compress
-Assert ($failureJson.Contains('asx_ProcessRunPage:record-failed:')) 'The failure scope must recognise the record-failed marker.'
+Assert ($failureJson.Contains('mlc_ProcessRunPage:record-failed:')) 'The failure scope must recognise the record-failed marker.'
 # A plain-text or missing error body must not make the failure scope itself fail: read the body
 # through actions() and only select properties once it is known to be an object.
 Assert ($actions.Error_body.inputs -ceq "@coalesce(actions('Process_page')?['outputs']?['body'], '')") 'The error body must be read without assuming its shape.'
@@ -156,7 +156,7 @@ foreach ($name in @('failedRecordId', 'failedMessage')) {
 # Evaluate the flow's own extraction arithmetic on sample error texts.
 Assert ($actions.Marker_at.inputs -match "^@indexOf\(variables\('errorText'\), '([^']+)'\)$") 'Unexpected marker search.'
 $marker = $Matches[1]
-Assert ($marker -ceq 'asx_ProcessRunPage:record-failed:') 'The marker must match the server contract.'
+Assert ($marker -ceq 'mlc_ProcessRunPage:record-failed:') 'The marker must match the server contract.'
 Assert (($actions.Is_record_failed.expression.and[1].greaterOrEquals[1]) -match "^@add\(outputs\('Marker_at'\), (\d+)\)$") 'Unexpected length guard.'
 $minLength = [int]$Matches[1]
 Assert ($actions.Failed_record_id.inputs -match "^@\{substring\(variables\('errorText'\), add\(outputs\('Marker_at'\), (\d+)\), (\d+)\)\}$") 'Unexpected record id extraction.'
@@ -215,7 +215,7 @@ Write-Host 'PASS: a designer save alone is not drift.'
 # A changed definition on the server is brought back to the source, without switching the flow.
 $flow.clientdata = '{"properties":{},"schemaVersion":"1.0.0.0"}'
 $flow.statecode = 1
-$connectionReferences['asx_SchedulerDataverse'].connectionid = 'shared-commondataserviceforapps-1'
+$connectionReferences['mlc_SchedulerDataverse'].connectionid = 'shared-commondataserviceforapps-1'
 $writes.Clear()
 $output = Deploy
 Assert (($writes -join ',') -eq 'PATCH workflows') "Expected one definition update: $($writes -join ',')"

@@ -1,10 +1,10 @@
 import { type DataUpdateStatus, type WebApiPort } from "../webapi";
 
-// asx_ApplyDataUpdates fails a call whose update hit a failing item with
-// "asx_ApplyDataUpdates:item-failed:<token>:<message>" (docs/Schema.md §10), where the token is
+// mlc_ApplyDataUpdates fails a call whose update hit a failing item with
+// "mlc_ApplyDataUpdates:item-failed:<token>:<message>" (docs/Schema.md §10), where the token is
 // "<update number>/<item>". The token is opaque here: it is sent back exactly as received. Dataverse
 // may wrap the message, so the marker is searched anywhere. Tokens never contain ':' or whitespace.
-const FAILURE = /asx_ApplyDataUpdates:item-failed:([^:\s]+):([\s\S]*)$/;
+const FAILURE = /mlc_ApplyDataUpdates:item-failed:([^:\s]+):([\s\S]*)$/;
 
 /** `item` is the failed-item token, to send back as FailedItem unchanged. */
 export function parseItemFailure(message: string): { item: string; message: string } | null {

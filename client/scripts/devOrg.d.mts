@@ -50,26 +50,26 @@ export interface RunRulesResult {
   isValid: boolean;
   failedRuleCount: number;
   firedActions: any[];
-  /** asx_RunRules ChangeSet output. */
+  /** mlc_RunRules ChangeSet output. */
   changeSet: { creates: number; updates: number; deletes: number; unchanged: number } | null;
   /** Parsed Diagnostics payload when includeDiagnostics was set (null otherwise). */
   diagnostics: { nodes?: Array<{ table?: string; nodeId?: string; rows: number }> } | null;
 }
 
-/** asx_ApplyRules result (docs/Schema.md §6): a fired Block throws instead of coming back here. */
+/** mlc_ApplyRules result (docs/Schema.md §6): a fired Block throws instead of coming back here. */
 export interface ApplyRulesResult {
   isValid: boolean;
   firedActions: any[];
   writeCount: number;
 }
 
-/** The record-failed retry seam for asx_ProcessRunPage (docs/Schema.md §7). */
+/** The record-failed retry seam for mlc_ProcessRunPage (docs/Schema.md §7). */
 export interface ProcessRunPageFailure {
   recordId: string;
   message: string;
 }
 
-/** asx_ProcessRunPage result (docs/Schema.md §7): running totals as of this page. */
+/** mlc_ProcessRunPage result (docs/Schema.md §7): running totals as of this page. */
 export interface ProcessRunPageResult {
   done: boolean;
   status: number;
@@ -80,7 +80,7 @@ export interface ProcessRunPageResult {
   skipped: number;
 }
 
-/** asx_StartDueSchedules result (docs/Schema.md §9): the Rule Runs started or continued by this
+/** mlc_StartDueSchedules result (docs/Schema.md §9): the Rule Runs started or continued by this
  *  call (parsed from the JSON-encoded RunIds output), and how many due schedules it processed. */
 export interface StartDueSchedulesResult {
   runIds: string[];
@@ -99,19 +99,19 @@ export interface OrgHandle {
   /** The editor's own port (EditorApi) over this identity; errors are "<op> <set> failed (<status>): <body>". */
   api: EditorApi;
   updateRecord(entitySet: string, id: string, data: Record<string, unknown>): Promise<void>;
-  /** Rules use asx_DeleteRule; other DELETE 404s require a confirming GET 404. */
+  /** Rules use mlc_DeleteRule; other DELETE 404s require a confirming GET 404. */
   deleteRecord(entitySet: string, id: string): Promise<void>;
   runRules(tableName: string, opts?: RunRulesOptions): Promise<RunRulesResult>;
-  /** Call asx_ApplyRules: enforces one On demand rule against one persisted record. */
+  /** Call mlc_ApplyRules: enforces one On demand rule against one persisted record. */
   applyRules(ruleId: string, recordId: string): Promise<ApplyRulesResult>;
-  /** Call asx_ProcessRunPage: advances one Rule Run by a page. */
+  /** Call mlc_ProcessRunPage: advances one Rule Run by a page. */
   processRunPage(runId: string, failed?: ProcessRunPageFailure): Promise<ProcessRunPageResult>;
-  /** Call asx_ApplyDataUpdates: check or apply pending data updates. */
+  /** Call mlc_ApplyDataUpdates: check or apply pending data updates. */
   applyDataUpdates(mode: "Status" | "Apply"): Promise<{
     required: number; pending: { number: number; title: string }[];
     latest: unknown; canApply: boolean; done: boolean;
   }>;
-  /** Call asx_StartDueSchedules: starts/continues every due Rule Schedule and records the heartbeat. */
+  /** Call mlc_StartDueSchedules: starts/continues every due Rule Schedule and records the heartbeat. */
   startDueSchedules(): Promise<StartDueSchedulesResult>;
 }
 

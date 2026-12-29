@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using MLC.RulesEngine.Core.Localization;
+using MLC.RulesEngine.Core.Models;
+
+namespace MLC.RulesEngine.Core.Actions
+{
+    // ─── Action Dispatcher ────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Pure action-firing logic. Given a rule's outcomes and its actions,
+    /// returns the active actions that fire (in execution order) and the blocking
+    /// (Block) messages among them. No service calls, therefore unit-testable.
+    /// </summary>
+    public static class ActionDispatcher
+    {
+        /// <summary>
+        /// Formats fired Block messages (already resolved strings) as a localized header
+        /// followed by a deduped bulleted list. Order of first appearance is preserved.
+        /// </summary>
+        public static string FormatBlockMessage(IEnumerable<string> messages, int languageId)
+        {
+            var def = EngineStrings.DefaultBlockMessage(languageId);
+            var lines = (messages ?? Enumerable.Empty<string>())
+                .Select(m => string.IsNullOrWhiteSpace(m) ? def : m.Trim())
+                .Distinct()
+                .ToList();
+
+            if (lines.Count == 0) return def;
+
+            return EngineStrings.Header(languageId) + System.Environment.NewLine +
+                   string.Join(System.Environment.NewLine, lines.Select(l => " • " + l));
+        }
+
+        /// <summary>
+        /// The active actions whose "Fires when" tree holds for these outcomes (the rule's top-level validation
+        /// groups, by id), in Order. An action without a tree never fires.
+        /// </summary>
+        public static List<RuleAction> ComputeFiredActions(IReadOnlyDictionary<Guid, bool> outcomes, IEnumerable<RuleAction> actions)
+        {
+            if (actions == null) return new List<RuleAction>();
+            return actions
+                .Where(a => a.IsActive)
+                .Where(a => ActionConditionEvaluator.Fires(a.Condition, outcomes))
+                .OrderBy(a => a.Order)
+                .ToList();
+        }
+
+        public static List<string> GetBlockingMessages(IEnumerable<RuleAction> firedActions, int languageId)
+        {
+            if (firedActions == null) return new List<string>();
+            return firedActions
+                .Where(a => a.ActionType == ActionType.Block)
+                .Select(a => MessageResolver.Resolve(a, languageId))
+                .ToList();
+        }
+
+        /// <summary>True when the action type produces a server-side effect that requires the plugin
+        /// to run on the operation: Block and every write action.</summary>
+        public static bool IsServerAction(ActionType type) =>
+            type == ActionType.Block || IsWriteAction(type);
+
+        /// <summary>Create, Update, Delete and Deactivate Record.</summary>
+        public static bool IsWriteAction(ActionType type) =>
+            type == ActionType.CreateRecord || type == ActionType.UpdateRecord ||
+            type == ActionType.DeleteRecord || type == ActionType.DeactivateRecord;
+
+        /// <summary>Write actions that carry a field mapping.</summary>
+        public static bool MapsFields(ActionType type) =>
+            type == ActionType.CreateRecord || type == ActionType.UpdateRecord || type == ActionType.DeactivateRecord;
+    }
+}

@@ -1,0 +1,71 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{d865f085-5209-5044-a2e6-9c1aa9fe8fcb}</formid>
+    <IntroducedVersion>0.0.0.2</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{6453e9f8-7915-5a61-922f-445d360de36c}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{0802df65-7ba5-5fac-92f3-fe518a86e67a}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{097b8092-cb0d-5eff-95bd-8833989848d3}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{99d88679-fd7d-5b1e-b338-3cbbf0732028}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Last seen on" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_lastseenon" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="mlc_lastseenon" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{7c309c21-c6a8-5b6d-8883-cf84dd003473}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Last seen by" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_lastseenby" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_lastseenby" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{8d21d4b5-2c4f-59b8-a6b4-4b5d07159bce}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Calls today" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_callstoday" classid="{C6D124CA-7EDA-4a60-AEA9-7FB8D318B68F}" datafieldname="mlc_callstoday" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

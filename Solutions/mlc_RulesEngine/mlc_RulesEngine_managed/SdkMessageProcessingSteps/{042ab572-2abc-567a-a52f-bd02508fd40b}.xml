@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<SdkMessageProcessingStep Name="MLC revision guard: mlc_rule Create" SdkMessageProcessingStepId="{042ab572-2abc-567a-a52f-bd02508fd40b}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SdkMessageId>9ebdbb1b-ea3e-db11-86a7-000a3a5473e8</SdkMessageId>
+  <PluginTypeName>MLC.RulesEngine.Plugin.RuleRevisionGuardPlugin, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c</PluginTypeName>
+  <PluginTypeId>2f2552fe-7565-5f22-bcea-c8ccb88dfef5</PluginTypeId>
+  <PrimaryEntity>mlc_rule</PrimaryEntity>
+  <AsyncAutoDelete>0</AsyncAutoDelete>
+  <FilteringAttributes></FilteringAttributes>
+  <ImpersonatingUserIdName></ImpersonatingUserIdName>
+  <InvocationSource>1</InvocationSource>
+  <Mode>0</Mode>
+  <Rank>1</Rank>
+  <EventHandlerTypeCode>4602</EventHandlerTypeCode>
+  <Stage>20</Stage>
+  <IsCustomizable>1</IsCustomizable>
+  <IsHidden>0</IsHidden>
+  <SupportedDeployment>0</SupportedDeployment>
+  <IntroducedVersion>0.0.0.2</IntroducedVersion>
+  <SdkMessageProcessingStepImages />
+</SdkMessageProcessingStep>

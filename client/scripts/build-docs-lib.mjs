@@ -70,7 +70,7 @@ export function renderBody(markdown) {
 // NOTE: assumes marked's default double-quoted `src="…"` output for images (our Markdown
 // images always render that way); raw single-quoted HTML `<img src='...'>` is not supported.
 export function rewriteImages(html) {
-  return html.replace(/src="\.\.\/images\//g, 'src="asx_/docs/images/');
+  return html.replace(/src="\.\.\/images\//g, 'src="mlc_/docs/images/');
 }
 
 export function buildBundle(pages, sectionOrder) {

@@ -1,0 +1,233 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{2c65e302-4d2f-5a65-b69d-66b07e3d0621}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{ef6f3e0f-bf3b-5cfb-ad56-8a59add06738}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{4fac548d-b9d3-59c8-a99d-8d2f9daaa1c1}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{fd62a61b-8112-5dfc-b30f-8b4a767b8728}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{052b2c0e-8916-5e69-8404-3f636f8dc76b}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{bee1fd2f-7d75-5638-9617-fa9f46989b78}">
+                  <labels>
+                    <label description="Relationships" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{8577590a-ad6a-503c-b12f-7ac0c06ea3b1}">
+                        <labels>
+                          <label description="Condition Group" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_conditiongroup" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_conditiongroup" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{871e5185-dc92-51c8-ade0-69b015a2df45}">
+                        <labels>
+                          <label description="Table Config" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_tableconfig" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_tableconfig" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{67039bdc-577e-5f80-afcc-41b478d21b10}">
+                  <labels>
+                    <label description="Details" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{37961f6e-f497-5d07-ab3f-9c7deff952ce}">
+                        <labels>
+                          <label description="Condition Type" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_conditiontype" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="mlc_conditiontype" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{49bb4f54-9acf-5be5-8af4-69d71c7af287}">
+                        <labels>
+                          <label description="Comparison Column" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_comparisoncolumn" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_comparisoncolumn" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{e034357c-9263-51e2-823e-f607d354404a}">
+                        <labels>
+                          <label description="Comparison Operator" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_comparisonoperator" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="mlc_comparisonoperator" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{b8ebbe00-d2b7-5f98-b661-be5260e22b7e}">
+                        <labels>
+                          <label description="Comparison Value" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_comparisonvalue" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="mlc_comparisonvalue" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{403c6782-2384-53b8-91ed-546ce729d585}">
+                        <labels>
+                          <label description="Min Expected Rows" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_minexpectedrows" classid="{C3EFE0C3-0EC6-42be-8349-CBD9079DFD8E}" datafieldname="mlc_minexpectedrows" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{77876ad2-fcaf-5c76-bde8-cab380711a93}">
+                        <labels>
+                          <label description="Max Expected Rows" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_maxexpectedrows" classid="{C3EFE0C3-0EC6-42be-8349-CBD9079DFD8E}" datafieldname="mlc_maxexpectedrows" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{55675461-1C56-5221-AA04-658B08B95008}" name="condition_header">
+                  <labels>
+                    <label description="Condition" languagecode="1033" />
+                  </labels>
+                  <rows />
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{5B5E30CF-A019-50BE-992F-7C64048EAD76}" name="comparison">
+                  <labels>
+                    <label description="Comparison" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{9D246C21-24C2-59A3-AD58-6B2760C7B3DB}">
+                        <labels>
+                          <label description="Comparison Value Source" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_comparisonvaluesource" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="mlc_comparisonvaluesource" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{7ED91521-6A94-59F6-A387-C5247BAC63DB}">
+                        <labels>
+                          <label description="Comparison Value Column" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_comparisonvaluecolumn" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_comparisonvaluecolumn" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1BF0032D-B85D-579D-A15D-3E9E5ADB7B53}">
+                        <labels>
+                          <label description="Comparison Value Node" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_comparisonvaluenode" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_comparisonvaluenode" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{1B2774EC-BF24-57D1-A7EA-65270125EDD2}" name="rowcount">
+                  <labels>
+                    <label description="Row Count" languagecode="1033" />
+                  </labels>
+                  <rows />
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+        <tab name="children" id="{8F13FC71-7FE8-5BD5-9211-235BFD69C7E9}" IsUserDefined="1" locklevel="0" showlabel="true" expanded="true">
+          <labels>
+            <label description="Children" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{05A2D089-86DD-53E3-9772-59691C3A8BA4}" name="condition_children">
+                  <labels>
+                    <label description="Children" languagecode="1033" />
+                  </labels>
+                  <rows />
+                </section>
+                <section showlabel="true" showbar="true" IsUserDefined="0" id="{78E9F710-8CE9-54F3-8DAB-B232EEEC7E91}">
+                  <labels>
+                    <label description="Search-Criteria Groups" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{01A12963-9AF3-5C83-B768-E9047DAD2149}" showlabel="true" rowspan="6" colspan="1" auto="false">
+                        <labels>
+                          <label description="Search-Criteria Groups" languagecode="1033" />
+                        </labels>
+                        <control id="ConditionSearchCriteriaGrid" classid="{E7A81278-8635-4d9e-8D4D-59480B391C5B}">
+                          <parameters>
+                            <ViewId>{22644013-15AB-53C6-AE0B-0A02CA9FD9F0}</ViewId>
+                            <IsUserView>false</IsUserView>
+                            <RelationshipName>mlc_condition_criteriagroup</RelationshipName>
+                            <TargetEntityType>mlc_searchcriteriagroup</TargetEntityType>
+                            <AutoExpand>Fixed</AutoExpand>
+                            <RecordsPerPage>5</RecordsPerPage>
+                            <EnableQuickFind>false</EnableQuickFind>
+                            <EnableJumpBar>false</EnableJumpBar>
+                            <EnableViewPicker>false</EnableViewPicker>
+                            <ViewIds>{22644013-15AB-53C6-AE0B-0A02CA9FD9F0}</ViewIds>
+                            <ChartGridMode>Grid</ChartGridMode>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <formLibraries>
+        <Library name="$webresource:mlc_/authoringforms/mlc_authoringforms.js" libraryUniqueId="{A3815126-0E90-5AE6-86E1-2BEDD005848F}" />
+      </formLibraries>
+      <events>
+        <event name="onload" application="false" active="false">
+          <InternalHandlers />
+          <Handlers>
+            <Handler functionName="MLC.Authoring.onConditionLoad" libraryName="$webresource:mlc_/authoringforms/mlc_authoringforms.js" handlerUniqueId="{0D3D9C98-8D29-5391-BDC8-2973DC88E0B2}" enabled="true" parameters="" passExecutionContext="true" />
+          </Handlers>
+        </event>
+      </events>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

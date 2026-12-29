@@ -119,7 +119,7 @@ describe("ActionInspector (routed via ruleEditorInspectorContent)", () => {
     expect(screen.queryByRole("radiogroup", { name: "Show as" })).toBeNull();
   });
 
-  // asx_applyinversewhennotfired is reserved: stored and serialized but consumed by no
+  // mlc_applyinversewhennotfired is reserved: stored and serialized but consumed by no
   // runtime, so the editor must not offer it.
   it("does not offer an 'Apply inverse when not fired' switch", () => {
     renderAction("SetVisible");

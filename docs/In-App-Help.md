@@ -7,25 +7,25 @@ A **Documentation** area inside the Rules Engine model-driven app that renders t
 
 - **One `help` route in the existing Rule Builder web resource** (`client/src/editor/`): the
   router (`ui/router.ts`) resolves a `help` view, `index.tsx` mounts `HelpApp` for it and honors a
-  `window.__ASX_INITIAL_VIEW` host-global fallback.
+  `window.__MLC_INITIAL_VIEW` host-global fallback.
 - **Content is generated from `docs/guide/` at build time.** `client/scripts/build-docs.mjs`
   parses each page's front-matter, renders the Markdown to sanitized HTML (marked, GFM tables;
   `<script>`/`<style>` and the leading `<h1>` stripped), rewrites `../images/x.png` →
-  `asx_/docs/images/x.png`, and emits `client/src/editor/help/generated/docs.ts`
+  `mlc_/docs/images/x.png`, and emits `client/src/editor/help/generated/docs.ts`
   (ordered section/page index + per-page HTML + prev/next). The `build` and `typecheck` npm scripts
   run it first, so there is **never a second copy** of the prose. The build fails if a page lacks
   required front-matter or references a missing image.
 - **Viewer** (`client/src/editor/help/`): `HelpApp` (header + two-pane), `DocNav` (search +
   collapsible sections + active highlight), `DocPage` (breadcrumb + rendered HTML + Previous/Next).
-  Screenshots resolve at render to `${getClientUrl()}/WebResources/asx_/docs/images/<file>.png`.
+  Screenshots resolve at render to `${getClientUrl()}/WebResources/mlc_/docs/images/<file>.png`.
 
 ## Web resources
 
 | Web resource | Source | Type |
 |---|---|---|
-| `asx_/ruleeditor/asx_ruleeditor.js` | `client/dist/asx_ruleeditor.js` (esbuild bundle, incl. the help route) | JScript |
-| `asx_/ruleeditor/asx_help.html` | `client/help.html` (sets `__ASX_INITIAL_VIEW="help"`, loads the bundle) | HTML |
-| `asx_/docs/images/<file>.png` | `docs/guide/images/*.png` | PNG |
+| `mlc_/ruleeditor/mlc_ruleeditor.js` | `client/dist/mlc_ruleeditor.js` (esbuild bundle, incl. the help route) | JScript |
+| `mlc_/ruleeditor/mlc_help.html` | `client/help.html` (sets `__MLC_INITIAL_VIEW="help"`, loads the bundle) | HTML |
+| `mlc_/docs/images/<file>.png` | `docs/guide/images/*.png` | PNG |
 
 ## Build & deploy
 
@@ -33,7 +33,7 @@ A **Documentation** area inside the Rules Engine model-driven app that renders t
 cd client && npm run build && cd ..        # runs build:docs first, then esbuild
 ```
 
-Then deploy all three web resources from the table above into the `AscentixRulesEngine`
+Then deploy all three web resources from the table above into the `mlc_RulesEngine`
 solution and **publish** them with `PublishXml`. Every image has to go up with the bundle: a page
 whose image was never deployed renders with a broken screenshot.
 
@@ -66,10 +66,10 @@ cd client && npm run docs:screenshots -- -g "hub"     # one, by test name
 ## Opening it
 
 - **Deep link (confirmed working live):**
-  `main.aspx?appid=<APP_ID>&pagetype=webresource&webresourceName=asx_%2Fruleeditor%2Fasx_help.html`.
+  `main.aspx?appid=<APP_ID>&pagetype=webresource&webresourceName=mlc_%2Fruleeditor%2Fmlc_help.html`.
   The host sets the help route with no query plumbing.
 - **Production entry (sitemap subarea):** a **Help** group with a **Documentation** subarea
-  pointing at `asx_/ruleeditor/asx_help.html`. It already ships in the app sitemap, so a normal
+  pointing at `mlc_/ruleeditor/mlc_help.html`. It already ships in the app sitemap, so a normal
   install needs nothing added. Recreate it in the maker portal (App designer → Navigation → new
   Area/Group/Subarea of type *Web resource*) only if it has been removed.
 
@@ -77,5 +77,5 @@ cd client && npm run docs:screenshots -- -g "hub"     # one, by test name
 
 Smoke-tested in-app via the host deep link: the viewer mounts in the app frame; the nav lists every
 page across the four sections with active highlight + breadcrumb; a page renders its Markdown
-(headings, bold, bullets, inline code) and its **screenshot loads from `asx_/docs/images/…`**; page
+(headings, bold, bullets, inline code) and its **screenshot loads from `mlc_/docs/images/…`**; page
 navigation works. No viewer console errors, only Power Apps shell noise.

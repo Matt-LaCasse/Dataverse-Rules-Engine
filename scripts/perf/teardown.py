@@ -19,7 +19,7 @@ from _dv import get, delete  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Ordered list of the 15 tableconfig nodes -- leaf-to-root so the self-ref
-# restrict-on-delete (asx_parenttable) is not violated.
+# restrict-on-delete (mlc_parenttable) is not violated.
 # ---------------------------------------------------------------------------
 TABLECONFIG_NAMES = [
     # Deepest dependents first
@@ -53,8 +53,8 @@ PERF_TABLES = [
 ]
 
 SOLUTION_UNIQUE   = "PerfHarness"
-# Publisher uniquename is 'ascentixperf' (customizationprefix is 'perf') — see create-schema.py.
-PUBLISHER_UNIQUE  = "ascentixperf"
+# Publisher uniquename is 'mlcperf' (customizationprefix is 'perf') — see create-schema.py.
+PUBLISHER_UNIQUE  = "mlcperf"
 
 
 # ---------------------------------------------------------------------------
@@ -62,10 +62,10 @@ PUBLISHER_UNIQUE  = "ascentixperf"
 # ---------------------------------------------------------------------------
 
 def _page_rules():
-    """Return list of (id, name) for all PERF-RULE- asx_rule records."""
-    flt = _dv.urllib.parse.quote("startswith(asx_name,'PERF-RULE')")
+    """Return list of (id, name) for all PERF-RULE- mlc_rule records."""
+    flt = _dv.urllib.parse.quote("startswith(mlc_name,'PERF-RULE')")
     result = []
-    url = f"asx_rules?$select=asx_ruleid,asx_name&$filter={flt}&$top=200"
+    url = f"mlc_rules?$select=mlc_ruleid,mlc_name&$filter={flt}&$top=200"
     while url:
         page = get(url)
         result.extend(page.get("value", []))
@@ -86,10 +86,10 @@ def _page_data(entityset, idfield, namefield="perf_name"):
 
 
 def _page_tableconfigs(name):
-    """Return list of id values for asx_tableconfig where asx_name eq name."""
-    flt = _dv.urllib.parse.quote(f"asx_name eq '{name}'")
-    recs = get(f"asx_tableconfigs?$select=asx_tableconfigid&$filter={flt}")
-    return [r["asx_tableconfigid"] for r in recs.get("value", [])]
+    """Return list of id values for mlc_tableconfig where mlc_name eq name."""
+    flt = _dv.urllib.parse.quote(f"mlc_name eq '{name}'")
+    recs = get(f"mlc_tableconfigs?$select=mlc_tableconfigid&$filter={flt}")
+    return [r["mlc_tableconfigid"] for r in recs.get("value", [])]
 
 
 def _get_table_metadata_id(logical_name):
@@ -112,18 +112,18 @@ def main(dry_run=False):
     # Step 1: Rules first -- Block rules veto perf_root deletes once
     # published.  Must remove enforcement before touching any data rows.
     # ------------------------------------------------------------------
-    print("\n[1/6] Scanning PERF-RULE- asx_rule records...")
+    print("\n[1/6] Scanning PERF-RULE- mlc_rule records...")
     rules = _page_rules()
     print(f"      Found {len(rules)} rule(s)")
     if not dry_run:
         deleted = 0
-        flt = _dv.urllib.parse.quote("startswith(asx_name,'PERF-RULE')")
+        flt = _dv.urllib.parse.quote("startswith(mlc_name,'PERF-RULE')")
         while True:
-            page = get(f"asx_rules?$select=asx_ruleid&$filter={flt}&$top=200")["value"]
+            page = get(f"mlc_rules?$select=mlc_ruleid&$filter={flt}&$top=200")["value"]
             if not page:
                 break
             for r in page:
-                delete(f"asx_rules({r['asx_ruleid']})")
+                delete(f"mlc_rules({r['mlc_ruleid']})")
             deleted += len(page)
         print(f"      Deleted {deleted} rule(s)")
 
@@ -159,7 +159,7 @@ def main(dry_run=False):
     # ------------------------------------------------------------------
     # Step 3: Tableconfig nodes (leaf-to-root order)
     # ------------------------------------------------------------------
-    print("\n[3/6] Scanning asx_tableconfig nodes...")
+    print("\n[3/6] Scanning mlc_tableconfig nodes...")
     tc_plan = []
     for name in TABLECONFIG_NAMES:
         ids = _page_tableconfigs(name)
@@ -168,7 +168,7 @@ def main(dry_run=False):
     if not dry_run:
         for name, ids in tc_plan:
             for guid in ids:
-                delete(f"asx_tableconfigs({guid})")
+                delete(f"mlc_tableconfigs({guid})")
             if ids:
                 print(f"      Deleted '{name}'")
 

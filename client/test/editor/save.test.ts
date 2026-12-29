@@ -45,9 +45,9 @@ describe("saveRuleGraph", () => {
     const api = fakeApi(200, "HTTP/1.1 204 No Content");
     const res = await saveRuleGraph(api, snap, addAction(clone(snap)), ids);
     expect(res).toEqual({ status: "saved" });
-    expect(api.lastBody).toContain("asx_ruleactions");
+    expect(api.lastBody).toContain("mlc_ruleactions");
     expect(api.lastBody).not.toContain("PATCH ");
-    expect(api.lastBody).toContain("asx_rule@odata.bind");
+    expect(api.lastBody).toContain("mlc_rule@odata.bind");
   });
 
   it("saves the draft of a published rule without changing its status", async () => {
@@ -83,14 +83,14 @@ describe("saveRuleGraph", () => {
     const snap = baseGraph();
     const api = fakeApi(200, "HTTP/1.1 204 No Content");
     const extraOps: Operation[] = [{
-      kind: "update", entity: "asx_ruleschedule", set: "asx_ruleschedules", id: "s1",
-      attrs: { asx_on: false }, binds: [], etag: 'W/"9"',
+      kind: "update", entity: "mlc_ruleschedule", set: "mlc_ruleschedules", id: "s1",
+      attrs: { mlc_on: false }, binds: [], etag: 'W/"9"',
     }];
     const res = await saveRuleGraph(api, snap, addAction(clone(snap)), ids, extraOps);
     expect(res).toEqual({ status: "saved" });
     // Both the rule's own diffed op (the new action) and the extra op are in ONE changeset.
-    expect(api.lastBody).toContain("asx_ruleactions");
-    expect(api.lastBody).toContain("asx_ruleschedules(s1)");
+    expect(api.lastBody).toContain("mlc_ruleactions");
+    expect(api.lastBody).toContain("mlc_ruleschedules(s1)");
     expect((api.lastBody!.match(/^--changeset_C$/gm) ?? []).length).toBeGreaterThan(1);
     expect(api.lastBody!.match(/--batch_B--/g)).toHaveLength(1);
   });
@@ -99,11 +99,11 @@ describe("saveRuleGraph", () => {
     const snap = baseGraph();
     const api = fakeApi(200, "HTTP/1.1 204 No Content");
     const extraOps: Operation[] = [{
-      kind: "create", entity: "asx_ruleschedule", set: "asx_ruleschedules", tempId: "new-1",
-      attrs: { asx_on: true }, binds: [],
+      kind: "create", entity: "mlc_ruleschedule", set: "mlc_ruleschedules", tempId: "new-1",
+      attrs: { mlc_on: true }, binds: [],
     }];
     const res = await saveRuleGraph(api, snap, clone(snap), ids, extraOps);
     expect(res).toEqual({ status: "saved" });
-    expect(api.lastBody).toContain("asx_ruleschedules");
+    expect(api.lastBody).toContain("mlc_ruleschedules");
   });
 });

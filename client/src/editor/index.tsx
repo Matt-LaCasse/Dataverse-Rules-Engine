@@ -20,7 +20,7 @@ import { resolveRoute, hubTabFromSearch, type View } from "./ui/router";
 import { ErrorBoundary, ErrorPanel, formatError, installLastResortRejectionHandler } from "./ui/errors";
 
 // Kept exported so the toolchain test still has a stable symbol.
-export const EDITOR_BUNDLE = "asx_ruleeditor";
+export const EDITOR_BUNDLE = "mlc_ruleeditor";
 
 // The documented standalone-URL degradation (Rule-Editor.md §3): a raw web-resource
 // URL gets no Xrm Client API, and the page must say so instead of crashing.
@@ -48,7 +48,7 @@ async function renderView(root: Root) {
   const route = resolveRoute(window.location.search);
   // help.html sets this global so it lands on the help route without query-param
   // plumbing; only takes effect when the query string didn't already resolve a view.
-  const initialView = (window as any).__ASX_INITIAL_VIEW as View | undefined;
+  const initialView = (window as any).__MLC_INITIAL_VIEW as View | undefined;
   const view: View = route.view === "hub" && initialView ? initialView : route.view;
 
   // The help viewer needs no Dataverse api port, so it's rendered before

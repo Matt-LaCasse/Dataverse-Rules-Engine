@@ -113,7 +113,7 @@ def test_capacity_summary_names_the_last_pass_the_first_fail_and_its_error():
 
 
 def test_captured_diagnostics_rows_show_in_the_rows_the_markdown_and_the_capacity_summary():
-    # S2/S3 figures come from the saves' asx_rulediagnostic rows; the reports say how many were found.
+    # S2/S3 figures come from the saves' mlc_rulediagnostic rows; the reports say how many were found.
     s2 = [step_result("S2", "100", _summary(samples=3, totalMs=700, maxMs=700, stages={"queryExecute": 350}), None),
           step_result("S2", "500", _summary(samples=2, totalMs=900), "found 2 of 5 diagnostics rows")]
     s2[0]["diagCaptured"], s2[1]["diagCaptured"] = "3/5", "2/5"

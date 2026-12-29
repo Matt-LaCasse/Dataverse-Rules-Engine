@@ -23,11 +23,11 @@ saved** (**Create**, **Update**, **Delete**) and **On demand**. See *How Rules R
 
 ## Runs for
 
-Appears on the **On demand** card once **On demand** is ticked (`asx_ondemandscope`):
+Appears on the **On demand** card once **On demand** is ticked (`mlc_ondemandscope`):
 
 | Setting | What an On demand run acts on |
 |---|---|
-| **Records it's given** (default) | The records you add to **Apply to records** (a Rule Run takes up to 250), or the one record `asx_ApplyRules` names |
+| **Records it's given** (default) | The records you add to **Apply to records** (a Rule Run takes up to 250), or the one record `mlc_ApplyRules` names |
 | **All records that match "Only if"** | Every record on the table that passes the rule's **Only if** conditions, read a page at a time |
 
 See *Running Rules On Demand* and *Beta Limitations*.

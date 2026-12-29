@@ -35,12 +35,12 @@ def test_date_values_are_deterministic_utc_midnights_within_sixty_days():
 
 
 def test_a_block_downgrades_to_a_show_message_with_the_same_text():
-    block = {"asx_name": "act-1234abcd-block", "asx_actiontype": 4, "asx_message": "m", "asx_severity": 3}
+    block = {"mlc_name": "act-1234abcd-block", "mlc_actiontype": 4, "mlc_message": "m", "mlc_severity": 3}
     shown = profiles.downgrade_block(block)
-    assert shown["asx_actiontype"] == 3
-    assert shown["asx_name"] == "act-1234abcd-msg"
-    assert (shown["asx_message"], shown["asx_severity"]) == ("m", 3)
-    other = {"asx_name": "act-x-msg", "asx_actiontype": 3}
+    assert shown["mlc_actiontype"] == 3
+    assert shown["mlc_name"] == "act-1234abcd-msg"
+    assert (shown["mlc_message"], shown["mlc_severity"]) == ("m", 3)
+    other = {"mlc_name": "act-x-msg", "mlc_actiontype": 3}
     assert profiles.downgrade_block(other) == other
 
 
@@ -125,58 +125,58 @@ def test_background_defaults_match_the_spec():
 def test_payloads_bind_through_the_nav_lookup_and_resolve_node_tokens():
     s1 = {s["name"]: s for s in profiles.rule_specs("S1")}
     calc = profiles.condition_payload(s1["PERF-RULE-S1-CALC"]["conditions"][0], 0, "PERF-RULE-S1-CALC", "g-1", TC, fake_nav)
-    assert calc["asx_conditionexpression"] == "sum(node:id-4.perf_amount filter:f1)"
-    assert json.loads(calc["asx_expressionfilters"])["f1"]["rules"][0]["value"] == "30001"
-    assert calc["NAV[asx_rulecondition.asx_conditiongroup]@odata.bind"] == "/asx_conditiongroups(g-1)"
+    assert calc["mlc_conditionexpression"] == "sum(node:id-4.perf_amount filter:f1)"
+    assert json.loads(calc["mlc_expressionfilters"])["f1"]["rules"][0]["value"] == "30001"
+    assert calc["NAV[mlc_rulecondition.mlc_conditiongroup]@odata.bind"] == "/mlc_conditiongroups(g-1)"
 
     (s3,) = profiles.rule_specs("S3")
     create = profiles.action_payload(s3["actions"][3], 3, s3["name"], "r-1", TC, fake_nav)
-    assert create["asx_actiontype"] == 5 and create["asx_targettable"] == "perf_followup"
-    assert create["NAV[asx_ruleaction.asx_targetnode]@odata.bind"] == "/asx_tableconfigs(id-4)"
-    assert json.loads(create["asx_fieldmapping"])[1] == {"target": "perf_child1id", "source": "row", "column": "perf_child1id"}
+    assert create["mlc_actiontype"] == 5 and create["mlc_targettable"] == "perf_followup"
+    assert create["NAV[mlc_ruleaction.mlc_targetnode]@odata.bind"] == "/mlc_tableconfigs(id-4)"
+    assert json.loads(create["mlc_fieldmapping"])[1] == {"target": "perf_child1id", "source": "row", "column": "perf_child1id"}
     rows = profiles.row_filter_group_payload(s3["actions"][3], "a-1", TC, fake_nav)
-    assert rows["NAV[asx_nodefiltergroup.asx_ruleaction]@odata.bind"] == "/asx_ruleactions(a-1)"
+    assert rows["NAV[mlc_nodefiltergroup.mlc_ruleaction]@odata.bind"] == "/mlc_ruleactions(a-1)"
     crit = profiles.criterion_payload(s3["actions"][0]["rowFilter"][0], "fg-1", fake_nav)
-    assert crit == {"asx_fieldname": "perf_category", "asx_operator": "eq", "asx_criteriontype": 1, "asx_value": "30001",
-                    "NAV[asx_nodefiltercriterion.asx_filtergroup]@odata.bind": "/asx_nodefiltergroups(fg-1)"}
+    assert crit == {"mlc_fieldname": "perf_category", "mlc_operator": "eq", "mlc_criteriontype": 1, "mlc_value": "30001",
+                    "NAV[mlc_nodefiltercriterion.mlc_filtergroup]@odata.bind": "/mlc_nodefiltergroups(fg-1)"}
 
     s5 = profiles.rule_specs("S5", 1)[0]
     rule = profiles.rule_payload(s5, TC, fake_nav)
-    assert rule["asx_ondemandscope"] == 2 and "statuscode" not in rule
+    assert rule["mlc_ondemandscope"] == 2 and "statuscode" not in rule
     sched = profiles.schedule_payload(s5["schedule"], "r-9", fake_nav)
-    assert sched == {"NAV[asx_ruleschedule.asx_rule]@odata.bind": "/asx_rules(r-9)", "asx_on": True, "asx_pattern": 1, "asx_every": 15}
+    assert sched == {"NAV[mlc_ruleschedule.mlc_rule]@odata.bind": "/mlc_rules(r-9)", "mlc_on": True, "mlc_pattern": 1, "mlc_every": 15}
 
 
 def test_every_field_comparison_writes_its_value_source_and_value():
-    # A field comparison without an explicit asx_comparisonvaluesource never gets its value written.
+    # A field comparison without an explicit mlc_comparisonvaluesource never gets its value written.
     for profile in profiles.PROFILES:
         for spec in profiles.rule_specs(profile, 7 if profile == "S6" else 2):
             for i, cond in enumerate(spec["conditions"]):
                 if cond["type"] != profiles.COND_FIELD:
                     continue
                 p = profiles.condition_payload(cond, i, spec["name"], "g-1", TC, fake_nav)
-                assert p["asx_comparisonvaluesource"] in (profiles.SRC_LITERAL, profiles.SRC_DATEEXPR)
-                assert p["asx_comparisonvalue"] == cond["value"]
+                assert p["mlc_comparisonvaluesource"] in (profiles.SRC_LITERAL, profiles.SRC_DATEEXPR)
+                assert p["mlc_comparisonvalue"] == cond["value"]
 
 
 def test_a_date_filter_criterion_carries_its_date_expression_source_and_a_condition_filter_binds_three_owners():
     s1 = {s["name"]: s for s in profiles.rule_specs("S1")}
     cond = s1["PERF-RULE-S1-DATE-NOW"]["conditions"][0]
     crit = profiles.criterion_payload(cond["filter"][0], "fg-2", fake_nav)
-    assert crit["asx_comparisonvaluesource"] == 4 and crit["asx_value"] == cond["filter"][0]["value"]
+    assert crit["mlc_comparisonvaluesource"] == 4 and crit["mlc_value"] == cond["filter"][0]["value"]
     fg = profiles.condition_filter_group_payload(cond, "g-1", "c-1", TC, fake_nav)
-    assert fg == {"asx_logicaloperator": 1,
-                  "NAV[asx_nodefiltergroup.asx_conditiongroup]@odata.bind": "/asx_conditiongroups(g-1)",
-                  "NAV[asx_nodefiltergroup.asx_rulecondition]@odata.bind": "/asx_ruleconditions(c-1)",
-                  "NAV[asx_nodefiltergroup.asx_tableconfignode]@odata.bind": "/asx_tableconfigs(id-4)"}
+    assert fg == {"mlc_logicaloperator": 1,
+                  "NAV[mlc_nodefiltergroup.mlc_conditiongroup]@odata.bind": "/mlc_conditiongroups(g-1)",
+                  "NAV[mlc_nodefiltergroup.mlc_rulecondition]@odata.bind": "/mlc_ruleconditions(c-1)",
+                  "NAV[mlc_nodefiltergroup.mlc_tableconfignode]@odata.bind": "/mlc_tableconfigs(id-4)"}
 
 
-def test_no_action_payload_carries_asx_fireon():
+def test_no_action_payload_carries_mlc_fireon():
     for profile in profiles.PROFILES:
         for spec in profiles.rule_specs(profile, 2):
             for i, action in enumerate(spec["actions"]):
                 p = profiles.action_payload(action, i, spec["name"], "r-1", TC, fake_nav)
-                assert "asx_fireon" not in p
+                assert "mlc_fireon" not in p
 
 
 def test_on_match_becomes_an_all_tree_of_every_outcome_true():
@@ -202,18 +202,18 @@ def test_on_no_match_without_outcomes_and_unknown_values_are_errors():
 def test_tree_payloads_bind_the_action_the_root_and_the_outcome():
     tree = profiles.fires_when_tree(profiles.FIREON_NOMATCH, ["o-1", "o-2"])
     root = profiles.fires_when_root_payload(tree, "a-1", fake_nav)
-    assert root == {"asx_logicaloperator": 2, "asx_order": 1,
-                    "NAV[asx_actionconditiongroup.asx_ruleaction]@odata.bind": "/asx_ruleactions(a-1)"}
+    assert root == {"mlc_logicaloperator": 2, "mlc_order": 1,
+                    "NAV[mlc_actionconditiongroup.mlc_ruleaction]@odata.bind": "/mlc_ruleactions(a-1)"}
     test = profiles.fires_when_test_payload(tree["tests"][1], 2, "root-1", fake_nav)
-    assert test == {"asx_expected": False, "asx_order": 2,
-                    "NAV[asx_actionconditiontest.asx_actionconditiongroup]@odata.bind": "/asx_actionconditiongroups(root-1)",
-                    "NAV[asx_actionconditiontest.asx_outcome]@odata.bind": "/asx_conditiongroups(o-2)"}
+    assert test == {"mlc_expected": False, "mlc_order": 2,
+                    "NAV[mlc_actionconditiontest.mlc_actionconditiongroup]@odata.bind": "/mlc_actionconditiongroups(root-1)",
+                    "NAV[mlc_actionconditiontest.mlc_outcome]@odata.bind": "/mlc_conditiongroups(o-2)"}
 
 
 def test_every_profile_rule_group_has_a_name():
     for profile in profiles.PROFILES:
         for spec in profiles.rule_specs(profile, 2):
-            assert profiles.group_payload(spec, "r-1", fake_nav)["asx_name"].strip()
+            assert profiles.group_payload(spec, "r-1", fake_nav)["mlc_name"].strip()
 
 
 if __name__ == "__main__":

@@ -47,14 +47,14 @@ describe("trusted Author System-context publication (live)", () => {
     cleanups.push(r.cleanup);
     const authorApi = createDevApi(await authorSpToken());
     await authorApi.publishRule(r.ruleId);
-    expect((await api.retrieveRecord("asx_rules", r.ruleId, "?$select=statuscode")).statuscode).toBe(753840000);
+    expect((await api.retrieveRecord("mlc_rules", r.ruleId, "?$select=statuscode")).statuscode).toBe(753840000);
   });
 
   it("(b) full-privilege principal publishes the same shape successfully", async () => {
     const r = await systemWriteRule("ZZ_RB_sec_admin");
     cleanups.push(r.cleanup);
     await api.publishRule(r.ruleId); // az-user token: sysadmin-equivalent → Global everything
-    const rule = await api.retrieveRecord("asx_rules", r.ruleId, "?$select=statuscode");
+    const rule = await api.retrieveRecord("mlc_rules", r.ruleId, "?$select=statuscode");
     expect(rule.statuscode).toBe(753840000);
   });
 
@@ -74,11 +74,11 @@ describe("trusted Author System-context publication (live)", () => {
 
     const authorApi = createDevApi(await authorSpToken());
     await authorApi.publishRule(r.ruleId);
-    const rule = await api.retrieveRecord("asx_rules", r.ruleId, "?$select=statuscode");
+    const rule = await api.retrieveRecord("mlc_rules", r.ruleId, "?$select=statuscode");
     expect(rule.statuscode).toBe(753840000);
   });
 
-  it("asx_ValidateRule validates definitions without publisher privilege issues", async () => {
+  it("mlc_ValidateRule validates definitions without publisher privilege issues", async () => {
     const r = await systemWriteRule("ZZ_RB_sec_req");
     cleanups.push(r.cleanup);
     const v = await createDevApi(await authorSpToken()).validateRule(r.ruleId);

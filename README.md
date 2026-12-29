@@ -1,4 +1,4 @@
-# Ascentix Rules Engine
+# Rules Engine
 
 A managed solution for **Microsoft Dataverse** that lets an administrator author rules as
 configuration rather than code: validation, record automation and form behaviour, with no
@@ -7,9 +7,9 @@ saves, the Web API, integrations and bulk imports alike.
 
 Free, Apache-2.0 licensed, currently in **open beta**.
 
-**[Documentation](https://ascentix.ca/power-platform/rules-engine/)** ·
-[Download](https://ascentix.ca/power-platform/rules-engine/download) ·
-[Beta limitations](https://ascentix.ca/power-platform/rules-engine/beta-limitations)
+**[Documentation](docs/guide/)** ·
+[Download](https://github.com/Matt-LaCasse/Rules-Engine/releases) ·
+[Beta limitations](docs/guide/01-getting-started/06-beta-limitations.md)
 
 ![The rule editor for “Order total within credit limit”: Not live and Draft pills, Undo, Redo, Preview, Saved, Publish… and More actions; the Rule settings strip (Order · On create, On form, On update · All channels); the Orders data model chip; the Rule set chip (Billing); an Only if group “Has a customer”; a Credit check outcome; and a Then band with a Block save action; Rule settings open on the right.](docs/guide/images/02-04-editor-layout-01.png)
 
@@ -38,32 +38,35 @@ code.
 
 Rules are Draft until published, and editing a published rule changes a draft while the published
 version keeps enforcing. Unpublishing takes effect in the same transaction, which is the supported
-emergency stop. The engine's configuration lives in its own `asx_` tables and adds
+emergency stop. The engine's configuration lives in its own `mlc_` tables and adds
 no columns to yours.
 
-[Core Concepts](https://ascentix.ca/power-platform/rules-engine/core-concepts) covers the
+[Core Concepts](docs/guide/01-getting-started/02-core-concepts.md) covers the
 vocabulary: rules, conditions, outcomes, actions and data models.
-[Triggers & Channels](https://ascentix.ca/power-platform/rules-engine/triggers-and-channels)
+[Triggers & Channels](docs/guide/01-getting-started/04-triggers-and-channels.md)
 covers when a rule fires, and
-[Custom APIs](https://ascentix.ca/power-platform/rules-engine/custom-apis) documents them all.
+[Custom APIs](docs/guide/04-developer-reference/02-custom-apis.md) documents them all.
 
 ## Status: open beta
 
-Current release **`0.1.0.5`** (2026-11-18), detailed in [CHANGELOG.md](CHANGELOG.md). Intended for
-non-production environments. The supported envelope is roughly 100 published rules per
+Current release **`0.1.0.5`** (2026-11-18). It has different names and a different signing key, covered in
+[its own README](https://github.com/Matt-LaCasse/Rules-Engine/blob/v0.1.0.5/README.md). This README
+describes `0.2.0.0`, which is not released yet and is detailed in [CHANGELOG.md](CHANGELOG.md).
+
+Intended for non-production environments. The supported envelope is roughly 100 published rules per
 environment and 5,000 traversed related rows per save. Rules re-evaluate on root-table writes
 only. Rules move between environments with the Azure DevOps extension in `ado-extension/`.
 
 There is no SLA and no warranty: the software is provided as-is under the Apache-2.0 licence.
-Read [Beta Limitations](https://ascentix.ca/power-platform/rules-engine/beta-limitations)
+Read [Beta Limitations](docs/guide/01-getting-started/06-beta-limitations.md)
 before installing. It is the complete list, not a summary.
 
 ## Installing
 
 Install the **managed** solution zip; do not build your own package for a real environment.
-[Download it, with its SHA-256](https://ascentix.ca/power-platform/rules-engine/download),
+[Download it, with its SHA-256](https://github.com/Matt-LaCasse/Rules-Engine/releases),
 then follow
-[Installing, Verifying & Uninstalling](https://ascentix.ca/power-platform/rules-engine/installation),
+[Installing, Verifying & Uninstalling](docs/guide/03-administering/00-installation.md),
 which covers the import, the two shipped security roles, a post-import verification checklist, the
 upgrade path, and the uninstall sequence.
 
@@ -74,16 +77,16 @@ Rules are then authored in the **Rules & data model** hub inside the shipped mod
 ### Verifying a release
 
 Official artifacts are signed with a key that is not in this repository; its public half is, at
-`Ascentix.RulesEngine.Plugin/Ascentix.Release.publickey`. Unzip the managed solution and
+`MLC.RulesEngine.Plugin/MLC.Release.publickey`. Unzip the managed solution and
 check the plug-in assembly under `PluginAssemblies/`:
 
 ```powershell
-$dll = "PluginAssemblies\<folder>\Ascentix.RulesEngine.Plugin.dll"
+$dll = "PluginAssemblies\<folder>\MLCRulesEnginePlugin.dll"
 ([System.Reflection.AssemblyName]::GetAssemblyName($dll).GetPublicKeyToken() |
     ForEach-Object { $_.ToString("x2") }) -join ""
 ```
 
-That should print `67f2dcfd2e8488af`. A build made from this repository will **not** match, by
+That should print `afa001a03347422c`. A build made from this repository will **not** match, by
 design (see below). This is an identity check rather than a certificate chain; for integrity, use
 the `SHA256SUMS` published with each release.
 
@@ -93,7 +96,7 @@ Prerequisites: **.NET SDK 10.x** (the `.slnx` solution format needs 9.0.200+) an
 
 ```
 dotnet build ValidationEngine.slnx
-dotnet test tests/Ascentix.RulesEngine.Tests/Ascentix.RulesEngine.Tests.csproj
+dotnet test tests/MLC.RulesEngine.Tests/MLC.RulesEngine.Tests.csproj
 
 cd client
 npm ci
@@ -104,7 +107,7 @@ npm run typecheck  # covers all three tsconfigs
 
 None of that needs a Dataverse environment. Dataverse requires plug-in assemblies to be
 strong-name signed, so an ordinary build signs with the **development key** committed at
-`Ascentix.RulesEngine.Plugin/Ascentix.Dev.snk`. It exists so a clean clone builds and
+`MLC.RulesEngine.Plugin/MLC.Dev.snk`. It exists so a clean clone builds and
 the tests run, and it signs nothing anyone should trust.
 
 The live contract suite (`npm run test:dev`) and the Playwright suite (`npm run test:e2e`) need
@@ -119,13 +122,12 @@ hand-edited. A supported release artifact cannot be produced from this source tr
 ## Contributing and reporting
 
 - **Bugs and questions:** open a
-  [GitHub issue](https://github.com/ascentix-software/Ascentix-Rules-Engine/issues) using one of
+  [GitHub issue](https://github.com/Matt-LaCasse/Rules-Engine/issues) using one of
   the templates. The product carries no telemetry, so an issue is the only way a problem in it
   becomes known. Please don't paste customer data, credentials, or record contents.
 - **Security:** never in a public issue. Use
-  [private reporting](https://github.com/ascentix-software/Ascentix-Rules-Engine/security/advisories/new)
-  or info@ascentix.ca. [SECURITY.md](SECURITY.md) has the policy and the known security
-  characteristics.
+  [private reporting](https://github.com/Matt-LaCasse/Rules-Engine/security/advisories/new).
+  [SECURITY.md](SECURITY.md) has the policy and the known security characteristics.
 - **Code:** [CONTRIBUTING.md](CONTRIBUTING.md) has the build and testing layers, the schema
   contract, and the conventions. [CONTEXT.md](CONTEXT.md) is the domain glossary: the code,
   tests, docs and pull requests all use those terms with those meanings, so it is the fastest way
@@ -140,3 +142,6 @@ effort into a large change.
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The NOTICE lists the third-party
 components redistributed in the solution, and carves out the Fluent UI icon artwork, which
 Microsoft licenses separately and which this project cannot sublicense.
+
+Microsoft, Azure DevOps, Dataverse and Power Platform are trademarks of the Microsoft group of
+companies. This project is not affiliated with, endorsed by or sponsored by Microsoft.

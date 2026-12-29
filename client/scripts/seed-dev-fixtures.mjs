@@ -35,12 +35,12 @@ async function ensure(set, nameField, name, payload) {
 
 async function sweepOrphans() {
   // Delete stray run-prefix rules (and their config) from crashed write tests.
-  for (const set of ["asx_rules", "asx_tableconfigs"]) {
-    const nameField = "asx_name";
+  for (const set of ["mlc_rules", "mlc_tableconfigs"]) {
+    const nameField = "mlc_name";
     const q = encodeURIComponent(`startswith(${nameField}, '${RUN}')`);
     const stray = await get(`${set}?$filter=${q}&$select=${nameField}`);
     for (const rec of stray.value ?? []) {
-      const idKey = Object.keys(rec).find((k) => k.endsWith("id") && k !== "asx_name");
+      const idKey = Object.keys(rec).find((k) => k.endsWith("id") && k !== "mlc_name");
       if (idKey) { await del(set, rec[idKey]); console.log(`swept ${set} ${rec[idKey]}`); }
     }
   }
@@ -50,49 +50,49 @@ async function main() {
   await sweepOrphans();
 
   // Persistent read-seed: a root table config + a rule bound to it, rich enough for every *_SELECT.
-  const rootCfg = await ensure("asx_tableconfigs", "asx_name", `${SEED}RootConfig`, {
-    asx_tablelogicalname: "account", asx_tableconfigtype: 1,
+  const rootCfg = await ensure("mlc_tableconfigs", "mlc_name", `${SEED}RootConfig`, {
+    mlc_tablelogicalname: "account", mlc_tableconfigtype: 1,
   });
-  const ruleId = await ensure("asx_rules", "asx_name", `${SEED}Rule`, {
-    asx_tablelogicalname: "account",
-    asx_triggers: "1,4",
-    // BIND_NAV.ruleRootTableConfig is PascalCase "asx_RootTableConfig" (case-sensitive).
-    "asx_RootTableConfig@odata.bind": `/asx_tableconfigs(${rootCfg})`,
+  const ruleId = await ensure("mlc_rules", "mlc_name", `${SEED}Rule`, {
+    mlc_tablelogicalname: "account",
+    mlc_triggers: "1,4",
+    // BIND_NAV.ruleRootTableConfig is PascalCase "mlc_RootTableConfig" (case-sensitive).
+    "mlc_RootTableConfig@odata.bind": `/mlc_tableconfigs(${rootCfg})`,
   });
   // A group, a condition, and an action under the rule so GROUP/CONDITION/ACTION selects resolve.
-  const groupId = await ensure("asx_conditiongroups", "asx_name", `${SEED}Group`, {
-    asx_logicaloperator: 1, asx_isexecutioncondition: false,
-    "asx_rule@odata.bind": `/asx_rules(${ruleId})`,
+  const groupId = await ensure("mlc_conditiongroups", "mlc_name", `${SEED}Group`, {
+    mlc_logicaloperator: 1, mlc_isexecutioncondition: false,
+    "mlc_rule@odata.bind": `/mlc_rules(${ruleId})`,
   });
-  await ensure("asx_ruleconditions", "asx_name", `${SEED}Condition`, {
-    asx_conditiontype: 1, asx_comparisoncolumn: "name",
-    asx_comparisonoperator: 1, asx_comparisonvaluesource: 1, asx_comparisonvalue: "Contoso",
-    "asx_conditiongroup@odata.bind": `/asx_conditiongroups(${groupId})`,
-    "asx_tableconfig@odata.bind": `/asx_tableconfigs(${rootCfg})`,
+  await ensure("mlc_ruleconditions", "mlc_name", `${SEED}Condition`, {
+    mlc_conditiontype: 1, mlc_comparisoncolumn: "name",
+    mlc_comparisonoperator: 1, mlc_comparisonvaluesource: 1, mlc_comparisonvalue: "Contoso",
+    "mlc_conditiongroup@odata.bind": `/mlc_conditiongroups(${groupId})`,
+    "mlc_tableconfig@odata.bind": `/mlc_tableconfigs(${rootCfg})`,
   });
-  const actionId = await ensure("asx_ruleactions", "asx_name", `${SEED}Action`, {
-    asx_actiontype: 4, asx_order: 1,
-    "asx_rule@odata.bind": `/asx_rules(${ruleId})`,
+  const actionId = await ensure("mlc_ruleactions", "mlc_name", `${SEED}Action`, {
+    mlc_actiontype: 4, mlc_order: 1,
+    "mlc_rule@odata.bind": `/mlc_rules(${ruleId})`,
   });
   // The action's "Fires when" tree (an action with no tree never fires): ALL of the rule's one outcome
   // (the group above) is true. A re-run completes a root left without its test.
   const roots = await get(
-    `asx_actionconditiongroups?$filter=${encodeURIComponent(`_asx_ruleaction_value eq ${actionId} and _asx_parentgroup_value eq null`)}&$select=asx_actionconditiongroupid&$top=1`);
-  let rootId = roots.value?.[0]?.asx_actionconditiongroupid;
+    `mlc_actionconditiongroups?$filter=${encodeURIComponent(`_mlc_ruleaction_value eq ${actionId} and _mlc_parentgroup_value eq null`)}&$select=mlc_actionconditiongroupid&$top=1`);
+  let rootId = roots.value?.[0]?.mlc_actionconditiongroupid;
   if (!rootId) {
-    rootId = await post("asx_actionconditiongroups", {
-      asx_logicaloperator: 1, asx_order: 1,
-      "asx_RuleAction@odata.bind": `/asx_ruleactions(${actionId})`,
+    rootId = await post("mlc_actionconditiongroups", {
+      mlc_logicaloperator: 1, mlc_order: 1,
+      "mlc_RuleAction@odata.bind": `/mlc_ruleactions(${actionId})`,
     });
     console.log(`[create] Fires when root for action ${actionId}`);
   }
   const tests = await get(
-    `asx_actionconditiontests?$filter=${encodeURIComponent(`_asx_actionconditiongroup_value eq ${rootId}`)}&$select=_asx_outcome_value`);
-  if (!tests.value?.some((t) => t._asx_outcome_value?.toLowerCase() === groupId.toLowerCase())) {
-    await post("asx_actionconditiontests", {
-      asx_expected: true, asx_order: 1,
-      "asx_ActionConditionGroup@odata.bind": `/asx_actionconditiongroups(${rootId})`,
-      "asx_Outcome@odata.bind": `/asx_conditiongroups(${groupId})`,
+    `mlc_actionconditiontests?$filter=${encodeURIComponent(`_mlc_actionconditiongroup_value eq ${rootId}`)}&$select=_mlc_outcome_value`);
+  if (!tests.value?.some((t) => t._mlc_outcome_value?.toLowerCase() === groupId.toLowerCase())) {
+    await post("mlc_actionconditiontests", {
+      mlc_expected: true, mlc_order: 1,
+      "mlc_ActionConditionGroup@odata.bind": `/mlc_actionconditiongroups(${rootId})`,
+      "mlc_Outcome@odata.bind": `/mlc_conditiongroups(${groupId})`,
     });
     console.log(`[create] Fires when test for action ${actionId}`);
   }

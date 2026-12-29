@@ -5,7 +5,7 @@ import { ENTITY, LOOKUP, TABLECONFIG_SELECT } from "./odata";
 
 const MAX_DEPTH = 25;
 
-// Loads the full table-config tree rooted at `rootId` by walking asx_parenttable
+// Loads the full table-config tree rooted at `rootId` by walking mlc_parenttable
 // downward (BFS). Shareable trees are fine; the seen-guard dedupes and prevents
 // cycles from looping. Throws if the tree is implausibly deep.
 export async function loadTableConfigTree(
@@ -19,7 +19,7 @@ export async function loadTableConfigTree(
   let depth = 0;
   while (frontier.length > 0) {
     if (++depth > MAX_DEPTH)
-      throw new Error("Table-config tree exceeds max depth: possible asx_parenttable cycle.");
+      throw new Error("Table-config tree exceeds max depth: possible mlc_parenttable cycle.");
     const filter = frontier.map((id) => `${LOOKUP.parentTableOfConfig} eq ${id}`).join(" or ");
     const resp = await api.retrieveMultipleRecords(
       ENTITY.tableConfig, `?$select=${TABLECONFIG_SELECT}&$filter=${filter}`,

@@ -72,8 +72,8 @@ def ensure_publisher():
         print(f"[skip] publisher (prefix perf) {pid}")
         return pid
     pid = post("publishers", {
-        "uniquename": "ascentixperf",
-        "friendlyname": "Ascentix Perf",
+        "uniquename": "mlcperf",
+        "friendlyname": "MLC Perf",
         "customizationprefix": "perf",
         "customizationoptionvalueprefix": 30000,
     }, solution=False)

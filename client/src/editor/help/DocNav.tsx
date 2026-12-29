@@ -34,13 +34,13 @@ export function DocNav({ sections, activeSlug, activeTitle, query, onQuery, onSe
   }, [activeSlug]);
   return (
     <nav ref={navRef} className={s.nav} aria-label="Documentation contents">
-      <button type="button" className={s.navToggle} aria-expanded={open} aria-controls="asx-doc-contents"
+      <button type="button" className={s.navToggle} aria-expanded={open} aria-controls="mlc-doc-contents"
         onClick={() => setOpen((o) => !o)}>
         <span>Contents</span>
         <span className={s.navToggleCurrent}>{activeTitle}</span>
         <Caret className={mergeClasses(s.caret, open && s.caretOpen)} />
       </button>
-      <div id="asx-doc-contents" className={mergeClasses(s.navBody, open ? s.navBodyOpen : s.navBodyFolded)}>
+      <div id="mlc-doc-contents" className={mergeClasses(s.navBody, open ? s.navBodyOpen : s.navBodyFolded)}>
         <input className={s.search} placeholder="Search documentation" value={query}
           onChange={(e) => onQuery(e.target.value)} aria-label="Search documentation" />
         {sections.length === 0 && <div className={s.noMatch}>No pages match.</div>}

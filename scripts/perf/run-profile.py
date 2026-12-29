@@ -1,4 +1,4 @@
-"""Live profiling driver: samples perf_root records, calls asx_RunRules with diagnostics,
+"""Live profiling driver: samples perf_root records, calls mlc_RunRules with diagnostics,
 aggregates results, and writes a timestamped report to docs/perf/reports/ (not committed).
 
 Usage:
@@ -33,7 +33,7 @@ def count_table(entity_set):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run asx_RunRules profiling harness")
+    parser = argparse.ArgumentParser(description="Run mlc_RunRules profiling harness")
     parser.add_argument("--sample", type=int, default=25,
                         help="Number of perf_root records to sample (default: 25)")
     parser.add_argument("--reps", type=int, default=1,
@@ -57,7 +57,7 @@ def main():
     done = 0
     for rid in root_ids:
         for _ in range(args.reps):
-            resp = post("asx_RunRules", {
+            resp = post("mlc_RunRules", {
                 "TableName": "perf_root",
                 "RecordId": rid,
                 "Triggers": "OnUpdate",
@@ -93,8 +93,8 @@ def main():
     # Rule count: filter to PERF-RULE-namespaced rules (the ones this fixture generated),
     # so the meta excludes any unrelated rules in the environment.
     try:
-        rflt = _dv.urllib.parse.quote("startswith(asx_name,'PERF-RULE')")
-        rule_resp = get("asx_rules?$count=true&$top=1&$filter=" + rflt)
+        rflt = _dv.urllib.parse.quote("startswith(mlc_name,'PERF-RULE')")
+        rule_resp = get("mlc_rules?$count=true&$top=1&$filter=" + rflt)
         rule_count = rule_resp.get("@odata.count", "?") if rule_resp else "?"
     except Exception:
         rule_count = "?"

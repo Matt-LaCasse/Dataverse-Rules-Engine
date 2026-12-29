@@ -6,7 +6,7 @@ import { drainCleanups } from "./cleanups";
 import { eventually } from "./settle";
 
 // Server-layer proof: an OnForm rule authored with each FE action type fires the
-// correct action, with the correct payload, when evaluated via asx_RunRules(..., "OnForm").
+// correct action, with the correct payload, when evaluated via mlc_RunRules(..., "OnForm").
 // The browser-layer applier proof lives in client/e2e/formLibrary*.e2e.spec.ts.
 //
 // Fired-action payload (RunRulesResultSerializer.FiredActionDto): actionType (enum NAME),

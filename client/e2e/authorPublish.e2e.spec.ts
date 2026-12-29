@@ -13,7 +13,7 @@ test("author → publish → edit live draft → republish preserves the active 
     // ?view=rule, which the hub's own row-click navigation provides). See hubDeepLink.
     const settle = armReauthGuard(page);
     await page.goto(hubDeepLink(appId));
-    const frame = page.frameLocator("iframe[src*='asx_ruleeditor']");
+    const frame = page.frameLocator("iframe[src*='mlc_ruleeditor']");
     await expect(frame.getByRole("button", { name: "New rule" })).toBeVisible({ timeout: 60_000 });
     await settle(); // see armReauthGuard: never hand a stale-session modal to the flow
 
@@ -58,9 +58,9 @@ test("author → publish → edit live draft → republish preserves the active 
     await saveRule(frame);
     await expect(frame.getByTestId("lifecycle-status").getByText("Editing draft", { exact: true })).toBeVisible();
     expect((await published()).rule.name).toBe(firstName);
-    const firstHeader = await api.retrieveRecord("asx_rules", ruleId, "?$select=statuscode,asx_publishedversion");
+    const firstHeader = await api.retrieveRecord("mlc_rules", ruleId, "?$select=statuscode,mlc_publishedversion");
     expect(firstHeader.statuscode).toBe(753840000);
-    expect(firstHeader.asx_publishedversion).toBe(1);
+    expect(firstHeader.mlc_publishedversion).toBe(1);
 
     await headerMenu(frame, "View published");
     await expect(frame.getByText("Viewing live v1", { exact: true })).toBeVisible();
@@ -70,9 +70,9 @@ test("author → publish → edit live draft → republish preserves the active 
 
     await publishRule(frame);
     expect((await published()).rule.name).toBe(secondName);
-    const secondHeader = await api.retrieveRecord("asx_rules", ruleId, "?$select=statuscode,asx_publishedversion");
+    const secondHeader = await api.retrieveRecord("mlc_rules", ruleId, "?$select=statuscode,mlc_publishedversion");
     expect(secondHeader.statuscode).toBe(753840000);
-    expect(secondHeader.asx_publishedversion).toBe(2);
+    expect(secondHeader.mlc_publishedversion).toBe(2);
   } finally {
     await cleanup(); // delete the throwaway rule + children, even on failure
   }

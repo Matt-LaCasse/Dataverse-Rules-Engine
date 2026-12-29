@@ -21,8 +21,8 @@ describe("expression filters", () => {
     expect(parseExpressionFilters("[1]")).toBeNull();
   });
 
-  it("maps asx_expressionfilters on load", () => {
-    const raw = { asx_ruleconditionid: "c1", asx_expressionfilters: JSON.stringify({ f1: emptyGroup() }) };
+  it("maps mlc_expressionfilters on load", () => {
+    const raw = { mlc_ruleconditionid: "c1", mlc_expressionfilters: JSON.stringify({ f1: emptyGroup() }) };
     expect(Object.keys(mapConditionRecord(raw).expressionFilters ?? {})).toEqual(["f1"]);
   });
 });

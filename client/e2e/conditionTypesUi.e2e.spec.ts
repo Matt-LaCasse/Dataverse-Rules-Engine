@@ -24,15 +24,15 @@ test.describe.configure({ timeout: 180_000 });
 const conditionsOf = async (ruleId: string) => {
   const api = createDevApi();
   const groups = await api.retrieveMultipleRecords(
-    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=asx_conditiongroupid`,
+    ENTITY_SET.group, `?$filter=${LOOKUP.ruleOfGroup} eq ${ruleId}&$select=mlc_conditiongroupid`,
   );
   const out: Record<string, unknown>[] = [];
   for (const g of groups.entities) {
     const r = await api.retrieveMultipleRecords(
       ENTITY_SET.condition,
-      `?$filter=_asx_conditiongroup_value eq ${g.asx_conditiongroupid}` +
-      `&$select=asx_conditiontype,asx_comparisoncolumn,asx_comparisonvalue,` +
-      `asx_minexpectedrows,asx_maxexpectedrows,asx_conditionexpression,${LOOKUP.conditionTableConfig}`,
+      `?$filter=_mlc_conditiongroup_value eq ${g.mlc_conditiongroupid}` +
+      `&$select=mlc_conditiontype,mlc_comparisoncolumn,mlc_comparisonvalue,` +
+      `mlc_minexpectedrows,mlc_maxexpectedrows,mlc_conditionexpression,${LOOKUP.conditionTableConfig}`,
     );
     out.push(...(r.entities as Record<string, unknown>[]));
   }
@@ -77,9 +77,9 @@ test("RowCount authored in the UI: 'has at least 1' persists min=1/max=null", as
     await saveRule(frame);
 
     const [c] = await conditionsOf(rule.ruleId);
-    expect(c.asx_conditiontype).toBe(2); // RowCount
-    expect(c.asx_minexpectedrows).toBe(1);
-    expect(c.asx_maxexpectedrows ?? null).toBeNull();
+    expect(c.mlc_conditiontype).toBe(2); // RowCount
+    expect(c.mlc_minexpectedrows).toBe(1);
+    expect(c.mlc_maxexpectedrows ?? null).toBeNull();
     expect(c[LOOKUP.conditionTableConfig]).toBe(cfg.childId);
   } finally {
     await rule.cleanup();
@@ -120,9 +120,9 @@ test("RowCount 'has between' authored in the UI persists both bounds", async ({ 
     await saveRule(frame);
 
     const [c] = await conditionsOf(rule.ruleId);
-    expect(c.asx_conditiontype).toBe(2);
-    expect(c.asx_minexpectedrows).toBe(2);
-    expect(c.asx_maxexpectedrows).toBe(5);
+    expect(c.mlc_conditiontype).toBe(2);
+    expect(c.mlc_minexpectedrows).toBe(2);
+    expect(c.mlc_maxexpectedrows).toBe(5);
   } finally {
     await rule.cleanup();
     await cfg.cleanup();
@@ -152,9 +152,9 @@ test("RegexMatch authored in the UI persists the column and the pattern", async 
     await saveRule(frame);
 
     const [c] = await conditionsOf(rule.ruleId);
-    expect(c.asx_conditiontype).toBe(3); // RegexMatch
-    expect(c.asx_comparisoncolumn).toBe("sample_shippingpostalcode");
-    expect(c.asx_comparisonvalue).toBe(PATTERN);
+    expect(c.mlc_conditiontype).toBe(3); // RegexMatch
+    expect(c.mlc_comparisoncolumn).toBe("sample_shippingpostalcode");
+    expect(c.mlc_comparisonvalue).toBe(PATTERN);
   } finally {
     await rule.cleanup();
     await cfg.cleanup();
@@ -193,9 +193,9 @@ test("Expression authored in the UI: Insert aggregate builds a sum() token that 
     await saveRule(frame);
 
     const [c] = await conditionsOf(rule.ruleId);
-    expect(c.asx_conditiontype).toBe(4); // Expression
-    expect(String(c.asx_conditionexpression)).toMatch(/^sum\(node:[^)]+\.sample_lineamount\)$/);
-    expect(c.asx_comparisonvalue).toBe("100");
+    expect(c.mlc_conditiontype).toBe(4); // Expression
+    expect(String(c.mlc_conditionexpression)).toMatch(/^sum\(node:[^)]+\.sample_lineamount\)$/);
+    expect(c.mlc_comparisonvalue).toBe("100");
 
     // The authored shape must be publishable, not merely storable. A rule with no action is
     // rejected by the validator (STRUCT_NO_ACTIONS), so give it one: the point of the check is
@@ -251,8 +251,8 @@ test("RowCount 'has between' keeps both inputs while the minimum is typed up to 
     await saveRule(frame);
 
     const [c] = await conditionsOf(rule.ruleId);
-    expect(c.asx_minexpectedrows).toBe(2);
-    expect(c.asx_maxexpectedrows).toBe(5);
+    expect(c.mlc_minexpectedrows).toBe(2);
+    expect(c.mlc_maxexpectedrows).toBe(5);
   } finally {
     await rule.cleanup();
     await cfg.cleanup();

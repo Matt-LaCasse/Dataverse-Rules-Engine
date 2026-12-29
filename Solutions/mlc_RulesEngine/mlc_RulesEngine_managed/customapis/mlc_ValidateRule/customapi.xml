@@ -1,0 +1,18 @@
+<customapi uniquename="mlc_ValidateRule">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Validates a persisted mlc_rule and returns a structured report.">
+    <label description="Validates a persisted mlc_rule and returns a structured report." languagecode="1033" />
+  </description>
+  <displayname default="Validate Rule">
+    <label description="Validate Rule" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_ValidateRule</name>
+  <plugintypeid>
+    <plugintypeexportkey>bf90bcbf-22aa-5507-996f-3b9c5b4734d4</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

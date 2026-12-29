@@ -43,13 +43,13 @@ function Invoke-RestMethod {
     if ($Method -eq 'GET') {
         switch -Regex ($path) {
             '^pluginassemblies\?' { return @{ value = @(@{ pluginassemblyid = $fixtureId }) } }
-            "^plugintypes\?.*typename eq 'Ascentix\.RulesEngine\.Plugin\.([^']+)'" { return @{ value = @(@{ plugintypeid = (TypeId $Matches[1]) }) } }
+            "^plugintypes\?.*typename eq 'MLC\.RulesEngine\.Plugin\.([^']+)'" { return @{ value = @(@{ plugintypeid = (TypeId $Matches[1]) }) } }
             "^sdkmessages\?.*filter=name eq '([^']+)'" { return @{ value = @(@{ sdkmessageid = (MessageId $Matches[1]) }) } }
             "^sdkmessagefilters\?.*_sdkmessageid_value eq ([\w-]+) and primaryobjecttypecode eq '([^']+)'" {
                 return @{ value = @(@{ sdkmessagefilterid = (FilterId "$($Matches[1])/$($Matches[2])") }) }
             }
             '^sdkmessageprocessingsteps\?' {
-                if ($path -match "primaryobjecttypecode eq 'asx_rulerevision'") { return @{ value = @(if ($state.RevisionGuard) { @{ sdkmessageprocessingstepid = '22222222-2222-2222-2222-222222222222' } }) } }
+                if ($path -match "primaryobjecttypecode eq 'mlc_rulerevision'") { return @{ value = @(if ($state.RevisionGuard) { @{ sdkmessageprocessingstepid = '22222222-2222-2222-2222-222222222222' } }) } }
                 if ($path -match 'stage eq 10$') {
                     return @{ value = @(if ($state.DeleteGuardId) { @{ sdkmessageprocessingstepid = $state.DeleteGuardId } }) }
                 }
@@ -83,7 +83,7 @@ function Invoke-RestMethod {
     }
     if ($Method -in @('POST','PATCH') -and $path -match '^sdkmessageprocessingsteps(?:\([\w-]+\))?$') {
         $record = $Body | ConvertFrom-Json -AsHashtable
-        if ($record.name -match '^Ascentix revision (guard|cleanup): asx_rule Delete$') {
+        if ($record.name -match '^MLC revision (guard|cleanup): mlc_rule Delete$') {
             Assert ($record.mode -eq 0) 'Rule deletion cleanup must remain synchronous.'
             $state.DeleteStages[[int]$record.stage] = $true
         }
@@ -100,7 +100,7 @@ function Invoke-RestMethod {
         }
         if ($record['eventhandler_plugintype@odata.bind'] -eq "/plugintypes($(TypeId 'RuleRunUpdatePlugin'))") {
             Assert ($record.stage -eq 20 -and $record.mode -eq 0) 'Rule Run update step must be a synchronous pre-operation step.'
-            Assert ($record.name -eq 'Ascentix revision guard: asx_rulerun Update') 'Rule Run update step must be registered for asx_rulerun Update.'
+            Assert ($record.name -eq 'MLC revision guard: mlc_rulerun Update') 'Rule Run update step must be registered for mlc_rulerun Update.'
             if ($Method -eq 'POST') {
                 Assert (!$state.RunUpdateStepId) 'Only the missing Rule Run update step should be created.'
                 $state.RunUpdateStepId = [guid]::NewGuid().ToString()
@@ -112,7 +112,7 @@ function Invoke-RestMethod {
         }
         if ($record['eventhandler_plugintype@odata.bind'] -eq "/plugintypes($(TypeId 'RuleSchedulePlugin'))") {
             Assert ($record.stage -eq 20 -and $record.mode -eq 0) 'Rule Schedule step must be a synchronous pre-operation step.'
-            if ($record.name -eq 'Ascentix revision guard: asx_ruleschedule Create') {
+            if ($record.name -eq 'MLC revision guard: mlc_ruleschedule Create') {
                 if ($Method -eq 'POST') {
                     Assert (!$state.ScheduleCreateStepId) 'Only the missing Rule Schedule create step should be created.'
                     $state.ScheduleCreateStepId = [guid]::NewGuid().ToString()
@@ -122,7 +122,7 @@ function Invoke-RestMethod {
                 }
                 return
             }
-            if ($record.name -eq 'Ascentix revision guard: asx_ruleschedule Update') {
+            if ($record.name -eq 'MLC revision guard: mlc_ruleschedule Update') {
                 if ($Method -eq 'POST') {
                     Assert (!$state.ScheduleUpdateStepId) 'Only the missing Rule Schedule update step should be created.'
                     $state.ScheduleUpdateStepId = [guid]::NewGuid().ToString()
@@ -182,7 +182,7 @@ function Invoke-RestMethod {
             $key = "$path/$apiId/$($record.uniquename)"
             Assert (!$parameters.ContainsKey($key)) 'Duplicate parameter create on retry.'
             if ($path -eq 'customapirequestparameters') {
-                $expectOptional = $record.uniquename -in @('FailedRecordId', 'FailedMessage', 'IncludeDiagnostics', 'IncludeOutcomes', 'DraftRuleId', 'Retry', 'FailedItem', 'ValidateOnly', 'OverwriteTargetChanges', 'OwnerTeamId')
+                $expectOptional = $record.uniquename -in @('FailedRecordId', 'FailedMessage', 'IncludeDiagnostics', 'IncludeOutcomes', 'DraftRuleId', 'Retry', 'FailedItem', 'ValidateOnly', 'OverwriteTargetChanges', 'FailOnRefusal', 'OwnerTeamId')
                 Assert ($record.isoptional -eq $expectOptional) "Unexpected optionality for $($record.uniquename)."
             }
             $parameters[$key] = $record
@@ -199,9 +199,9 @@ function Register {
 
 foreach ($interrupt in @($false, $true)) {
     $apis.Clear()
-    $apis['asx_ValidateRule'] = @{ customapiid = $fixtureId; uniquename = 'asx_ValidateRule' }
-    $apis['asx_RunRules'] = @{ customapiid = '33333333-3333-3333-3333-333333333333'; uniquename = 'asx_RunRules' }
-    $apis['asx_RetiredAuthoringOperation'] = @{ customapiid = [guid]::NewGuid().ToString(); uniquename = 'asx_RetiredAuthoringOperation'
+    $apis['mlc_ValidateRule'] = @{ customapiid = $fixtureId; uniquename = 'mlc_ValidateRule' }
+    $apis['mlc_RunRules'] = @{ customapiid = '33333333-3333-3333-3333-333333333333'; uniquename = 'mlc_RunRules' }
+    $apis['mlc_RetiredAuthoringOperation'] = @{ customapiid = [guid]::NewGuid().ToString(); uniquename = 'mlc_RetiredAuthoringOperation'
         'PluginTypeId@odata.bind' = "/plugintypes($(TypeId 'RuleRevisionApi'))" }
     $parameters.Clear()
     $state.Creates = 0; $state.RevisionGuard = $true
@@ -220,43 +220,43 @@ foreach ($interrupt in @($false, $true)) {
         Assert ($apis.Count -eq 3 -and $parameters.Count -eq 0) 'Unexpected partial-deployment state.'
     }
     Register
-    Assert ($apis.Count -eq 14 -and $parameters.Count -eq 55) 'Expected twelve new APIs and fifty-five parameters/properties.'
-    Assert ($state.Creates -eq 71) 'Expected exactly seventy-one successful creates.'
+    Assert ($apis.Count -eq 14 -and $parameters.Count -eq 56) 'Expected twelve new APIs and fifty-six parameters/properties.'
+    Assert ($state.Creates -eq 72) 'Expected exactly seventy-two successful creates.'
     foreach ($spec in @(
-        @('asx_ReadPublishedRule', 'RuleId', 10), @('asx_ReadPublishedRule', 'Definition', 10),
-        @('asx_RestoreRuleDraft', 'RuleId', 10),
-        @('asx_OpenRuleDraft', 'RuleId', 10), @('asx_OpenRuleDraft', 'DraftId', 10), @('asx_CopyRule', 'RuleId', 10), @('asx_CopyRule', 'NewRuleId', 10), @('asx_DeleteRule', 'RuleId', 10), @('asx_ValidateRule', 'DraftHash', 10), @('asx_RunRules', 'ChangeSet', 10), @('asx_RunRules', 'Outcomes', 10),
-        @('asx_ExportRule', 'RuleId', 10), @('asx_ExportRule', 'Entry', 10)
+        @('mlc_ReadPublishedRule', 'RuleId', 10), @('mlc_ReadPublishedRule', 'Definition', 10),
+        @('mlc_RestoreRuleDraft', 'RuleId', 10),
+        @('mlc_OpenRuleDraft', 'RuleId', 10), @('mlc_OpenRuleDraft', 'DraftId', 10), @('mlc_CopyRule', 'RuleId', 10), @('mlc_CopyRule', 'NewRuleId', 10), @('mlc_DeleteRule', 'RuleId', 10), @('mlc_ValidateRule', 'DraftHash', 10), @('mlc_RunRules', 'ChangeSet', 10), @('mlc_RunRules', 'Outcomes', 10),
+        @('mlc_ExportRule', 'RuleId', 10), @('mlc_ExportRule', 'Entry', 10)
     )) {
         $binding = "/customapis($($apis[$spec[0]].customapiid))"
         $match = @($parameters.Values | Where-Object { $_.uniquename -eq $spec[1] -and $_['CustomAPIId@odata.bind'] -eq $binding })
         Assert ($match.Count -eq 1 -and $match[0].type -eq $spec[2]) "Incorrect contract for $($spec[0]).$($spec[1])."
     }
-    foreach ($apiName in @('asx_ApplyRules', 'asx_ProcessRunPage', 'asx_StartDueSchedules')) {
-        Assert ($apis[$apiName].executeprivilegename -eq 'prvCreateasx_RuleRun' -and $apis[$apiName].bindingtype -eq 0 -and $apis[$apiName].isfunction -eq $false) "Incorrect contract for $apiName."
+    foreach ($apiName in @('mlc_ApplyRules', 'mlc_ProcessRunPage', 'mlc_StartDueSchedules')) {
+        Assert ($apis[$apiName].executeprivilegename -eq 'prvCreatemlc_RuleRun' -and $apis[$apiName].bindingtype -eq 0 -and $apis[$apiName].isfunction -eq $false) "Incorrect contract for $apiName."
     }
-    Assert ($apis['asx_ExportRule'].executeprivilegename -eq 'prvReadasx_rule' -and $apis['asx_ExportRule']['PluginTypeId@odata.bind'] -eq "/plugintypes($(TypeId 'RuleTransportApi'))" -and $apis['asx_ExportRule'].bindingtype -eq 0 -and $apis['asx_ExportRule'].isfunction -eq $false) 'Incorrect contract for asx_ExportRule.'
-    Assert ($apis['asx_ImportRule'].executeprivilegename -eq 'prvWriteasx_rule' -and $apis['asx_ImportRule']['PluginTypeId@odata.bind'] -eq "/plugintypes($(TypeId 'RuleTransportApi'))" -and $apis['asx_ImportRule'].bindingtype -eq 0 -and $apis['asx_ImportRule'].isfunction -eq $false) 'Incorrect contract for asx_ImportRule.'
-    Assert ($apis['asx_ArchiveRule'].executeprivilegename -eq 'prvWriteasx_rule' -and $apis['asx_ArchiveRule']['PluginTypeId@odata.bind'] -eq "/plugintypes($(TypeId 'RuleTransportApi'))" -and $apis['asx_ArchiveRule'].bindingtype -eq 0 -and $apis['asx_ArchiveRule'].isfunction -eq $false) 'Incorrect contract for asx_ArchiveRule.'
-    Assert ($apis['asx_ApplyDataUpdates'].executeprivilegename -eq 'prvReadasx_rule' -and $apis['asx_ApplyDataUpdates'].bindingtype -eq 0 -and $apis['asx_ApplyDataUpdates'].isfunction -eq $false) 'Incorrect contract for asx_ApplyDataUpdates.'
+    Assert ($apis['mlc_ExportRule'].executeprivilegename -eq 'prvReadmlc_rule' -and $apis['mlc_ExportRule']['PluginTypeId@odata.bind'] -eq "/plugintypes($(TypeId 'RuleTransportApi'))" -and $apis['mlc_ExportRule'].bindingtype -eq 0 -and $apis['mlc_ExportRule'].isfunction -eq $false) 'Incorrect contract for mlc_ExportRule.'
+    Assert ($apis['mlc_ImportRule'].executeprivilegename -eq 'prvWritemlc_rule' -and $apis['mlc_ImportRule']['PluginTypeId@odata.bind'] -eq "/plugintypes($(TypeId 'RuleTransportApi'))" -and $apis['mlc_ImportRule'].bindingtype -eq 0 -and $apis['mlc_ImportRule'].isfunction -eq $false) 'Incorrect contract for mlc_ImportRule.'
+    Assert ($apis['mlc_ArchiveRule'].executeprivilegename -eq 'prvWritemlc_rule' -and $apis['mlc_ArchiveRule']['PluginTypeId@odata.bind'] -eq "/plugintypes($(TypeId 'RuleTransportApi'))" -and $apis['mlc_ArchiveRule'].bindingtype -eq 0 -and $apis['mlc_ArchiveRule'].isfunction -eq $false) 'Incorrect contract for mlc_ArchiveRule.'
+    Assert ($apis['mlc_ApplyDataUpdates'].executeprivilegename -eq 'prvReadmlc_rule' -and $apis['mlc_ApplyDataUpdates'].bindingtype -eq 0 -and $apis['mlc_ApplyDataUpdates'].isfunction -eq $false) 'Incorrect contract for mlc_ApplyDataUpdates.'
     # (Api, Parameter, Type, IsOutput, IsOptional) — IsOptional is ignored for outputs.
     foreach ($spec in @(
-        @('asx_RunRules', 'IncludeOutcomes', 0, $false, $true), @('asx_RunRules', 'DraftRuleId', 12, $false, $true),
-        @('asx_ApplyRules', 'RuleId', 12, $false, $false), @('asx_ApplyRules', 'RecordId', 12, $false, $false),
-        @('asx_ApplyRules', 'IsValid', 0, $true, $false), @('asx_ApplyRules', 'Results', 10, $true, $false), @('asx_ApplyRules', 'WriteCount', 7, $true, $false),
-        @('asx_ApplyRules', 'IncludeDiagnostics', 0, $false, $true), @('asx_ApplyRules', 'Diagnostics', 10, $true, $false),
-        @('asx_ProcessRunPage', 'RunId', 12, $false, $false), @('asx_ProcessRunPage', 'FailedRecordId', 12, $false, $true), @('asx_ProcessRunPage', 'FailedMessage', 10, $false, $true),
-        @('asx_ProcessRunPage', 'Done', 0, $true, $false), @('asx_ProcessRunPage', 'Status', 7, $true, $false), @('asx_ProcessRunPage', 'Evaluated', 7, $true, $false),
-        @('asx_ProcessRunPage', 'Changed', 7, $true, $false), @('asx_ProcessRunPage', 'Blocked', 7, $true, $false), @('asx_ProcessRunPage', 'Failed', 7, $true, $false), @('asx_ProcessRunPage', 'Skipped', 7, $true, $false),
-        @('asx_ProcessRunPage', 'IncludeDiagnostics', 0, $false, $true), @('asx_ProcessRunPage', 'Diagnostics', 10, $true, $false),
-        @('asx_StartDueSchedules', 'RunIds', 10, $true, $false), @('asx_StartDueSchedules', 'ScheduledCount', 7, $true, $false),
-        @('asx_StartDueSchedules', 'IncludeDiagnostics', 0, $false, $true), @('asx_StartDueSchedules', 'Diagnostics', 10, $true, $false),
-        @('asx_ApplyDataUpdates', 'Mode', 10, $false, $false), @('asx_ApplyDataUpdates', 'Retry', 7, $false, $true), @('asx_ApplyDataUpdates', 'FailedItem', 10, $false, $true),
-        @('asx_ApplyDataUpdates', 'FailedMessage', 10, $false, $true), @('asx_ApplyDataUpdates', 'Required', 7, $true, $false), @('asx_ApplyDataUpdates', 'Pending', 10, $true, $false),
-        @('asx_ApplyDataUpdates', 'Latest', 10, $true, $false), @('asx_ApplyDataUpdates', 'CanApply', 0, $true, $false), @('asx_ApplyDataUpdates', 'Done', 0, $true, $false),
-        @('asx_ImportRule', 'Entry', 10, $false, $false), @('asx_ImportRule', 'SourceEnvironment', 10, $false, $false), @('asx_ImportRule', 'ValidateOnly', 0, $false, $true),
-        @('asx_ImportRule', 'OverwriteTargetChanges', 0, $false, $true), @('asx_ImportRule', 'OwnerTeamId', 10, $false, $true), @('asx_ImportRule', 'Result', 10, $true, $false),
-        @('asx_ArchiveRule', 'RuleId', 10, $false, $false), @('asx_ArchiveRule', 'Result', 10, $true, $false)
+        @('mlc_RunRules', 'IncludeOutcomes', 0, $false, $true), @('mlc_RunRules', 'DraftRuleId', 12, $false, $true),
+        @('mlc_ApplyRules', 'RuleId', 12, $false, $false), @('mlc_ApplyRules', 'RecordId', 12, $false, $false),
+        @('mlc_ApplyRules', 'IsValid', 0, $true, $false), @('mlc_ApplyRules', 'Results', 10, $true, $false), @('mlc_ApplyRules', 'WriteCount', 7, $true, $false),
+        @('mlc_ApplyRules', 'IncludeDiagnostics', 0, $false, $true), @('mlc_ApplyRules', 'Diagnostics', 10, $true, $false),
+        @('mlc_ProcessRunPage', 'RunId', 12, $false, $false), @('mlc_ProcessRunPage', 'FailedRecordId', 12, $false, $true), @('mlc_ProcessRunPage', 'FailedMessage', 10, $false, $true),
+        @('mlc_ProcessRunPage', 'Done', 0, $true, $false), @('mlc_ProcessRunPage', 'Status', 7, $true, $false), @('mlc_ProcessRunPage', 'Evaluated', 7, $true, $false),
+        @('mlc_ProcessRunPage', 'Changed', 7, $true, $false), @('mlc_ProcessRunPage', 'Blocked', 7, $true, $false), @('mlc_ProcessRunPage', 'Failed', 7, $true, $false), @('mlc_ProcessRunPage', 'Skipped', 7, $true, $false),
+        @('mlc_ProcessRunPage', 'IncludeDiagnostics', 0, $false, $true), @('mlc_ProcessRunPage', 'Diagnostics', 10, $true, $false),
+        @('mlc_StartDueSchedules', 'RunIds', 10, $true, $false), @('mlc_StartDueSchedules', 'ScheduledCount', 7, $true, $false),
+        @('mlc_StartDueSchedules', 'IncludeDiagnostics', 0, $false, $true), @('mlc_StartDueSchedules', 'Diagnostics', 10, $true, $false),
+        @('mlc_ApplyDataUpdates', 'Mode', 10, $false, $false), @('mlc_ApplyDataUpdates', 'Retry', 7, $false, $true), @('mlc_ApplyDataUpdates', 'FailedItem', 10, $false, $true),
+        @('mlc_ApplyDataUpdates', 'FailedMessage', 10, $false, $true), @('mlc_ApplyDataUpdates', 'Required', 7, $true, $false), @('mlc_ApplyDataUpdates', 'Pending', 10, $true, $false),
+        @('mlc_ApplyDataUpdates', 'Latest', 10, $true, $false), @('mlc_ApplyDataUpdates', 'CanApply', 0, $true, $false), @('mlc_ApplyDataUpdates', 'Done', 0, $true, $false),
+        @('mlc_ImportRule', 'Entry', 10, $false, $false), @('mlc_ImportRule', 'SourceEnvironment', 10, $false, $false), @('mlc_ImportRule', 'ValidateOnly', 0, $false, $true),
+        @('mlc_ImportRule', 'OverwriteTargetChanges', 0, $false, $true), @('mlc_ImportRule', 'FailOnRefusal', 0, $false, $true), @('mlc_ImportRule', 'OwnerTeamId', 10, $false, $true), @('mlc_ImportRule', 'Result', 10, $true, $false),
+        @('mlc_ArchiveRule', 'RuleId', 10, $false, $false), @('mlc_ArchiveRule', 'Result', 10, $true, $false)
     )) {
         $binding = "/customapis($($apis[$spec[0]].customapiid))"
         $match = @($parameters.Values | Where-Object { $_.uniquename -eq $spec[1] -and $_['CustomAPIId@odata.bind'] -eq $binding })
@@ -268,16 +268,16 @@ foreach ($interrupt in @($false, $true)) {
     Assert (($null -ne $state.ScheduleCreateStepId)) 'Expected the Rule Schedule creation step to be registered.'
     Assert (($null -ne $state.ScheduleUpdateStepId)) 'Expected the Rule Schedule update step to be registered.'
     # The Fires when tables carry the revision guard like every other rule-owned table.
-    foreach ($table in @('asx_actionconditiongroup', 'asx_actionconditiontest')) {
+    foreach ($table in @('mlc_actionconditiongroup', 'mlc_actionconditiontest')) {
         foreach ($message in @('Create', 'Update', 'Delete')) {
-            $step = $state.GuardSteps["Ascentix revision guard: $table $message/20"]
+            $step = $state.GuardSteps["MLC revision guard: $table $message/20"]
             Assert ($null -ne $step -and $step.Rank -eq 1 -and $step.Mode -eq 0) "Expected a synchronous rank-1 PreOperation revision guard on $table $message."
             Assert ($step.Message -eq "/sdkmessages($(MessageId $message))" -and $step.Filter -eq "/sdkmessagefilters($(FilterId "$(MessageId $message)/$table"))") "The $table $message guard must be bound to that message on $table."
         }
     }
     # Simulate upgrading the old restore contract. A same-named input on another
     # API must survive, and rerunning registration must not recreate the old input.
-    $restoreVersionKey = "customapirequestparameters/$($apis['asx_RestoreRuleDraft'].customapiid)/ExpectedVersion"
+    $restoreVersionKey = "customapirequestparameters/$($apis['mlc_RestoreRuleDraft'].customapiid)/ExpectedVersion"
     $otherVersionKey = "customapirequestparameters/$fixtureId/ExpectedVersion"
     $parameters[$restoreVersionKey] = @{ uniquename = 'ExpectedVersion'; customapirequestparameterid = [guid]::NewGuid().ToString() }
     $parameters[$otherVersionKey] = @{ uniquename = 'ExpectedVersion'; customapirequestparameterid = [guid]::NewGuid().ToString() }
@@ -286,12 +286,12 @@ foreach ($interrupt in @($false, $true)) {
     Assert ($parameters.ContainsKey($otherVersionKey)) 'Registration removed another API parameter.'
     $parameters.Remove($otherVersionKey)
     Register
-    Assert ($parameters.Count -eq 55 -and $state.Creates -eq 71) 'Completed deployment retry changed the API contract.'
+    Assert ($parameters.Count -eq 56 -and $state.Creates -eq 72) 'Completed deployment retry changed the API contract.'
     Assert ($state.GuardCreates -eq 1 -and $state.DeleteStages.Count -eq 3 -and $state.DeleteStages.ContainsKey(10) -and $state.DeleteStages.ContainsKey(20) -and $state.DeleteStages.ContainsKey(40)) 'Expected capture in PreValidation and transactional cleanup in PreOperation/PostOperation.'
     Assert (!$state.RevisionGuard) 'Revision-table plugin vetoes must be removed.'
-    Assert ($apis['asx_OpenRuleDraft'].executeprivilegename -eq 'prvWriteasx_rule') 'Opening a draft requires the platform Write privilege.'
-    Assert ($apis['asx_RestoreRuleDraft'].executeprivilegename -eq 'prvWriteasx_rule') 'Restoring a draft requires the platform Write privilege.'
-    Assert ($apis['asx_DeleteRule'].executeprivilegename -eq 'prvDeleteasx_rule') 'Delete API must require the table Delete privilege.'
+    Assert ($apis['mlc_OpenRuleDraft'].executeprivilegename -eq 'prvWritemlc_rule') 'Opening a draft requires the platform Write privilege.'
+    Assert ($apis['mlc_RestoreRuleDraft'].executeprivilegename -eq 'prvWritemlc_rule') 'Restoring a draft requires the platform Write privilege.'
+    Assert ($apis['mlc_DeleteRule'].executeprivilegename -eq 'prvDeletemlc_rule') 'Delete API must require the table Delete privilege.'
     Write-Host "PASS: API registration and idempotent retry (interrupted=$interrupt)."
 }
 
@@ -329,7 +329,7 @@ foreach ($interrupt in @($false, $true)) {
             switch -Regex ($path) {
                 "^EntityDefinitions\(LogicalName='([^']+)'\)/Attributes\?\`$select=LogicalName&\`$top=1$" {
                     Assert ($tables.ContainsKey($Matches[1])) 'Waited for a table that was never created.'
-                    return @{ value = @(@{ LogicalName = 'asx_name' }) }
+                    return @{ value = @(@{ LogicalName = 'mlc_name' }) }
                 }
                 "^EntityDefinitions\?.*LogicalName eq '([^']+)'" {
                     return @{ value = @(if ($tables.ContainsKey($Matches[1])) { $tables[$Matches[1]] }) }
@@ -391,7 +391,7 @@ foreach ($interrupt in @($false, $true)) {
                 '^PublishXml$' { $schemaState.PublishBodies.Add($record.ParameterXml); return }
                 '^environmentvariabledefinitions$' {
                     Assert (!$environmentVariables.ContainsKey($record.schemaname)) 'Duplicate environment variable definition.'
-                    Assert ($Headers['MSCRM.SolutionUniqueName'] -eq 'AscentixRulesEngine') 'An environment variable definition must be created in the solution.'
+                    Assert ($Headers['MSCRM.SolutionUniqueName'] -eq 'mlc_RulesEngine') 'An environment variable definition must be created in the solution.'
                     $record.environmentvariabledefinitionid = [guid]::NewGuid().ToString()
                     $environmentVariables[$record.schemaname] = $record
                     $schemaState.Writes++
@@ -404,9 +404,9 @@ foreach ($interrupt in @($false, $true)) {
                     return
                 }
                 '^InsertOptionValue$' {
-                    Assert ($record.OptionSetName -eq 'asx_actiontype' -and $record.Value -eq 8 -and $record.SolutionUniqueName -eq 'AscentixRulesEngine') 'Unexpected option insert.'
-                    Assert ($optionSets['asx_actiontype'].Value -ne 8) 'Duplicate option insert.'
-                    $optionSets['asx_actiontype'] = @{ Value = 8; Label = ($record.Label.LocalizedLabels | Where-Object { $_.LanguageCode -eq 1033 }).Label }
+                    Assert ($record.OptionSetName -eq 'mlc_actiontype' -and $record.Value -eq 8 -and $record.SolutionUniqueName -eq 'mlc_RulesEngine') 'Unexpected option insert.'
+                    Assert ($optionSets['mlc_actiontype'].Value -ne 8) 'Duplicate option insert.'
+                    $optionSets['mlc_actiontype'] = @{ Value = 8; Label = ($record.Label.LocalizedLabels | Where-Object { $_.LanguageCode -eq 1033 }).Label }
                     $schemaState.Writes++
                     return
                 }
@@ -416,7 +416,7 @@ foreach ($interrupt in @($false, $true)) {
             $id = $Matches[1]
             $table = @($tables.Values | Where-Object { $_.MetadataId -eq $id })
             Assert ($table.Count -eq 1) 'Unknown table definition update.'
-            Assert ($Headers['MSCRM.SolutionUniqueName'] -eq 'AscentixRulesEngine') 'A table update must name the solution.'
+            Assert ($Headers['MSCRM.SolutionUniqueName'] -eq 'mlc_RulesEngine') 'A table update must name the solution.'
             Assert ($record['@odata.type'] -eq 'Microsoft.Dynamics.CRM.EntityMetadata' -and !$record.ContainsKey('@odata.context')) 'A table update must send a clean EntityMetadata body.'
             Assert ($record.MetadataId -eq $id -and $record.SchemaName -eq $table[0].SchemaName -and $record.OwnershipType -eq $table[0].OwnershipType) 'A table update must carry the full existing definition.'
             $table[0].EntitySetName = $record.EntitySetName
@@ -439,7 +439,7 @@ foreach ($interrupt in @($false, $true)) {
             $entity = $after.fetch.entity
             $rowFilters = @($entity.SelectNodes("filter[not(@isquickfindfields='1' or @isquickfindfields='true')]"))
             Assert ($rowFilters.Count -eq 1 -and $rowFilters[0].type -eq 'and') 'Expected a single AND row-selection filter.'
-            $field = if ($entity.name -eq 'asx_rule') { 'asx_draftof' } else { 'asx_isprivate' }
+            $field = if ($entity.name -eq 'mlc_rule') { 'mlc_draftof' } else { 'mlc_isprivate' }
             Assert ($null -ne $rowFilters[0].SelectSingleNode("condition[@attribute='$field']")) 'Exclusion must apply to every row, outside any OR or search filter.'
             $searchPath = "/fetch/entity/filter[@isquickfindfields='1']"
             foreach ($property in @('layoutxml', 'returnedtypecode', 'querytype', 'isquickfindquery')) {
@@ -463,19 +463,19 @@ foreach ($interrupt in @($false, $true)) {
     }
     foreach ($interrupt in @($false, $true)) {
         $views.Clear(); $viewContexts.Clear(); $fields.Clear(); $tables.Clear(); $relationships.Clear(); $environmentVariables.Clear()
-        $optionSets.Clear(); $optionSets['asx_triggers'] = @{ Value = 3; Label = 'Manual' }
-        $optionSets['asx_actiontype'] = @{ Value = 7; Label = 'Delete Record' }
+        $optionSets.Clear(); $optionSets['mlc_triggers'] = @{ Value = 3; Label = 'Manual' }
+        $optionSets['mlc_actiontype'] = @{ Value = 7; Label = 'Delete Record' }
         $schemaState.Writes = 0; $schemaState.FailViewOnce = $interrupt; $schemaState.TableUpdates = 0
         $schemaState.Hidden.Clear(); $schemaState.HiddenReads = 0; $schemaState.HideForever = $false
-        foreach ($table in @('asx_rule', 'asx_tableconfig')) {
-            $folder = Join-Path $PSScriptRoot "../../Solutions/AscentixRulesEngine/AscentixRulesEngine_unmanaged/Entities/$table/SavedQueries"
+        foreach ($table in @('mlc_rule', 'mlc_tableconfig')) {
+            $folder = Join-Path $PSScriptRoot "../../Solutions/mlc_RulesEngine/mlc_RulesEngine_unmanaged/Entities/$table/SavedQueries"
             foreach ($file in Get-ChildItem -LiteralPath $folder -Filter '*.xml') {
                 [xml]$source = Get-Content -LiteralPath $file.FullName -Raw
                 $id = ([string]$source.savedqueries.savedquery.savedqueryid).Trim('{}')
                 # The mirror is exported from an environment that already has the authoring filter;
                 # strip it so every shipped view starts as a fresh install sees it and is patched.
                 [xml]$shipped = $source.savedqueries.savedquery.fetchxml.fetch.OuterXml
-                foreach ($condition in @($shipped.SelectNodes("//condition[@attribute='asx_draftof' or @attribute='asx_isprivate']"))) {
+                foreach ($condition in @($shipped.SelectNodes("//condition[@attribute='mlc_draftof' or @attribute='mlc_isprivate']"))) {
                     $parent = $condition.ParentNode; $parent.RemoveChild($condition) | Out-Null
                     if (!$parent.HasChildNodes) { $parent.ParentNode.RemoveChild($parent) | Out-Null }
                 }
@@ -486,9 +486,9 @@ foreach ($interrupt in @($false, $true)) {
             }
         }
         # Exercise OR and multiple ordinary filters as well as the actual shipped Quick Find views.
-        $ordinaryIds = @($views.Keys | Where-Object { $views[$_] -notmatch 'isquickfindfields' -and $views[$_] -match 'name="asx_rule"' } | Sort-Object)
-        $views[$ordinaryIds[0]] = '<fetch><entity name="asx_rule"><filter type="or"><condition attribute="statecode" operator="eq" value="0" /><condition attribute="asx_name" operator="eq" value="Example" /></filter></entity></fetch>'
-        $views[$ordinaryIds[1]] = '<fetch><entity name="asx_rule"><filter type="and"><condition attribute="statecode" operator="eq" value="0" /></filter><filter type="or"><condition attribute="asx_name" operator="eq" value="A" /><condition attribute="asx_name" operator="eq" value="B" /></filter></entity></fetch>'
+        $ordinaryIds = @($views.Keys | Where-Object { $views[$_] -notmatch 'isquickfindfields' -and $views[$_] -match 'name="mlc_rule"' } | Sort-Object)
+        $views[$ordinaryIds[0]] = '<fetch><entity name="mlc_rule"><filter type="or"><condition attribute="statecode" operator="eq" value="0" /><condition attribute="mlc_name" operator="eq" value="Example" /></filter></entity></fetch>'
+        $views[$ordinaryIds[1]] = '<fetch><entity name="mlc_rule"><filter type="and"><condition attribute="statecode" operator="eq" value="0" /></filter><filter type="or"><condition attribute="mlc_name" operator="eq" value="A" /><condition attribute="mlc_name" operator="eq" value="B" /></filter></entity></fetch>'
         if ($interrupt) {
             $interrupted = $false
             try { & $DeploymentScript -Phase Schema -EnvUrl 'https://registration.invalid' -AccessToken 'mock' }
@@ -501,90 +501,90 @@ foreach ($interrupt in @($false, $true)) {
         Assert ($schemaState.HiddenReads -eq 18)"Expected the script to wait out two not-yet-visible reads per created table (saw $($schemaState.HiddenReads))."
         Assert ($schemaState.PublishBodies.Count -eq 2) 'Expected two PublishXml requests.'
         foreach ($body in $schemaState.PublishBodies) {
-            foreach ($entity in @('asx_actionconditiongroup', 'asx_actionconditiontest')) {
+            foreach ($entity in @('mlc_actionconditiongroup', 'mlc_actionconditiontest')) {
                 Assert ($body.Contains("<entity>$entity</entity>")) "PublishXml must publish $entity."
             }
         }
-        Assert ($null -ne $fields['asx_nodefiltergroup/asx_ruleaction']) 'Expected the Rows filter action lookup.'
-        $rowFilterRelation = @($relationships.Values | Where-Object { $_.ReferencingEntity -eq 'asx_nodefiltergroup' -and $_.ReferencingAttribute -eq 'asx_ruleaction' })
-        Assert ($rowFilterRelation.Count -eq 1 -and $rowFilterRelation[0].SchemaName -eq 'asx_ruleaction_nodefiltergroup' -and $rowFilterRelation[0].ReferencedEntity -eq 'asx_ruleaction') 'Rows filter relationship must be asx_ruleaction_nodefiltergroup.'
+        Assert ($null -ne $fields['mlc_nodefiltergroup/mlc_ruleaction']) 'Expected the Rows filter action lookup.'
+        $rowFilterRelation = @($relationships.Values | Where-Object { $_.ReferencingEntity -eq 'mlc_nodefiltergroup' -and $_.ReferencingAttribute -eq 'mlc_ruleaction' })
+        Assert ($rowFilterRelation.Count -eq 1 -and $rowFilterRelation[0].SchemaName -eq 'mlc_ruleaction_nodefiltergroup' -and $rowFilterRelation[0].ReferencedEntity -eq 'mlc_ruleaction') 'Rows filter relationship must be mlc_ruleaction_nodefiltergroup.'
         Assert ($rowFilterRelation[0].CascadeConfiguration.Delete -eq 'Cascade') 'Deleting an action must delete its Rows filter.'
-        Assert ($optionSets['asx_actiontype'].Value -eq 8 -and $optionSets['asx_actiontype'].Label -eq 'Deactivate Record') 'Expected action type 8 Deactivate Record appended.'
-        Assert ($fields['asx_rulecondition/asx_expressionfilters'].MaxLength -eq 100000) 'Expected the Calculation expression filters column.'
-        Assert ($fields['asx_rule/asx_evaluationtimezone'].MaxLength -eq 100) 'Expected the rule evaluation time zone column.'
-        Assert ($null -ne $fields['asx_ruleaction/asx_applytoprevious']) 'Expected the apply-to-previous action column.'
-        Assert ($tables['asx_rulerun'].OwnershipType -eq 'UserOwned') 'Rule Run must be a user-owned table.'
-        Assert ($fields['asx_rulerun/asx_bookmark'].MaxLength -eq 100000) 'Expected the Rule Run bookmark to hold a page of handled record ids.'
-        $onDemandOptions = $fields['asx_rule/asx_ondemandscope'].OptionSet.Options
+        Assert ($optionSets['mlc_actiontype'].Value -eq 8 -and $optionSets['mlc_actiontype'].Label -eq 'Deactivate Record') 'Expected action type 8 Deactivate Record appended.'
+        Assert ($fields['mlc_rulecondition/mlc_expressionfilters'].MaxLength -eq 100000) 'Expected the Calculation expression filters column.'
+        Assert ($fields['mlc_rule/mlc_evaluationtimezone'].MaxLength -eq 100) 'Expected the rule evaluation time zone column.'
+        Assert ($null -ne $fields['mlc_ruleaction/mlc_applytoprevious']) 'Expected the apply-to-previous action column.'
+        Assert ($tables['mlc_rulerun'].OwnershipType -eq 'UserOwned') 'Rule Run must be a user-owned table.'
+        Assert ($fields['mlc_rulerun/mlc_bookmark'].MaxLength -eq 100000) 'Expected the Rule Run bookmark to hold a page of handled record ids.'
+        $onDemandOptions = $fields['mlc_rule/mlc_ondemandscope'].OptionSet.Options
         Assert ((($onDemandOptions | Where-Object { $_.Value -eq 1 }).Label.LocalizedLabels[0].Label) -eq "A record it's given") 'Incorrect label for Runs for option 1.'
         Assert ((($onDemandOptions | Where-Object { $_.Value -eq 2 }).Label.LocalizedLabels[0].Label) -eq 'All records that pass its execution conditions') 'Incorrect label for Runs for option 2.'
-        Assert ($optionSets['asx_triggers'].Label -eq 'On demand') 'Expected trigger option 3 relabeled to On demand.'
-        Assert ($tables['asx_ruleschedule'].OwnershipType -eq 'OrganizationOwned') 'Rule Schedule must be an organization-owned table.'
-        Assert ($tables['asx_schedulerstatus'].OwnershipType -eq 'OrganizationOwned') 'Scheduler Status must be an organization-owned table.'
-        Assert ($tables['asx_schedulerstatus'].EntitySetName -ceq 'asx_schedulerstatuses') 'Scheduler Status must use the asx_schedulerstatuses entity set.'
-        Assert ($tables['asx_ruleschedule'].EntitySetName -ceq 'asx_ruleschedules') 'Rule Schedule must keep the default entity set name.'
-        Assert ($tables['asx_rulerun'].EntitySetName -ceq 'asx_ruleruns') 'Rule Run must keep the default entity set name.'
-        Assert ($tables['asx_dataupdate'].OwnershipType -eq 'OrganizationOwned') 'Data Update must be an organization-owned table.'
-        Assert ($tables['asx_dataupdate'].EntitySetName -ceq 'asx_dataupdates') 'Data Update must keep the default entity set name.'
-        foreach ($name in @('asx_cursor', 'asx_failures')) {
-            Assert ($fields["asx_dataupdate/$name"]['@odata.type'] -eq 'Microsoft.Dynamics.CRM.MemoAttributeMetadata' -and $fields["asx_dataupdate/$name"].MaxLength -eq 100000) "Incorrect Data Update column $name."
+        Assert ($optionSets['mlc_triggers'].Label -eq 'On demand') 'Expected trigger option 3 relabeled to On demand.'
+        Assert ($tables['mlc_ruleschedule'].OwnershipType -eq 'OrganizationOwned') 'Rule Schedule must be an organization-owned table.'
+        Assert ($tables['mlc_schedulerstatus'].OwnershipType -eq 'OrganizationOwned') 'Scheduler Status must be an organization-owned table.'
+        Assert ($tables['mlc_schedulerstatus'].EntitySetName -ceq 'mlc_schedulerstatuses') 'Scheduler Status must use the mlc_schedulerstatuses entity set.'
+        Assert ($tables['mlc_ruleschedule'].EntitySetName -ceq 'mlc_ruleschedules') 'Rule Schedule must keep the default entity set name.'
+        Assert ($tables['mlc_rulerun'].EntitySetName -ceq 'mlc_ruleruns') 'Rule Run must keep the default entity set name.'
+        Assert ($tables['mlc_dataupdate'].OwnershipType -eq 'OrganizationOwned') 'Data Update must be an organization-owned table.'
+        Assert ($tables['mlc_dataupdate'].EntitySetName -ceq 'mlc_dataupdates') 'Data Update must keep the default entity set name.'
+        foreach ($name in @('mlc_cursor', 'mlc_failures')) {
+            Assert ($fields["mlc_dataupdate/$name"]['@odata.type'] -eq 'Microsoft.Dynamics.CRM.MemoAttributeMetadata' -and $fields["mlc_dataupdate/$name"].MaxLength -eq 100000) "Incorrect Data Update column $name."
         }
         Assert ($schemaState.TableUpdates -eq 0) 'Newly created tables need no set-name update.'
-        $daysOfWeek = $fields['asx_ruleschedule/asx_daysofweek']
+        $daysOfWeek = $fields['mlc_ruleschedule/mlc_daysofweek']
         Assert ($daysOfWeek['@odata.type'] -eq 'Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata') 'Days of week must be a multi-select picklist.'
         $dayValues = @($daysOfWeek.OptionSet.Options | ForEach-Object { $_.Value } | Sort-Object)
         Assert (($dayValues -join ',') -eq '0,1,2,3,4,5,6') 'Days of week must offer values 0 through 6.'
         Assert ((($daysOfWeek.OptionSet.Options | Where-Object { $_.Value -eq 0 }).Label.LocalizedLabels[0].Label) -eq 'Sunday') 'Incorrect label for day 0.'
         Assert ((($daysOfWeek.OptionSet.Options | Where-Object { $_.Value -eq 6 }).Label.LocalizedLabels[0].Label) -eq 'Saturday') 'Incorrect label for day 6.'
-        Assert ($fields['asx_ruleschedule/asx_nextrunon'].DateTimeBehavior.Value -eq 'TimeZoneIndependent') 'Next run on must be time-zone independent.'
-        $patternOptions = $fields['asx_ruleschedule/asx_pattern'].OptionSet.Options
+        Assert ($fields['mlc_ruleschedule/mlc_nextrunon'].DateTimeBehavior.Value -eq 'TimeZoneIndependent') 'Next run on must be time-zone independent.'
+        $patternOptions = $fields['mlc_ruleschedule/mlc_pattern'].OptionSet.Options
         Assert ((($patternOptions | Where-Object { $_.Value -eq 1 }).Label.LocalizedLabels[0].Label) -eq 'Every N minutes') 'Incorrect label for pattern 1.'
         Assert ((($patternOptions | Where-Object { $_.Value -eq 2 }).Label.LocalizedLabels[0].Label) -eq 'Every N hours') 'Incorrect label for pattern 2.'
         Assert ((($patternOptions | Where-Object { $_.Value -eq 3 }).Label.LocalizedLabels[0].Label) -eq 'Daily') 'Incorrect label for pattern 3.'
         Assert ((($patternOptions | Where-Object { $_.Value -eq 4 }).Label.LocalizedLabels[0].Label) -eq 'Weekly') 'Incorrect label for pattern 4.'
         Assert ((($patternOptions | Where-Object { $_.Value -eq 5 }).Label.LocalizedLabels[0].Label) -eq 'Monthly') 'Incorrect label for pattern 5.'
-        Assert ($tables['asx_rulediagnostic'].OwnershipType -eq 'OrganizationOwned') 'Rule Diagnostic must be an organization-owned table.'
-        Assert ($tables['asx_rulediagnostic'].EntitySetName -ceq 'asx_rulediagnostics') 'Rule Diagnostic must keep the default entity set name.'
+        Assert ($tables['mlc_rulediagnostic'].OwnershipType -eq 'OrganizationOwned') 'Rule Diagnostic must be an organization-owned table.'
+        Assert ($tables['mlc_rulediagnostic'].EntitySetName -ceq 'mlc_rulediagnostics') 'Rule Diagnostic must keep the default entity set name.'
         # (field, attribute type, max length)
-        foreach ($spec in @(@('asx_tablelogicalname', 'String', 100), @('asx_recordid', 'String', 36), @('asx_messagename', 'String', 100),
-            @('asx_correlationid', 'String', 36), @('asx_diagnostics', 'Memo', 1048576))) {
-            $field = $fields["asx_rulediagnostic/$($spec[0])"]
+        foreach ($spec in @(@('mlc_tablelogicalname', 'String', 100), @('mlc_recordid', 'String', 36), @('mlc_messagename', 'String', 100),
+            @('mlc_correlationid', 'String', 36), @('mlc_diagnostics', 'Memo', 1048576))) {
+            $field = $fields["mlc_rulediagnostic/$($spec[0])"]
             Assert ($null -ne $field -and $field['@odata.type'] -eq "Microsoft.Dynamics.CRM.$($spec[1])AttributeMetadata" -and $field.MaxLength -eq $spec[2]) "Incorrect Rule Diagnostic column $($spec[0])."
         }
-        Assert ($environmentVariables.Count -eq 2) 'Expected exactly two environment variable definitions (asx_CaptureDiagnostics, asx_BulkWrites).'
-        $capture = $environmentVariables['asx_CaptureDiagnostics']
-        Assert ($null -ne $capture -and $capture.type -eq 100000002 -and $capture.defaultvalue -eq 'no') 'asx_CaptureDiagnostics must be a Boolean (100000002) defaulting to no.'
-        Assert (![string]::IsNullOrWhiteSpace($capture.displayname)) 'asx_CaptureDiagnostics needs a display name.'
-        $bulk = $environmentVariables['asx_BulkWrites']
-        Assert ($null -ne $bulk -and $bulk.type -eq 100000002 -and $bulk.defaultvalue -eq 'no') 'asx_BulkWrites must be a Boolean (100000002) defaulting to no.'
+        Assert ($environmentVariables.Count -eq 2) 'Expected exactly two environment variable definitions (mlc_CaptureDiagnostics, mlc_BulkWrites).'
+        $capture = $environmentVariables['mlc_CaptureDiagnostics']
+        Assert ($null -ne $capture -and $capture.type -eq 100000002 -and $capture.defaultvalue -eq 'no') 'mlc_CaptureDiagnostics must be a Boolean (100000002) defaulting to no.'
+        Assert (![string]::IsNullOrWhiteSpace($capture.displayname)) 'mlc_CaptureDiagnostics needs a display name.'
+        $bulk = $environmentVariables['mlc_BulkWrites']
+        Assert ($null -ne $bulk -and $bulk.type -eq 100000002 -and $bulk.defaultvalue -eq 'no') 'mlc_BulkWrites must be a Boolean (100000002) defaulting to no.'
         # 54 before the diagnostics table, + 1 table (its primary name rides in the table body)
         # + 5 columns + 2 environment variable definitions (no value rows), + 11 for the data update
         # (1 table, 9 attributes, 1 lookup relationship), + 10 for the action condition tables
         # (2 tables, 4 attributes, 4 lookup relationships). Rule sets are authored in Dataverse, not here.
         Assert ($schemaState.Writes -eq (83 + $views.Count)) 'Unexpected metadata write count.'
-        Assert (!$tables.ContainsKey('asx_ruleset') -and !$fields.ContainsKey('asx_rule/asx_ruleset')) 'The Schema phase must not provision rule sets.'
+        Assert (!$tables.ContainsKey('mlc_ruleset') -and !$fields.ContainsKey('mlc_rule/mlc_ruleset')) 'The Schema phase must not provision rule sets.'
         $writes = $schemaState.Writes
         & $DeploymentScript -Phase Schema -EnvUrl 'https://registration.invalid' -AccessToken 'mock'
         Assert ($schemaState.Writes -eq $writes) 'Schema retry changed already configured metadata.'
-        Assert ($tables['asx_actionconditiongroup'].OwnershipType -eq 'UserOwned' -and $tables['asx_actionconditiontest'].OwnershipType -eq 'UserOwned') 'The action condition tables must be user-owned.'
-        foreach ($spec in @(@('asx_actionconditiongroup', 'asx_ruleaction', 'asx_ruleaction_actionconditiongroup', 'Cascade'),
-                @('asx_actionconditiongroup', 'asx_actionconditiongroup', 'asx_actionconditiongroup_actionconditiongroup', 'RemoveLink'),
-                @('asx_actionconditiontest', 'asx_actionconditiongroup', 'asx_actionconditiongroup_actionconditiontest', 'Cascade'),
-                @('asx_actionconditiontest', 'asx_conditiongroup', 'asx_conditiongroup_actionconditiontest', 'RemoveLink'))) {
+        Assert ($tables['mlc_actionconditiongroup'].OwnershipType -eq 'UserOwned' -and $tables['mlc_actionconditiontest'].OwnershipType -eq 'UserOwned') 'The action condition tables must be user-owned.'
+        foreach ($spec in @(@('mlc_actionconditiongroup', 'mlc_ruleaction', 'mlc_ruleaction_actionconditiongroup', 'Cascade'),
+                @('mlc_actionconditiongroup', 'mlc_actionconditiongroup', 'mlc_actionconditiongroup_actionconditiongroup', 'RemoveLink'),
+                @('mlc_actionconditiontest', 'mlc_actionconditiongroup', 'mlc_actionconditiongroup_actionconditiontest', 'Cascade'),
+                @('mlc_actionconditiontest', 'mlc_conditiongroup', 'mlc_conditiongroup_actionconditiontest', 'RemoveLink'))) {
             $relation = @($relationships.Values | Where-Object { $_.ReferencingEntity -eq $spec[0] -and $_.ReferencedEntity -eq $spec[1] -and $_.SchemaName -eq $spec[2] })
             Assert ($relation.Count -eq 1 -and $relation[0].CascadeConfiguration.Delete -eq $spec[3]) "Incorrect action condition relationship $($spec[2])."
         }
-        Assert ($optionSets['asx_triggers'].Label -eq 'On demand') 'A re-run must not relabel an already-updated option.'
+        Assert ($optionSets['mlc_triggers'].Label -eq 'On demand') 'A re-run must not relabel an already-updated option.'
         # Upgrade the previous restrictive lifecycle relationships without changing
         # publisher ownership or any non-delete cascade setting.
         foreach ($relation in $relationships.Values) { $relation.CascadeConfiguration.Delete = 'Restrict' }
         & $DeploymentScript -Phase Schema -EnvUrl 'https://registration.invalid' -AccessToken 'mock'
         Assert ($schemaState.Writes -eq $writes + 13) 'Expected exactly thirteen relationship upgrades.'
         foreach ($relation in $relationships.Values) {
-            $expected = if ($relation.ReferencingAttribute -eq 'asx_publisher') { 'Restrict' }
-                elseif ($relation.ReferencingAttribute -eq 'asx_rule' -and $relation.ReferencingEntity -in @('asx_rulerun', 'asx_ruleschedule')) { 'Cascade' }
-                elseif ($relation.ReferencingAttribute -eq 'asx_ruleaction' -and $relation.ReferencingEntity -in @('asx_nodefiltergroup', 'asx_actionconditiongroup')) { 'Cascade' }
-                elseif ($relation.ReferencingAttribute -eq 'asx_actionconditiongroup' -and $relation.ReferencingEntity -eq 'asx_actionconditiontest') { 'Cascade' }
+            $expected = if ($relation.ReferencingAttribute -eq 'mlc_publisher') { 'Restrict' }
+                elseif ($relation.ReferencingAttribute -eq 'mlc_rule' -and $relation.ReferencingEntity -in @('mlc_rulerun', 'mlc_ruleschedule')) { 'Cascade' }
+                elseif ($relation.ReferencingAttribute -eq 'mlc_ruleaction' -and $relation.ReferencingEntity -in @('mlc_nodefiltergroup', 'mlc_actionconditiongroup')) { 'Cascade' }
+                elseif ($relation.ReferencingAttribute -eq 'mlc_actionconditiongroup' -and $relation.ReferencingEntity -eq 'mlc_actionconditiontest') { 'Cascade' }
                 else { 'RemoveLink' }
             Assert ($relation.CascadeConfiguration.Delete -eq $expected) 'Incorrect native delete relationship behavior.'
             Assert ($relation.CascadeConfiguration.Assign -eq 'NoCascade') 'Unrelated cascade setting changed.'
@@ -593,22 +593,22 @@ foreach ($interrupt in @($false, $true)) {
         Assert ($schemaState.Writes -eq $writes + 13) 'Relationship upgrade is not idempotent.'
         # An environment provisioned before the set name was fixed converges: exactly one table
         # update, only for Scheduler Status, then nothing on a re-run.
-        $tables['asx_schedulerstatus'].EntitySetName = 'asx_schedulerstatuss'
+        $tables['mlc_schedulerstatus'].EntitySetName = 'mlc_schedulerstatuss'
         & $DeploymentScript -Phase Schema -EnvUrl 'https://registration.invalid' -AccessToken 'mock'
         Assert ($schemaState.Writes -eq $writes + 14 -and $schemaState.TableUpdates -eq 1) 'Expected exactly one table update for the mismatched set name.'
-        Assert ($tables['asx_schedulerstatus'].EntitySetName -ceq 'asx_schedulerstatuses') 'The mismatched Scheduler Status set name was not reconciled.'
+        Assert ($tables['mlc_schedulerstatus'].EntitySetName -ceq 'mlc_schedulerstatuses') 'The mismatched Scheduler Status set name was not reconciled.'
         & $DeploymentScript -Phase Schema -EnvUrl 'https://registration.invalid' -AccessToken 'mock'
         Assert ($schemaState.Writes -eq $writes + 14 -and $schemaState.TableUpdates -eq 1) 'Set-name reconciliation is not idempotent.'
         # The plural is "Scheduler Statuses", not the appended-s "Scheduler Statuss" that earlier
         # environments were created with; one table update repairs it, then nothing on a re-run.
-        $plural = { @($tables['asx_schedulerstatus'].DisplayCollectionName.LocalizedLabels)[0].Label }
+        $plural = { @($tables['mlc_schedulerstatus'].DisplayCollectionName.LocalizedLabels)[0].Label }
         Assert ((& $plural) -ceq 'Scheduler Statuses') "A new Scheduler Status table must be created as Scheduler Statuses, got $(& $plural)."
-        Assert (@($tables['asx_ruleschedule'].DisplayCollectionName.LocalizedLabels)[0].Label -ceq 'Rule Schedules') 'Other tables keep the appended-s plural.'
-        $tables['asx_schedulerstatus'].DisplayCollectionName = @{ LocalizedLabels = @(@{ Label = 'Scheduler Statuss'; LanguageCode = 1033 }) }
+        Assert (@($tables['mlc_ruleschedule'].DisplayCollectionName.LocalizedLabels)[0].Label -ceq 'Rule Schedules') 'Other tables keep the appended-s plural.'
+        $tables['mlc_schedulerstatus'].DisplayCollectionName = @{ LocalizedLabels = @(@{ Label = 'Scheduler Statuss'; LanguageCode = 1033 }) }
         & $DeploymentScript -Phase Schema -EnvUrl 'https://registration.invalid' -AccessToken 'mock'
         Assert ($schemaState.Writes -eq $writes + 15 -and $schemaState.TableUpdates -eq 2) 'Expected exactly one table update for the misspelled plural.'
         Assert ((& $plural) -ceq 'Scheduler Statuses') "The Scheduler Status plural was not repaired, got $(& $plural)."
-        Assert ($tables['asx_schedulerstatus'].EntitySetName -ceq 'asx_schedulerstatuses') 'Repairing the plural must keep the set name.'
+        Assert ($tables['mlc_schedulerstatus'].EntitySetName -ceq 'mlc_schedulerstatuses') 'Repairing the plural must keep the set name.'
         & $DeploymentScript -Phase Schema -EnvUrl 'https://registration.invalid' -AccessToken 'mock'
         Assert ($schemaState.Writes -eq $writes + 15 -and $schemaState.TableUpdates -eq 2) 'Plural repair is not idempotent.'
         Write-Host "PASS: schema and shipped views, filter preservation, idempotent retry (interrupted=$interrupt)."
@@ -618,7 +618,7 @@ foreach ($interrupt in @($false, $true)) {
     $schemaState.Hidden.Clear(); $schemaState.HiddenReads = 0; $schemaState.HideForever = $true
     $timedOut = $null
     try { & $DeploymentScript -Phase Schema -EnvUrl 'https://registration.invalid' -AccessToken 'mock' } catch { $timedOut = $_.Exception.Message }
-    Assert ($timedOut -match '^Table asx_rulerevision was created but is still not visible after 120 seconds') "Expected the not-visible timeout, got: $timedOut"
+    Assert ($timedOut -match '^Table mlc_rulerevision was created but is still not visible after 120 seconds') "Expected the not-visible timeout, got: $timedOut"
     Assert ($schemaState.HiddenReads -gt 2 -and $fields.Count -eq 0) 'The wait must poll repeatedly and add no column to a table it cannot see.'
     Write-Host 'PASS: schema waits for a newly created table to become visible, and times out when it never does.'
 }

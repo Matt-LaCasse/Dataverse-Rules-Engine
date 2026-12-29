@@ -10,17 +10,17 @@ slug: running-rules-on-demand
 An **On demand** rule (*Triggers & Channels*) runs when someone runs it, not on a save. Unlike
 **Preview on a record**, a run is **enforced**: a fired **Block** stops that record, and the other
 fired writes are applied. This page covers **Apply to records**, the **Runs** dialog and the **Rule
-Run** record behind them. Scripts and flows can call the same `asx_ApplyRules` and
-`asx_ProcessRunPage` Custom APIs (*Custom APIs*).
+Run** record behind them. Scripts and flows can call the same `mlc_ApplyRules` and
+`mlc_ProcessRunPage` Custom APIs (*Custom APIs*).
 
 ## Runs for
 
-**Runs for** (`asx_ondemandscope`) is on the rule settings' **On demand** card, shown once **On
+**Runs for** (`mlc_ondemandscope`) is on the rule settings' **On demand** card, shown once **On
 demand** is ticked. It decides which records the rule can run against:
 
 | Runs for | Runs against |
 |---|---|
-| **Records it's given** (default) | Up to 250 records you choose (`asx_ApplyRules`: the one record it's called for). |
+| **Records it's given** (default) | Up to 250 records you choose (`mlc_ApplyRules`: the one record it's called for). |
 | **All records that match "Only if"** | The whole table, a page at a time, applying the rule to each record that passes its **Only if** conditions. |
 
 With **All records**, the **Only if** conditions aren't applied in the Dataverse query yet, so every
@@ -83,8 +83,8 @@ rules, for example with a small role on top:
 
 | Table | Privileges |
 |---|---|
-| **Rule Run** (`asx_rulerun`) | **Create** (needed to start, resume or call `asx_ApplyRules`), **Read** (the Runs dialog), **Append**, **Write** at user level or wider (Stop) |
-| **Rule** (`asx_rule`) | **Append To** |
+| **Rule Run** (`mlc_rulerun`) | **Create** (needed to start, resume or call `mlc_ApplyRules`), **Read** (the Runs dialog), **Append**, **Write** at user level or wider (Stop) |
+| **Rule** (`mlc_rule`) | **Append To** |
 
 The rule's **Evaluation Context** decides whose access the run uses. A **User**-context rule acts as
 the person who started or resumed the run, so it only reaches records they can read: an **All

@@ -4,11 +4,11 @@ Run from repo root:
     python scripts/perf/reset-data.py
 
 Deletes (in order):
-  1. asx_rule records named PERF-RULE-* (cascade removes groups/conditions/actions)
+  1. mlc_rule records named PERF-RULE-* (cascade removes groups/conditions/actions)
   2. Data rows from the 8 perf tables (followup, then children, then roots, then lookups)
      where perf_name startswith 'PERF'
-  3. asx_rulediagnostic rows of the perf tables (asx_tablelogicalname startswith 'perf_'): the
-     diagnostics S2/S3 saves write while run-scenario.py has asx_CaptureDiagnostics on. Last, so
+  3. mlc_rulediagnostic rows of the perf tables (mlc_tablelogicalname startswith 'perf_'): the
+     diagnostics S2/S3 saves write while run-scenario.py has mlc_CaptureDiagnostics on. Last, so
      rows written while the data was being deleted go too.
 
 First of all it forgets the data run-scenario.py kept for reuse (datastate.py), so an interrupted reset
@@ -30,24 +30,24 @@ from _dv import get  # noqa: E402
 
 
 def delete_rules():
-    """Delete PERF-RULE- asx_rule records in paged batches (rules first -- see critical note)."""
-    flt = _dv.urllib.parse.quote("startswith(asx_name,'PERF-RULE')")
+    """Delete PERF-RULE- mlc_rule records in paged batches (rules first -- see critical note)."""
+    flt = _dv.urllib.parse.quote("startswith(mlc_name,'PERF-RULE')")
     total = 0
     while True:
-        rules = get(f"asx_rules?$select=asx_ruleid&$filter={flt}&$top=200")["value"]
+        rules = get(f"mlc_rules?$select=mlc_ruleid&$filter={flt}&$top=200")["value"]
         if not rules:
             break
         for r in rules:
-            _delete_rule(r["asx_ruleid"])
+            _delete_rule(r["mlc_ruleid"])
         total += len(rules)
-    print(f"[delete] asx_rules (PERF-RULE-*): {total} record(s)")
+    print(f"[delete] mlc_rules (PERF-RULE-*): {total} record(s)")
 
 
 def _delete_rule(rule_id):
     """Deleting a published rule also deletes its working draft, so a draft listed on the same page
     can be gone before its own DELETE (any rule opened in the Rule Builder, or by the outcome
     migration, has one). A rule that no longer exists counts as deleted; any other failure stops."""
-    path = f"asx_rules({rule_id})"
+    path = f"mlc_rules({rule_id})"
     try:
         _dv.request("DELETE", path, solution=True, timeout=None)
     except _dv.DataverseError as e:
@@ -137,7 +137,7 @@ def main():
 
     # Step 3: the perf tables' diagnostics rows (harness artefacts; no lookups, so any order would do).
     print("\n[3/3] Deleting perf diagnostics rows...")
-    delete_data_table("asx_rulediagnostics", "asx_rulediagnosticid", "asx_tablelogicalname", prefix="perf_")
+    delete_data_table("mlc_rulediagnostics", "mlc_rulediagnosticid", "mlc_tablelogicalname", prefix="perf_")
 
     print("\nDONE. Fixture is clean -- schema and tableconfig tree intact.")
 

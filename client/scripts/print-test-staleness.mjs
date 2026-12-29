@@ -22,7 +22,7 @@ console.log(`  L3 (Playwright):    ${fmt(data.l3)}`);
 
 for (const [layer, days] of [["L2", age(data.l2)], ["L3", age(data.l3)]]) {
   if (days > 2) {
-    // Azure DevOps warning annotation; visible in the run summary without failing the build.
-    console.log(`##vso[task.logissue type=warning]${layer} has not been green in ${days === Infinity ? "any recorded run" : days + " days"}`);
+    // GitHub Actions warning annotation, visible in the run summary without failing the build.
+    console.log(`::warning::${layer} has not been green in ${days === Infinity ? "any recorded run" : days + " days"}`);
   }
 }

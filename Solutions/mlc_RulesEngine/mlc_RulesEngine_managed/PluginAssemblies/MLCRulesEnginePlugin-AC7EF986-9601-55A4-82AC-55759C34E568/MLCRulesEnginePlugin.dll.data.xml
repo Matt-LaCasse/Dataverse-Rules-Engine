@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<PluginAssembly FullName="MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginAssemblyId="ac7ef986-9601-55a4-82ac-55759c34e568" CustomizationLevel="1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsolationMode>2</IsolationMode>
+  <SourceType>0</SourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <FileName>/PluginAssemblies/MLCRulesEnginePlugin-AC7EF986-9601-55A4-82AC-55759C34E568/MLCRulesEnginePlugin.dll</FileName>
+  <PluginTypes>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.ApplyDataUpdatesApi, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="11ebbc3c-b133-52b9-9c65-a701da3b221d" Name="MLC.RulesEngine.Plugin.ApplyDataUpdatesApi">
+      <FriendlyName>ApplyDataUpdatesApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.ApplyRulesApi, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="671646bc-ba8b-5c38-88f6-8ab6984c2206" Name="MLC.RulesEngine.Plugin.ApplyRulesApi">
+      <FriendlyName>ApplyRulesApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.ProcessRunPageApi, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="967b300b-99d5-54bc-bb0c-1e517fd78263" Name="MLC.RulesEngine.Plugin.ProcessRunPageApi">
+      <FriendlyName>ProcessRunPageApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.ReadRulesApi, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="2e238664-7adc-50af-b36f-ca0f28b17908" Name="MLC.RulesEngine.Plugin.ReadRulesApi">
+      <FriendlyName>3683931a-41bf-54e7-ac07-f42120352ad7</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.RulePublishPlugin, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="b4b6ce44-1d3f-53c0-88fe-0abfb05b1202" Name="MLC.RulesEngine.Plugin.RulePublishPlugin">
+      <FriendlyName>b2b5bdcb-626c-5126-bcfb-33635e02be68</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.RuleRegistrationPlugin, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="99c8a7b0-25cb-5a05-9995-313ff4517c38" Name="MLC.RulesEngine.Plugin.RuleRegistrationPlugin">
+      <FriendlyName>c345c410-c2fc-5017-a2b4-9ff8e970cc8c</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.RuleRevisionApi, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="77297bfa-b3f2-5938-a464-58795538a2e6" Name="MLC.RulesEngine.Plugin.RuleRevisionApi">
+      <FriendlyName>RuleRevisionApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.RuleRevisionGuardPlugin, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="2f2552fe-7565-5f22-bcea-c8ccb88dfef5" Name="MLC.RulesEngine.Plugin.RuleRevisionGuardPlugin">
+      <FriendlyName>RuleRevisionGuardPlugin</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.RuleRunPlugin, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="88829328-4c4c-53ca-a11a-87352f54a0f6" Name="MLC.RulesEngine.Plugin.RuleRunPlugin">
+      <FriendlyName>RuleRunPlugin</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.RuleRunUpdatePlugin, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="8f3b1044-b45d-5dc4-9500-8d5238515773" Name="MLC.RulesEngine.Plugin.RuleRunUpdatePlugin">
+      <FriendlyName>RuleRunUpdatePlugin</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.RuleSchedulePlugin, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="6406095e-7c10-5a8e-a38b-3ed993d7d04e" Name="MLC.RulesEngine.Plugin.RuleSchedulePlugin">
+      <FriendlyName>RuleSchedulePlugin</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.RulesEnginePlugin, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="c9b0be7d-aa71-5809-bb92-cf28833c514a" Name="MLC.RulesEngine.Plugin.RulesEnginePlugin">
+      <FriendlyName>b10dadb2-3de4-58d6-b3f4-211906572faf</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.RuleTransportApi, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="39f5791c-cba2-5d1a-bfc0-491f67fc1168" Name="MLC.RulesEngine.Plugin.RuleTransportApi">
+      <FriendlyName>RuleTransportApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.RunRulesApi, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="d60056c1-947a-5cd4-92de-a593313d469d" Name="MLC.RulesEngine.Plugin.RunRulesApi">
+      <FriendlyName>12d98cd2-c5f1-530d-a971-81dc9374d160</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.StartDueSchedulesApi, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="c7eb8eee-6a6a-5d8a-be30-04f560910f83" Name="MLC.RulesEngine.Plugin.StartDueSchedulesApi">
+      <FriendlyName>StartDueSchedulesApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.SyncStepsApi, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="777f7f19-6cf6-59c0-8fec-491d73a64151" Name="MLC.RulesEngine.Plugin.SyncStepsApi">
+      <FriendlyName>22fcf6ba-7fd9-5981-8505-a5b19a725db5</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="MLC.RulesEngine.Plugin.ValidateRuleApi, MLC.RulesEngine.Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="bf90bcbf-22aa-5507-996f-3b9c5b4734d4" Name="MLC.RulesEngine.Plugin.ValidateRuleApi">
+      <FriendlyName>24fe3317-61c8-59f5-87df-93d70b73b90f</FriendlyName>
+    </PluginType>
+  </PluginTypes>
+</PluginAssembly>

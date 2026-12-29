@@ -1,0 +1,182 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{71c8b097-8756-58d0-b18e-a5cf8227101c}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{08361781-f835-5287-a5be-f024ef325727}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{90f90a0d-5ddc-58b5-97a1-a65c93401dd3}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{1f1fcdaa-fb87-5f8f-b1ed-1fe57e8b0a0f}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mlc_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{ec339b11-6e44-5174-9ac3-92c1f0f8b2d6}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{0f036216-a4d9-55a4-b6b3-9ed81554b55d}">
+                  <labels>
+                    <label description="Relationships" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{c98f6a61-d973-50c9-ba52-c1b2896f7d1d}">
+                        <labels>
+                          <label description="Condition Group" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_conditiongroup" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_conditiongroup" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{cd5036c8-b04c-5dea-ab64-b623b410fb02}">
+                        <labels>
+                          <label description="Parent Filter Group" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_parentfiltergroup" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_parentfiltergroup" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1e74732c-f936-5291-9a52-7f1a595d28e6}">
+                        <labels>
+                          <label description="Table Config Node" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_tableconfignode" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mlc_tableconfignode" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{5a7d47fb-983e-550a-b3ec-5c8dd2d95f64}">
+                  <labels>
+                    <label description="Details" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{511d44a2-7b2b-5c78-9371-8bc8c10b3f5c}">
+                        <labels>
+                          <label description="Logical Operator" languagecode="1033" />
+                        </labels>
+                        <control id="mlc_logicaloperator" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="mlc_logicaloperator" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{851EABAA-EF2F-51DC-A7F8-7F636FD43E2F}" name="nfg_general">
+                  <labels>
+                    <label description="Node Filter Group" languagecode="1033" />
+                  </labels>
+                  <rows />
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+        <tab name="children" id="{4A2082EB-D9B5-59E8-AB84-D89140CC41BA}" IsUserDefined="1" locklevel="0" showlabel="true" expanded="true">
+          <labels>
+            <label description="Children" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="true" showbar="false" IsUserDefined="0" id="{5D84A7F9-4910-58C5-9FA0-87B158538CF1}" name="nfg_children">
+                  <labels>
+                    <label description="Children" languagecode="1033" />
+                  </labels>
+                  <rows />
+                </section>
+                <section showlabel="true" showbar="true" IsUserDefined="0" id="{EAB5166A-08B7-5B19-BB2E-438BBA0C4C04}">
+                  <labels>
+                    <label description="Criteria" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{9FA4A0C3-325B-57F5-9A98-68833B88B097}" showlabel="true" rowspan="6" colspan="1" auto="false">
+                        <labels>
+                          <label description="Criteria" languagecode="1033" />
+                        </labels>
+                        <control id="NodeFilterGroupCriteriaGrid" classid="{E7A81278-8635-4d9e-8D4D-59480B391C5B}">
+                          <parameters>
+                            <ViewId>{D80E6CBE-DB5B-58D7-8832-D3847CA36E7B}</ViewId>
+                            <IsUserView>false</IsUserView>
+                            <RelationshipName>mlc_nodefiltergroup_criterion</RelationshipName>
+                            <TargetEntityType>mlc_nodefiltercriterion</TargetEntityType>
+                            <AutoExpand>Fixed</AutoExpand>
+                            <RecordsPerPage>5</RecordsPerPage>
+                            <EnableQuickFind>false</EnableQuickFind>
+                            <EnableJumpBar>false</EnableJumpBar>
+                            <EnableViewPicker>false</EnableViewPicker>
+                            <ViewIds>{D80E6CBE-DB5B-58D7-8832-D3847CA36E7B}</ViewIds>
+                            <ChartGridMode>Grid</ChartGridMode>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section showlabel="true" showbar="true" IsUserDefined="0" id="{E5D226E0-736A-5227-B9B1-AC3661816695}">
+                  <labels>
+                    <label description="Sub-groups" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{F0D7A593-DB28-5665-8445-CF959EC1CA8E}" showlabel="true" rowspan="6" colspan="1" auto="false">
+                        <labels>
+                          <label description="Sub-groups" languagecode="1033" />
+                        </labels>
+                        <control id="NodeFilterGroupSubgroupsGrid" classid="{E7A81278-8635-4d9e-8D4D-59480B391C5B}">
+                          <parameters>
+                            <ViewId>{967FA95D-13DE-5894-BB41-F0B060999E9D}</ViewId>
+                            <IsUserView>false</IsUserView>
+                            <RelationshipName>mlc_nodefiltergroup_nodefiltergroup</RelationshipName>
+                            <TargetEntityType>mlc_nodefiltergroup</TargetEntityType>
+                            <AutoExpand>Fixed</AutoExpand>
+                            <RecordsPerPage>5</RecordsPerPage>
+                            <EnableQuickFind>false</EnableQuickFind>
+                            <EnableJumpBar>false</EnableJumpBar>
+                            <EnableViewPicker>false</EnableViewPicker>
+                            <ViewIds>{967FA95D-13DE-5894-BB41-F0B060999E9D}</ViewIds>
+                            <ChartGridMode>Grid</ChartGridMode>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

@@ -8,7 +8,7 @@ function metaWithTables() {
   const svc = fakeMetadata({});
   svc.tables = async () => [
     tableMeta({ logicalName: "account", displayName: "Account", isCustom: false }),
-    tableMeta({ logicalName: "asx_rule", displayName: "Rule", isCustom: true }),
+    tableMeta({ logicalName: "mlc_rule", displayName: "Rule", isCustom: true }),
   ];
   return svc;
 }
@@ -52,7 +52,7 @@ describe("NewRuleDialog", () => {
 
   it("asks for the table first; Data model appears with matching models, most-used preselected", async () => {
     const configs = [cfg({ id: "a", name: "Less used", usedByCount: 1 }), cfg({ id: "b", name: "Most used", usedByCount: 5 }),
-      cfg({ id: "c", name: "Other table", rootTableLogicalName: "asx_rule" })];
+      cfg({ id: "c", name: "Other table", rootTableLogicalName: "mlc_rule" })];
     renderWithMeta(<NewRuleDialog open configs={configs} onCancel={vi.fn()} onCreate={vi.fn()} />, metaWithTables());
     await screen.findByText("New rule");
     expect(screen.queryByRole("radiogroup", { name: "Data model" })).toBeNull();
@@ -76,7 +76,7 @@ describe("NewRuleDialog", () => {
 
   it("starts a new model named after the table, made unique", async () => {
     const onCreate = vi.fn();
-    renderWithMeta(<NewRuleDialog open configs={[cfg({ name: "Account", rootTableLogicalName: "asx_rule" })]}
+    renderWithMeta(<NewRuleDialog open configs={[cfg({ name: "Account", rootTableLogicalName: "mlc_rule" })]}
       onCancel={vi.fn()} onCreate={onCreate} />, metaWithTables());
     await screen.findByText("New rule");
     fireEvent.change(screen.getByRole("textbox", { name: /^Name/ }), { target: { value: "R" } });

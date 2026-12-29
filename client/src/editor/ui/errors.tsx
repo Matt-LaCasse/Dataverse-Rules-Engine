@@ -83,7 +83,7 @@ export class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: unknown, info: React.ErrorInfo) {
-    console.error(`[asx_ruleeditor] ${this.props.area} crashed:`, formatError(error), info.componentStack);
+    console.error(`[mlc_ruleeditor] ${this.props.area} crashed:`, formatError(error), info.componentStack);
   }
 
   render() {
@@ -104,7 +104,7 @@ export class ErrorBoundary extends React.Component<
  * boot never managed to render anything, shows the panel instead of a blank page. */
 export function installLastResortRejectionHandler(host: HTMLElement, renderPanel: (error: unknown) => void) {
   window.addEventListener("unhandledrejection", (event) => {
-    console.error("[asx_ruleeditor] unhandled rejection:", formatError(event.reason), event.reason);
+    console.error("[mlc_ruleeditor] unhandled rejection:", formatError(event.reason), event.reason);
     if (host.childElementCount === 0) renderPanel(event.reason);
   });
 }

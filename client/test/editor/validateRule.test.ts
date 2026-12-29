@@ -21,19 +21,19 @@ function makeXrm(fetchImpl: typeof fetch): any {
 }
 
 /**
- * Build a mock fetch that responds to POST asx_ValidateRule with the given API payload,
- * and to PATCH asx_rules(<id>) with 204 No Content.
+ * Build a mock fetch that responds to POST mlc_ValidateRule with the given API payload,
+ * and to PATCH mlc_rules(<id>) with 204 No Content.
  */
 function makeFetch(validateResponse: { IsValid: boolean; Issues: string }): typeof fetch {
   return vi.fn(async (url: string | URL | Request, opts?: RequestInit) => {
     const urlStr = String(url);
-    if (urlStr.includes("asx_ValidateRule") && opts?.method === "POST") {
+    if (urlStr.includes("mlc_ValidateRule") && opts?.method === "POST") {
       return new Response(JSON.stringify(validateResponse), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });
     }
-    if (urlStr.includes("asx_rules(") && opts?.method === "PATCH") {
+    if (urlStr.includes("mlc_rules(") && opts?.method === "PATCH") {
       return new Response(null, { status: 204 });
     }
     throw new Error(`Unexpected fetch: ${opts?.method ?? "GET"} ${urlStr}`);
@@ -93,7 +93,7 @@ describe("validateRule — port method", () => {
     expect(result.issues[0].target.kind).toBe("Rule");
   });
 
-  it("sends the RuleId in the POST body to asx_ValidateRule", async () => {
+  it("sends the RuleId in the POST body to mlc_ValidateRule", async () => {
     const apiPayload = {
       IsValid: true,
       Issues: JSON.stringify({ isValid: true, issues: [] }),
@@ -105,7 +105,7 @@ describe("validateRule — port method", () => {
 
     const calls = (fetchMock as ReturnType<typeof vi.fn>).mock.calls;
     const [url, opts] = calls[0];
-    expect(String(url)).toContain("asx_ValidateRule");
+    expect(String(url)).toContain("mlc_ValidateRule");
     expect(opts?.method).toBe("POST");
     const body = JSON.parse(opts?.body as string);
     expect(body.RuleId).toBe(RULE_ID);
@@ -126,7 +126,7 @@ describe("validateRule — port method", () => {
     expect(result.draftHash).toBeUndefined();
   });
 
-  it("publishRule PATCHes statuscode=753840000 on asx_rules(<id>)", async () => {
+  it("publishRule PATCHes statuscode=753840000 on mlc_rules(<id>)", async () => {
     const apiPayload = { IsValid: true, Issues: JSON.stringify({ isValid: true, issues: [] }) };
     const fetchMock = makeFetch(apiPayload);
     const port = await makePort(fetchMock);
@@ -135,13 +135,13 @@ describe("validateRule — port method", () => {
 
     const calls = (fetchMock as ReturnType<typeof vi.fn>).mock.calls;
     const [url, opts] = calls[0];
-    expect(String(url)).toContain(`asx_rules(${RULE_ID})`);
+    expect(String(url)).toContain(`mlc_rules(${RULE_ID})`);
     expect(opts?.method).toBe("PATCH");
     const body = JSON.parse(opts?.body as string);
     expect(body.statuscode).toBe(753840000);
   });
 
-  it("unpublishRule PATCHes statuscode=1 (Draft) on asx_rules(<id>)", async () => {
+  it("unpublishRule PATCHes statuscode=1 (Draft) on mlc_rules(<id>)", async () => {
     const apiPayload = { IsValid: true, Issues: JSON.stringify({ isValid: true, issues: [] }) };
     const fetchMock = makeFetch(apiPayload);
     const port = await makePort(fetchMock);
@@ -150,7 +150,7 @@ describe("validateRule — port method", () => {
 
     const calls = (fetchMock as ReturnType<typeof vi.fn>).mock.calls;
     const [url, opts] = calls[0];
-    expect(String(url)).toContain(`asx_rules(${RULE_ID})`);
+    expect(String(url)).toContain(`mlc_rules(${RULE_ID})`);
     expect(opts?.method).toBe("PATCH");
     const body = JSON.parse(opts?.body as string);
     expect(body.statuscode).toBe(1);

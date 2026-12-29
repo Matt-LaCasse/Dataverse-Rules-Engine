@@ -32,11 +32,11 @@ export class FakeDataverse {
 
   async get<T>(path: string): Promise<T> {
     this.gets.push(path);
-    if (path.startsWith('asx_rulesets')) {
-      const name = this.literal(path, 'asx_name')!.toLowerCase();
+    if (path.startsWith('mlc_rulesets')) {
+      const name = this.literal(path, 'mlc_name')!.toLowerCase();
       if (this.failRuleSetLookup.has(name)) throw new DataverseError(503, '0x80040216', 'Service unavailable');
       return {
-        value: this.sets.filter((s) => s.name.toLowerCase() === name).map((s) => ({ asx_rulesetid: s.id, asx_name: s.name })),
+        value: this.sets.filter((s) => s.name.toLowerCase() === name).map((s) => ({ mlc_rulesetid: s.id, mlc_name: s.name })),
       } as T;
     }
     if (path.startsWith('teams')) {
@@ -51,24 +51,24 @@ export class FakeDataverse {
 
   async getAll<T>(path: string): Promise<T[]> {
     this.gets.push(path);
-    if (!path.startsWith('asx_rules')) throw new Error(`unexpected getAll ${path}`);
-    if (!path.includes('_asx_draftof_value eq null')) throw new Error('rule query must exclude draft copies');
-    const set = /_asx_ruleset_value eq ([0-9a-f-]+)/.exec(path)![1];
+    if (!path.startsWith('mlc_rules')) throw new Error(`unexpected getAll ${path}`);
+    if (!path.includes('_mlc_draftof_value eq null')) throw new Error('rule query must exclude draft copies');
+    const set = /_mlc_ruleset_value eq ([0-9a-f-]+)/.exec(path)![1];
     return this.rules
       .filter((r) => r.setId === set)
-      .map((r) => ({ asx_ruleid: r.id, asx_name: r.name, statuscode: r.statuscode, _asx_ruleset_value: r.setId })) as T[];
+      .map((r) => ({ mlc_ruleid: r.id, mlc_name: r.name, statuscode: r.statuscode, _mlc_ruleset_value: r.setId })) as T[];
   }
 
   async post<T>(path: string, body: any): Promise<T> {
     this.posts.push({ path, body });
-    if (path === 'asx_ExportRule') {
+    if (path === 'mlc_ExportRule') {
       const rule = this.rules.find((r) => r.id === body.RuleId)!;
       const set = this.sets.find((s) => s.id === rule.setId)!;
       return {
         Entry: JSON.stringify({ Format: 1, EngineVersion: '1.2.3.4', Id: rule.id, Name: rule.name, RuleSet: set.name, Version: 3 }),
       } as T;
     }
-    if (path === 'asx_ImportRule') {
+    if (path === 'mlc_ImportRule') {
       const entry = JSON.parse(body.Entry);
       if (this.failFor.has(entry.Name)) throw new DataverseError(400, '0x80040265', `${entry.Name} is invalid`);
       if (this.crashFor.has(entry.Name)) throw new TypeError('network down');
@@ -82,7 +82,7 @@ export class FakeDataverse {
         }),
       } as T;
     }
-    if (path === 'asx_ArchiveRule') {
+    if (path === 'mlc_ArchiveRule') {
       const rule = this.rules.find((r) => r.id === body.RuleId)!;
       return { Result: JSON.stringify({ RuleId: rule.id, Name: rule.name, Outcome: 'archived' }) } as T;
     }

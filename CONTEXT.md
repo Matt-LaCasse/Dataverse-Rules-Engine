@@ -1,4 +1,4 @@
-# Domain glossary: Ascentix Rules Engine
+# Domain glossary: Rules Engine
 
 The names the code, docs and tests use. `docs/Schema.md` is the storage contract; this file is
 the vocabulary. Architecture words (module, interface, seam, adapter, depth, leverage, locality)
@@ -7,10 +7,10 @@ follow the codebase-design glossary and are not redefined here.
 ## Rules
 
 - **Rule.** A published unit of behaviour on one **root table**: triggers, channels, an
-  evaluation context, condition groups, actions. Lives in `asx_rule`.
+  evaluation context, condition groups, actions. Lives in `mlc_rule`.
 - **Draft.** The mutable normalized configuration of a rule, editable even while it is
   Published. Repeated saves update the same draft.
-- **Published revision.** An immutable `asx_rulerevision` snapshot, including shared
+- **Published revision.** An immutable `mlc_rulerevision` snapshot, including shared
   model configuration. The rule's status enables enforcement of its published pointer;
   saving a draft cannot change that behavior. Republish to switch to a new revision.
 - **Condition.** One test inside a condition group: FieldComparison, RowCount, RegexMatch,
@@ -31,10 +31,10 @@ follow the codebase-design glossary and are not redefined here.
 ## Configuration tree
 
 - **Table Config tree.** The graph of tables a rule can traverse: one **Root Table** node and
-  its **Lookup** and **Child** nodes (`asx_tableconfig`). A root table may have more than one
+  its **Lookup** and **Child** nodes (`mlc_tableconfig`). A root table may have more than one
   tree; every rule is evaluated against its own tree, and all roots for the triggering table are
   seeded with the triggering record. Module: `TableConfigTree`
-  (`Ascentix.RulesEngine.Core/Models`), a **forest** built once per load; depth, roots, parent
+  (`MLC.RulesEngine.Core/Models`), a **forest** built once per load; depth, roots, parent
   chains, cardinality and ancestor queries all live there. The loader returns a **validated**
   tree (no root / cycle / missing parent throw at construction, so runtime walks never re-guard);
   the validator holds an **unvalidated** tree and *reports* a broken shape as an issue instead.
@@ -51,14 +51,14 @@ follow the codebase-design glossary and are not redefined here.
 
 - **In-flight batch.** The Create/Update/Delete still pending at pre-operation; every fetch of
   the triggering table is reconciled against it (`InFlightReconciler`).
-- **Enforcement step.** The generated `SdkMessageProcessingStep` (`Ascentix.RulesEngine: <table> <message>`)
-  that runs the engine for a table; created on publish, reconciled by `asx_SyncSteps`.
+- **Enforcement step.** The generated `SdkMessageProcessingStep` (`MLC.RulesEngine: <table> <message>`)
+  that runs the engine for a table; created on publish, reconciled by `mlc_SyncSteps`.
 - **Verdict.** The outcome of one evaluation: which actions fired, for which rule, with rendered
-  messages. `asx_RunRules` reports it; enforcement acts on it.
+  messages. `mlc_RunRules` reports it; enforcement acts on it.
 - **Rule reference set.** Everything a rule touches, computed once per mapped rule from its
   condition groups (node filters, EXISTS criteria and sub-filters included) and its **active**
   actions (targets, parsed field mappings, Message and LocalizedMessages). Module
-  `RuleReferences` (`Ascentix.RulesEngine.Core/Engine/RuleReferences.cs`); its named answers:
+  `RuleReferences` (`MLC.RulesEngine.Core/Engine/RuleReferences.cs`); its named answers:
   **nodesToLoad** (the required config-load seed), **optionalNodes** (message-token-only nodes,
   where a stale token degrades to raw text), **nodesToPlan** (extra nodes for the query plan),
   **hardReaders** (nodes whose consumers cannot be enumerated, always fetched unfiltered; built

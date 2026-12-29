@@ -212,7 +212,7 @@ def test_a_step_over_its_time_target_passes_with_a_note_and_the_ladder_goes_on()
 
 
 def _row(rid, record, diag, created="2026-09-30T12:00:00Z"):
-    return {"asx_rulediagnosticid": rid, "asx_recordid": record, "asx_diagnostics": diag, "createdon": created}
+    return {"mlc_rulediagnosticid": rid, "mlc_recordid": record, "mlc_diagnostics": diag, "createdon": created}
 
 
 def test_diagnostics_per_save_keeps_one_row_per_saved_record_the_slowest():
@@ -224,7 +224,7 @@ def test_diagnostics_per_save_keeps_one_row_per_saved_record_the_slowest():
 
 
 def test_diagnostics_per_save_skips_a_row_that_does_not_parse():
-    # P10: a garbled asx_diagnostics value is skipped (counted as missing), never a crash.
+    # P10: a garbled mlc_diagnostics value is skipped (counted as missing), never a crash.
     rows = [_row("d1", "root-1", '{"totalMs":120,"stages":[{"name":"queryEx'), _row("d2", "root-2", "[1, 2]"),
             _row("d3", "root-3", None), _row("d4", "root-4", '{"totalMs":80}')]
     assert rs.diagnostics_per_save(rows) == ({"root-4": {"totalMs": 80}}, 0)
@@ -232,9 +232,9 @@ def test_diagnostics_per_save_skips_a_row_that_does_not_parse():
 
 def test_record_failed_finds_the_marker_inside_a_wrapped_message():
     rid = "11111111-2222-3333-4444-555555555555"
-    text = f"POST asx_ProcessRunPage: 400: Plug-in failed: asx_ProcessRunPage:record-failed:{rid}:Update perf_child1: boom"
+    text = f"POST mlc_ProcessRunPage: 400: Plug-in failed: mlc_ProcessRunPage:record-failed:{rid}:Update perf_child1: boom"
     assert rs.record_failed(text) == (rid, "Update perf_child1: boom")
-    assert rs.record_failed("POST asx_ProcessRunPage: 500: timeout") is None
+    assert rs.record_failed("POST mlc_ProcessRunPage: 500: timeout") is None
 
 
 def test_drive_run_reports_a_record_failed_page_and_continues():
@@ -244,7 +244,7 @@ def test_drive_run_reports_a_record_failed_page_and_continues():
     def call(payload):
         sent.append(dict(payload))
         if len(sent) == 1:
-            raise RuntimeError(f"400: asx_ProcessRunPage:record-failed:{rid}:boom")
+            raise RuntimeError(f"400: mlc_ProcessRunPage:record-failed:{rid}:boom")
         if "FailedRecordId" in payload:           # report-only: processes no records
             return {"Done": False, "Diagnostics": json.dumps({"totalMs": 999, "pageRecords": 0})}
         return {"Done": len(sent) == 3, "Diagnostics": json.dumps({"totalMs": 10, "pageRecords": 1})}
@@ -265,7 +265,7 @@ def test_drive_run_stops_when_a_report_only_call_ends_the_run():
         if len(sent) == 1:
             return {"Done": False, "Diagnostics": json.dumps({"totalMs": 10, "pageRecords": 1})}
         if len(sent) == 2:
-            raise RuntimeError(f"asx_ProcessRunPage:record-failed:{rid}:boom")
+            raise RuntimeError(f"mlc_ProcessRunPage:record-failed:{rid}:boom")
         return {"Done": True, "Diagnostics": json.dumps({"totalMs": 999})}
 
     pages, error = rs.drive_run(call, "run-1", 10)
@@ -274,7 +274,7 @@ def test_drive_run_stops_when_a_report_only_call_ends_the_run():
 
 def test_drive_run_gives_up_on_a_repeated_record_failed_and_on_too_many_pages():
     def always_failed(payload):
-        raise RuntimeError("asx_ProcessRunPage:record-failed:11111111-2222-3333-4444-555555555555:boom")
+        raise RuntimeError("mlc_ProcessRunPage:record-failed:11111111-2222-3333-4444-555555555555:boom")
 
     pages, error = rs.drive_run(always_failed, "run-1", 10)
     assert pages == [] and "record-failed" in error
@@ -487,9 +487,9 @@ UNSAFE_URL = re.compile(r"[\x00-\x20\x7f]")                 # http.client._conta
 
 
 class FakeDv:
-    """Just enough of _dv for DataverseOps: request() routed by path, with in-memory asx_rulediagnostic rows and
-    the asx_CaptureDiagnostics definition and value rows. on_save(root_id, payload) returns the diagnostics JSON
-    of each asx_rulediagnostic row the engine plug-in writes for that PATCH (rows are written inside the save)."""
+    """Just enough of _dv for DataverseOps: request() routed by path, with in-memory mlc_rulediagnostic rows and
+    the mlc_CaptureDiagnostics definition and value rows. on_save(root_id, payload) returns the diagnostics JSON
+    of each mlc_rulediagnostic row the engine plug-in writes for that PATCH (rows are written inside the save)."""
 
     class DataverseError(Exception):
         def __init__(self, method, path, status, message):
@@ -503,9 +503,9 @@ class FakeDv:
         self.on_save = on_save or (lambda root_id, payload: ['{"totalMs":100}'])
         self.schedules = schedules or (lambda: [])
         self.status = status or []
-        self.diagnostics = [{"asx_rulediagnosticid": "old", "asx_tablelogicalname": "perf_root",
-                             "asx_recordid": "root-0", "createdon": clock.iso(-3600),
-                             "asx_diagnostics": '{"totalMs":1}'}]           # a row the step's generate left
+        self.diagnostics = [{"mlc_rulediagnosticid": "old", "mlc_tablelogicalname": "perf_root",
+                             "mlc_recordid": "root-0", "createdon": clock.iso(-3600),
+                             "mlc_diagnostics": '{"totalMs":1}'}]           # a row the step's generate left
         self.definitions = [{"environmentvariabledefinitionid": "def-1", "defaultvalue": "no"}] if defined else []
         self.values = [dict(v) for v in (values or [])]
         self.switch_writes = []                                   # (method, path, payload) on environmentvariablevalues
@@ -523,7 +523,7 @@ class FakeDv:
         return {("perf_root", "perf_lookup1", "perf_lookup1id"): "perf_lookup1id",
                 ("environmentvariablevalue", "environmentvariabledefinition", "environmentvariabledefinitionid"):
                     "EnvironmentVariableDefinitionId",
-                ("asx_rulerun", "asx_rule", "asx_rule"): "asx_RuleId"}[(entity, referenced, attribute)]
+                ("mlc_rulerun", "mlc_rule", "mlc_rule"): "mlc_RuleId"}[(entity, referenced, attribute)]
 
     def _switch_values(self, method, path, payload):
         if method == "GET":
@@ -533,7 +533,7 @@ class FakeDv:
         self.switch_writes.append((method, path, payload))
         if method == "POST":
             bind = payload["EnvironmentVariableDefinitionId@odata.bind"]
-            assert bind.startswith("/environmentvariabledefinitions(") and payload["schemaname"] == "asx_CaptureDiagnostics"
+            assert bind.startswith("/environmentvariabledefinitions(") and payload["schemaname"] == "mlc_CaptureDiagnostics"
             self.values.append({"environmentvariablevalueid": "val-new", "value": payload["value"], "statecode": 0,
                                 "_environmentvariabledefinitionid_value": bind[len("/environmentvariabledefinitions("):-1]})
             if self.fail_value_post:
@@ -557,21 +557,21 @@ class FakeDv:
             root_id = path[len("perf_roots("):-1]
             self.saves.append((root_id, payload))
             for diag in self.on_save(root_id, payload):
-                self.diagnostics.append({"asx_rulediagnosticid": f"d{len(self.diagnostics)}",
-                                         "asx_tablelogicalname": "perf_root", "asx_recordid": root_id,
-                                         "createdon": self.clock.iso(), "asx_diagnostics": diag})
+                self.diagnostics.append({"mlc_rulediagnosticid": f"d{len(self.diagnostics)}",
+                                         "mlc_tablelogicalname": "perf_root", "mlc_recordid": root_id,
+                                         "createdon": self.clock.iso(), "mlc_diagnostics": diag})
             return {}, None
         if path.startswith("environmentvariablevalues"):
             return self._switch_values(method, path, payload)
         if method == "POST":
             self.posts.append((path, payload))
-            if path == "asx_StartDueSchedules":
+            if path == "mlc_StartDueSchedules":
                 return {}, {"Diagnostics": json.dumps({"totalMs": 900, "schedulesStarted": 1})}
-            if path == "asx_RunRules":
+            if path == "mlc_RunRules":
                 return {}, {"Diagnostics": json.dumps({"totalMs": 120})}
-            if path == "asx_ruleruns":
-                return {"OData-EntityId": f"https://x/api/data/v9.2/asx_ruleruns(run-{len(self.posts)})"}, None
-            if path == "asx_ProcessRunPage":
+            if path == "mlc_ruleruns":
+                return {"OData-EntityId": f"https://x/api/data/v9.2/mlc_ruleruns(run-{len(self.posts)})"}, None
+            if path == "mlc_ProcessRunPage":
                 return {}, {"Done": True, "Diagnostics": json.dumps({"totalMs": 50, "pageRecords": 1})}
             if path == "perf_child1s/Microsoft.Dynamics.CRM.UpdateMultiple":
                 for target in payload["Targets"]:
@@ -585,25 +585,25 @@ class FakeDv:
             top = int(re.search(r"\$top=(\d+)", path).group(1))
             text = re.search(r"perf_text eq '([^']+)'", path).group(1)
             return {}, {"value": [{"perf_child1id": i} for i, t in self.child_texts.items() if t == text][:top]}
-        if path.startswith("asx_rules?"):
-            return {}, {"value": [{"asx_ruleid": "rule-1"}]}
+        if path.startswith("mlc_rules?"):
+            return {}, {"value": [{"mlc_ruleid": "rule-1"}]}
         if path.startswith("environmentvariabledefinitions?"):
-            assert "schemaname eq 'asx_CaptureDiagnostics'" in path
+            assert "schemaname eq 'mlc_CaptureDiagnostics'" in path
             return {}, {"value": self.definitions}
         if path.startswith("perf_roots?"):
             return {}, {"value": [dict(r) for r in self.roots]}
         if path.startswith("perf_lookup1s?"):
             return {}, {"value": self.pool}
-        if path.startswith("asx_rulediagnostics?"):
-            assert "asx_tablelogicalname eq 'perf_root'" in path
-            ids = set(re.findall(r"asx_recordid eq '([^']+)'", path))
+        if path.startswith("mlc_rulediagnostics?"):
+            assert "mlc_tablelogicalname eq 'perf_root'" in path
+            ids = set(re.findall(r"mlc_recordid eq '([^']+)'", path))
             since = re.search(r"createdon ge ([^&\s]+)", path)
             keep = [dict(r) for r in self.diagnostics
-                    if r["asx_recordid"] in ids and (since is None or r["createdon"] >= since.group(1))]
+                    if r["mlc_recordid"] in ids and (since is None or r["createdon"] >= since.group(1))]
             return {}, {"value": sorted(keep, key=lambda r: r["createdon"])}
-        if path.startswith("asx_ruleschedules?"):
+        if path.startswith("mlc_ruleschedules?"):
             return {}, {"value": self.schedules()}
-        if path.startswith("asx_schedulerstatuses?"):
+        if path.startswith("mlc_schedulerstatuses?"):
             return {}, {"value": self.status}
         raise AssertionError(f"unexpected {method} {path}")
 
@@ -622,7 +622,7 @@ def _ops(dv, clock, settle=60, probes=None, pause=0, retry=0, log=None):
 def test_data_matches_only_when_the_fingerprint_and_the_counts_on_dev_agree():
     clock = FakeClock()
     dv = FakeDv(clock)
-    dv.counts = {"perf_root": 5, "perf_child1": 50000, "asx_rule": 101}
+    dv.counts = {"perf_root": 5, "perf_child1": 50000, "mlc_rule": 101}
     rs.datastate.clear(TEST_STATE)
     ops = _ops(dv, clock)
     assert not ops.data_matches("S2", 10000, 10)                # nothing recorded yet
@@ -681,12 +681,12 @@ def test_every_request_the_driver_builds_is_url_safe():
         state = ops.read_capture_switch()
         ops.switch_capture_on(state)
         ops.restore_capture_switch(state)
-    dv = FakeDv(clock, roots=2, schedules=lambda: [{"asx_nextrunon": clock.iso(-120)}])
+    dv = FakeDv(clock, roots=2, schedules=lambda: [{"mlc_nextrunon": clock.iso(-120)}])
     ops = _ops(dv, clock)
     for scenario, step in (("S1", 100), ("S2", 100), ("S3", 100), ("S4", 1000), ("S5", 1), ("S6", 1)):
         results = ops.drive(scenario, step, 2)
         assert all(r["passed"] for r in results), (scenario, [r["error"] for r in results])
-    assert any(p.startswith("asx_rules?") for p in dv.paths) and any(p.startswith("asx_rulediagnostics?") for p in dv.paths)
+    assert any(p.startswith("mlc_rules?") for p in dv.paths) and any(p.startswith("mlc_rulediagnostics?") for p in dv.paths)
 
 
 def test_prepare_passes_the_background_rule_count_to_generate():
@@ -700,7 +700,7 @@ def test_prepare_passes_the_background_rule_count_to_generate():
     assert "--rules" not in scripts[1][1]
 
 
-# -- asx_CaptureDiagnostics: switched on for S2/S3 and restored exactly ----------
+# -- mlc_CaptureDiagnostics: switched on for S2/S3 and restored exactly ----------
 
 def _value(value="no", statecode=0, vid="val-1"):
     return {"environmentvariablevalueid": vid, "value": value, "statecode": statecode,
@@ -1012,17 +1012,17 @@ def test_s5_treats_a_null_next_run_on_as_not_yet_due_and_keeps_waiting():
     def schedules():
         reads.append(clock.time())
         due = None if len(reads) < 3 else clock.iso(-120)
-        return [{"asx_nextrunon": due}, {"asx_nextrunon": clock.iso(-300)}]
+        return [{"mlc_nextrunon": due}, {"mlc_nextrunon": clock.iso(-300)}]
 
     dv = FakeDv(clock, schedules=schedules)
     [result] = _ops(dv, clock).drive("S5", 2, 5)
-    assert len(reads) == 3 and [p for p, _ in dv.posts] == ["asx_StartDueSchedules"]
+    assert len(reads) == 3 and [p for p, _ in dv.posts] == ["mlc_StartDueSchedules"]
     assert result["step"] == "2" and result["summary"]["counters"]["schedulesStarted"] == 1
 
 
 def test_s5_gives_up_when_next_run_on_stays_null_past_the_wait_cap():
     clock = FakeClock()
-    dv = FakeDv(clock, schedules=lambda: [{"asx_nextrunon": None}])
+    dv = FakeDv(clock, schedules=lambda: [{"mlc_nextrunon": None}])
     try:
         _ops(dv, clock).drive("S5", 1, 5)
         assert False, "expected RuntimeError"
@@ -1033,7 +1033,7 @@ def test_s5_gives_up_when_next_run_on_stays_null_past_the_wait_cap():
 
 def test_s5_refuses_while_another_callers_scheduler_heartbeat_is_fresh():
     clock = FakeClock()
-    dv = FakeDv(clock, status=[{"asx_lastseenon": clock.iso(-300), "_asx_lastseenby_value": "flow-user"}])
+    dv = FakeDv(clock, status=[{"mlc_lastseenon": clock.iso(-300), "_mlc_lastseenby_value": "flow-user"}])
     ops = _ops(dv, clock)
     for attempt in (ops.check_scheduler_idle, lambda: ops.drive("S5", 1, 5)):
         try:

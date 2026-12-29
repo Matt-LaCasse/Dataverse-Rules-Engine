@@ -137,9 +137,9 @@ describe("RuleEditorApp Schedule, with a draft open on a published rule", () => 
 
     const body = executeBatch.mock.calls[0][1] as string;
     expect((body.match(/Content-ID:/g) ?? []).length).toBe(1);
-    expect(body).toMatch(/POST https:\/\/org\.crm\.dynamics\.com\/api\/data\/v9\.2\/asx_ruleschedules HTTP\/1\.1/);
-    expect(body).toContain(`"asx_Rule@odata.bind":"${CLIENT_URL}/api/data/v9.2/asx_rules(${ACTIVE_ID})"`);
-    expect(body).toContain('"asx_on":true');
+    expect(body).toMatch(/POST https:\/\/org\.crm\.dynamics\.com\/api\/data\/v9\.2\/mlc_ruleschedules HTTP\/1\.1/);
+    expect(body).toContain(`"mlc_Rule@odata.bind":"${CLIENT_URL}/api/data/v9.2/mlc_rules(${ACTIVE_ID})"`);
+    expect(body).toContain('"mlc_on":true');
   });
 
   it("keeps Save enabled while the schedule is invalid, but sends nothing and opens the issues drawer", async () => {
@@ -185,7 +185,7 @@ describe("RuleEditorApp Schedule, with a draft open on a published rule", () => 
     current = { ...draftGraph(), rule: { ...draftGraph().rule, onDemandScope: 1 } };
     fireEvent.click(saveButton()!);
     await waitFor(() => expect(executeBatch).toHaveBeenCalledTimes(1));
-    expect(executeBatch.mock.calls[0][1]).toContain('"asx_on":false');
+    expect(executeBatch.mock.calls[0][1]).toContain('"mlc_on":false');
 
     // Saved: the rule didn't qualify when it was loaded back, so nothing is pending any more.
     await waitFor(() => expect(saveButton()).toBeNull());
@@ -219,8 +219,8 @@ describe("RuleEditorApp Schedule, on a published rule without a draft", () => {
 
     const body = executeBatch.mock.calls[0][1] as string;
     expect((body.match(/Content-ID:/g) ?? []).length).toBe(1);
-    expect(body).toMatch(/POST https:\/\/org\.crm\.dynamics\.com\/api\/data\/v9\.2\/asx_ruleschedules HTTP\/1\.1/);
-    expect(body).toContain(`"asx_Rule@odata.bind":"${CLIENT_URL}/api/data/v9.2/asx_rules(${ACTIVE_ID})"`);
+    expect(body).toMatch(/POST https:\/\/org\.crm\.dynamics\.com\/api\/data\/v9\.2\/mlc_ruleschedules HTTP\/1\.1/);
+    expect(body).toContain(`"mlc_Rule@odata.bind":"${CLIENT_URL}/api/data/v9.2/mlc_rules(${ACTIVE_ID})"`);
     expect(body).not.toContain("PATCH ");
     await waitFor(() => expect(screen.getByText("Saved")).toBeInTheDocument());
   });
@@ -237,13 +237,13 @@ describe("RuleEditorApp Schedule, loading", () => {
   });
 
   it("a failed load shows a note in the section instead of an error banner", async () => {
-    vi.mocked(loadRuleSchedule).mockRejectedValue(new Error("Principal user is missing prvReadasx_RuleSchedule privilege"));
+    vi.mocked(loadRuleSchedule).mockRejectedValue(new Error("Principal user is missing prvReadmlc_RuleSchedule privilege"));
     renderApp({ getClientUrl: () => CLIENT_URL });
 
     expect(await screen.findByText("You don't have access to rule schedules. Ask an administrator.")).toBeInTheDocument();
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
     expect(screen.queryByText(/Could not load the schedule/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/prvReadasx_RuleSchedule/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/prvReadmlc_RuleSchedule/)).not.toBeInTheDocument();
   });
 
   it("a 403 also shows the access note, however the rejection carries the status", async () => {
@@ -271,7 +271,7 @@ describe("RuleEditorApp Schedule, loading", () => {
   });
 
   it("Reload retries a failed load and succeeds, in either the denied or the error state", async () => {
-    vi.mocked(loadRuleSchedule).mockRejectedValueOnce(new Error("Principal user is missing prvReadasx_RuleSchedule privilege"));
+    vi.mocked(loadRuleSchedule).mockRejectedValueOnce(new Error("Principal user is missing prvReadmlc_RuleSchedule privilege"));
     renderApp({ getClientUrl: () => CLIENT_URL });
     expect(await screen.findByText("You don't have access to rule schedules. Ask an administrator.")).toBeInTheDocument();
 

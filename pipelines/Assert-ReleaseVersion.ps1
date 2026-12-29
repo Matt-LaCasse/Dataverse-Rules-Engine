@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Checks a solution-release version before the release spends time on the L2 gate.
+  Checks a release version before the release spends time on the live tests.
 
 .DESCRIPTION
   '0' is a non-release run and passes. Anything else must be four numbers (a Dataverse

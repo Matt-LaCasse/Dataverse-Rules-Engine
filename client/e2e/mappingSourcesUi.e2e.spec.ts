@@ -28,9 +28,9 @@ import { CHOICE } from "./liveLabels";
 //     EXECUTION time, the same family as the blank-node-filter behaviour pinned in
 //     nodeFilterUi.e2e:210-234.
 //
-// ORACLE, deliberately not "Ready to apply": the persisted `asx_fieldmapping` JSON read back off
+// ORACLE, deliberately not "Ready to apply": the persisted `mlc_fieldmapping` JSON read back off
 // the row, then the SAME mapping re-loaded out of the dialog after a hub reload, then
-// asx_ValidateRule's verdict on the saved rule. A test that stopped at the footer text would pass
+// mlc_ValidateRule's verdict on the saved rule. A test that stopped at the footer text would pass
 // against a dialog that serialises `ref` down the `node` branch: the two shapes differ by one
 // key, and only the persisted payload tells them apart. Execution stays covered by
 // ruleBehaviorWrite; this file owns the browser→row half.
@@ -46,12 +46,12 @@ const actionOf = async (ruleId: string) => {
   const r = await api.retrieveMultipleRecords(
     ENTITY_SET.action,
     `?$filter=${LOOKUP.ruleOfAction} eq ${ruleId}` +
-    `&$select=asx_actiontype,asx_targettable,asx_fieldmapping,${LOOKUP.actionTargetNode}`,
+    `&$select=mlc_actiontype,mlc_targettable,mlc_fieldmapping,${LOOKUP.actionTargetNode}`,
   );
   return r.entities[0] as Record<string, unknown>;
 };
 
-// One entry of the asx_fieldmapping array, the engine contract parsed by
+// One entry of the mlc_fieldmapping array, the engine contract parsed by
 // Core/Actions/FieldMappingParser.cs. Only the keys these cases assert are named.
 interface MappingEntry {
   target?: string; source?: string; value?: unknown; column?: string; node?: string;
@@ -68,7 +68,7 @@ const sameGuid = (a: unknown, b: string) => String(a).toLowerCase() === b.toLowe
 // A Lookup (type 2) config node. devHelpers only builds Root (createZzRootConfig) and ChildTable
 // (addChildNode) nodes, and the `node` source needs a SINGLE-cardinality related node: a child collection is
 // filtered out of the related-node list by isSingleCardinality. Field set copied from
-// test-dev/ruleBehavior/authoring.ensureTableConfig's `customer` node: asx_lookuptargetidattribute
+// test-dev/ruleBehavior/authoring.ensureTableConfig's `customer` node: mlc_lookuptargetidattribute
 // is required on every LookupTable node and is the TARGET table's own primary-id attribute.
 // The id needs no bookkeeping: createZzRootConfig's cleanup walks descendants depth-first.
 async function addLookupNode(
@@ -77,11 +77,11 @@ async function addLookupNode(
 ): Promise<string> {
   const api = createDevApi();
   return api.createRecord(ENTITY_SET.tableConfig, {
-    asx_name: opts.name.startsWith("ZZ_RB_") ? opts.name : `ZZ_RB_${opts.name}`,
-    asx_tablelogicalname: opts.table,
-    asx_tableconfigtype: 2 /* LookupTable */,
-    asx_lookupcolumnlogicalname: opts.lookupColumn,
-    asx_lookuptargetidattribute: opts.targetIdAttribute,
+    mlc_name: opts.name.startsWith("ZZ_RB_") ? opts.name : `ZZ_RB_${opts.name}`,
+    mlc_tablelogicalname: opts.table,
+    mlc_tableconfigtype: 2 /* LookupTable */,
+    mlc_lookupcolumnlogicalname: opts.lookupColumn,
+    mlc_lookuptargetidattribute: opts.targetIdAttribute,
     [`${BIND_NAV.tableConfigParent}@odata.bind`]: `/${ENTITY_SET.tableConfig}(${parentId})`,
   });
 }
@@ -89,7 +89,7 @@ async function addLookupNode(
 const rand = () => Math.random().toString(36).slice(2, 8);
 
 // A Draft rule that already HAS a condition (authored by REST so the browser only authors the
-// action) and no actions. The condition exists purely so the closing asx_ValidateRule call has
+// action) and no actions. The condition exists purely so the closing mlc_ValidateRule call has
 // something to validate: a rule with no conditions is rejected with STRUCT_NO_CONDITIONS
 // however good the mapping is.
 async function skeleton(name: string, rootId: string) {
@@ -193,10 +193,10 @@ test("the ref source links the created row to a config node and persists { sourc
     await saveRule(frame);
 
     const action = await actionOf(rule.ruleId);
-    expect(action.asx_actiontype).toBe(5); // CreateRecord
-    expect(action.asx_targettable).toBe("sample_orderline");
+    expect(action.mlc_actiontype).toBe(5); // CreateRecord
+    expect(action.mlc_targettable).toBe("sample_orderline");
 
-    const mapping = JSON.parse(String(action.asx_fieldmapping)) as MappingEntry[];
+    const mapping = JSON.parse(String(action.mlc_fieldmapping)) as MappingEntry[];
     expect(mapping.length).toBe(1);
     expect(mapping[0].target).toBe("sample_orderid");
     expect(mapping[0].source).toBe("ref");
@@ -266,7 +266,7 @@ test("the node source copies a related record's column and persists { source: no
 
     await saveRule(frame);
 
-    const mapping = JSON.parse(String((await actionOf(rule.ruleId)).asx_fieldmapping)) as MappingEntry[];
+    const mapping = JSON.parse(String((await actionOf(rule.ruleId)).mlc_fieldmapping)) as MappingEntry[];
     expect(mapping.length).toBe(1);
     expect(mapping[0].target).toBe("sample_lineamount");
     expect(mapping[0].source).toBe("node");
@@ -349,7 +349,7 @@ test("an incomplete mapping row blocks Apply with an inline error, and completin
 
     // BOTH rows persisted, in list order. This is the half that proves the refusal cost nothing:
     // the valid row typed before the block is still there, unmodified.
-    const mapping = JSON.parse(String((await actionOf(rule.ruleId)).asx_fieldmapping)) as MappingEntry[];
+    const mapping = JSON.parse(String((await actionOf(rule.ruleId)).mlc_fieldmapping)) as MappingEntry[];
     expect(mapping).toEqual([
       { target: "sample_name", source: "literal", value: "ZZ_RB mapping row" },
       { target: "sample_notes", source: "root", column: "sample_approvalnotes" },

@@ -202,33 +202,36 @@ describe("set actions: Block and merge (spec §4.3/§4.4)", () => {
 });
 
 describe("DEV probes (Task 11 unknowns)", () => {
-  it("probe: UpdateMultiple accepts a statecode change on task", async () => {
-    const acc = await account("p");
-    const ann = await contact(acc, "p_Ann");
+  // sample_orderline, because the development environment has no bulk messages on task.
+  it("probe: UpdateMultiple accepts a statecode change on sample_orderline", async () => {
     const ids: string[] = [];
-    for (const n of [1, 2]) ids.push(await createSubject("tasks", { subject: `ZZ_RB_set_${STAMP}_probe_${n}`,
-      "regardingobjectid_contact@odata.bind": `/contacts(${ann})` }));
+    for (const n of [1, 2]) {
+      const id = await createSubject("sample_orderlines", { sample_name: `ZZ_RB_set_${STAMP}_probe_${n}` });
+      cleanups.push(() => deleteDevRecord("sample_orderlines", id));
+      ids.push(id);
+    }
     const org = devOrg("user");
-    const r = await org.request("POST", "tasks/Microsoft.Dynamics.CRM.UpdateMultiple", {
-      Targets: ids.map((id) => ({ "@odata.type": "Microsoft.Dynamics.CRM.task", activityid: id, statecode: 1, statuscode: 5 })),
+    const r = await org.request("POST", "sample_orderlines/Microsoft.Dynamics.CRM.UpdateMultiple", {
+      Targets: ids.map((id) => ({ "@odata.type": "Microsoft.Dynamics.CRM.sample_orderline", sample_orderlineid: id, statecode: 1, statuscode: 2 })),
     });
-    const states = await Promise.all(ids.map((id) => api.retrieveRecord("tasks", id, "?$select=statecode")));
+    const states = await Promise.all(ids.map((id) => api.retrieveRecord("sample_orderlines", id, "?$select=statecode")));
     console.log(`PROBE UpdateMultiple+statecode: status=${r.status} states=${states.map((s) => s.statecode).join(",")}`);
-    expect(r.ok).toBe(true);
+    expect(r.ok, r.text).toBe(true);
     expect(states.every((s) => s.statecode === 1)).toBe(true);
   });
 
-  it("probe: sdkmessagefilter answers CreateMultiple/UpdateMultiple support for task and contact", async () => {
-    for (const [message, table] of [["CreateMultiple", "task"], ["UpdateMultiple", "task"], ["UpdateMultiple", "contact"]]) {
+  it("probe: sdkmessagefilter answers CreateMultiple/UpdateMultiple support for task, contact and sample_orderline", async () => {
+    for (const [message, table] of [["CreateMultiple", "task"], ["UpdateMultiple", "task"], ["UpdateMultiple", "contact"],
+      ["CreateMultiple", "sample_orderline"], ["UpdateMultiple", "sample_orderline"]]) {
       const rows = (await api.retrieveMultipleRecords("sdkmessagefilters",
         `?$select=sdkmessagefilterid&$filter=primaryobjecttypecode eq '${table}' and sdkmessageid/name eq '${message}'`)).entities;
       console.log(`PROBE ${message} ${table}: ${rows.length > 0 ? "supported" : "not supported"}`);
     }
   });
 
-  // The engine sends bulk messages only while asx_BulkWrites is on (it ships off): both probes need the
+  // The engine sends bulk messages only while mlc_BulkWrites is on (it ships off): both probes need the
   // bulk path, so the switch is on for this block and restored after it.
-  describe("bulk path (asx_BulkWrites on)", () => {
+  describe("bulk path (mlc_BulkWrites on)", () => {
     let restoreBulk: (() => Promise<void>) | undefined;
     beforeAll(async () => {
       restoreBulk = await setBulkWrites(true);
@@ -237,7 +240,7 @@ describe("DEV probes (Task 11 unknowns)", () => {
     afterAll(async () => { await restoreBulk?.(); });
 
     it("probe: an engine-issued bulk UpdateMultiple write doesn't re-trigger the written table's own OnUpdate rule", async () => {
-      // CRITICAL precondition: ChangeSetDispatcher only attempts UpdateMultiple while asx_BulkWrites is on
+      // CRITICAL precondition: ChangeSetDispatcher only attempts UpdateMultiple while mlc_BulkWrites is on
       // (it ships off), the batch has >= 2 writes AND the table supports the bulk message
       // (ChangeSetDispatcher.cs SendBatches / SdkMessageFilterBulkSupport). The switch is turned on for
       // this probe and restored in its finally. If contact doesn't support UpdateMultiple on this org, the
@@ -257,14 +260,14 @@ describe("DEV probes (Task 11 unknowns)", () => {
       const tagStamp = `${STAMP}_tag`;
       const probeSubject = `${SUBJECT} tag probe`;
       const contactRootId = await api.createRecord(ENTITY_SET.tableConfig, {
-        asx_name: `ZZ_RB_TC_set_contactroot_${tagStamp}`, asx_tablelogicalname: "contact", asx_tableconfigtype: 1,
+        mlc_name: `ZZ_RB_TC_set_contactroot_${tagStamp}`, mlc_tablelogicalname: "contact", mlc_tableconfigtype: 1,
       });
       // The rule goes before its root (cleanups run last-in first-out), and both outlive this test's
       // finally, so a failed delete is retried by drainCleanups instead of dropped.
       let tagRule: AuthoredRule | undefined;
       cleanups.push(() => deleteDevRecord(ENTITY_SET.tableConfig, contactRootId));
       cleanups.push(async () => { await tagRule?.cleanup(); });
-      // IMPORTANT 2: a freshly created asx_tableconfig row is not immediately visible to the
+      // IMPORTANT 2: a freshly created mlc_tableconfig row is not immediately visible to the
       // engine's id-filtered RetrieveMultiple over that table (same lag ensureTableConfig-style
       // helpers settle for via awaitConfigsVisible) — publish below would validate/register against
       // a tree that doesn't see its own root yet.
@@ -329,87 +332,92 @@ describe("DEV probes (Task 11 unknowns)", () => {
       }
     }, 300_000); // IMPORTANT 3: explicit timeout — two settle rounds plus a polled bulk write and cleanup.
 
-    it("probe: the engine's own CreateMultiple of tasks runs a task OnCreate rule with a server action on every task", async () => {
-      // Final review Important 1: a Create per row of >= 2 contacts goes out as ONE engine-issued
-      // CreateMultiple of tasks, with no ids. When task has an engine rule with an OnCreate server
-      // action, that CreateMultiple runs the engine on task; pairing its records with their Targets
-      // by id collided on Guid.Empty and failed the account save. The task rule here writes each
-      // task's own subject into its description (an in-place root Update), so both the save
-      // succeeding AND each task getting ITS OWN value are checked.
+    it("probe: the engine's own CreateMultiple of order lines runs an order line OnCreate rule with a server action on every line", async () => {
+      // A Create per row of >= 2 contacts goes out as ONE engine-issued CreateMultiple, with no ids.
+      // When the created table has an engine rule with an OnCreate server action, that CreateMultiple
+      // runs the engine on it; pairing its records with their Targets by id collided on Guid.Empty
+      // and failed the account save. The line rule here writes each line's own name into its notes
+      // (an in-place root Update), so both the save succeeding AND each line getting ITS OWN value
+      // are checked.
       const supported = (await api.retrieveMultipleRecords("sdkmessagefilters",
-        "?$select=sdkmessagefilterid&$filter=primaryobjecttypecode eq 'task' and sdkmessageid/name eq 'CreateMultiple'")).entities;
+        "?$select=sdkmessagefilterid&$filter=primaryobjecttypecode eq 'sample_orderline' and sdkmessageid/name eq 'CreateMultiple'")).entities;
       if (supported.length === 0) {
         throw new Error(
-          "probe precondition failed: CreateMultiple is not registered for 'task' on this org, so the " +
+          "probe precondition failed: CreateMultiple is not registered for 'sample_orderline' on this org, so the " +
           "account rule's creates fall back to single Creates and this probe cannot reach the bulk path.",
         );
       }
 
-      const cmStamp = `${STAMP}_cm`;
-      const marker = `ZZ_RB_set_${STAMP}`; // every follow-up subject (SUBJECT) and every probe task below carries it
-      const taskRootId = await api.createRecord(ENTITY_SET.tableConfig, {
-        asx_name: `ZZ_RB_TC_set_taskroot_${cmStamp}`, asx_tablelogicalname: "task", asx_tableconfigtype: 1,
+      const marker = `ZZ_RB_set_${STAMP}_cm`; // every line and contact below carries it
+      const lineRootId = await api.createRecord(ENTITY_SET.tableConfig, {
+        mlc_name: `ZZ_RB_TC_set_lineroot_${STAMP}_cm`, mlc_tablelogicalname: "sample_orderline", mlc_tableconfigtype: 1,
       });
-      let taskRule: AuthoredRule | undefined;
-      cleanups.push(() => deleteDevRecord(ENTITY_SET.tableConfig, taskRootId)); // same order as the tag probe
-      cleanups.push(async () => { await taskRule?.cleanup(); });
-      await configsVisible([taskRootId]); // same lag as the tag probe's contact root
-      const probeTaskIds: string[] = [];
-      let contactIds: string[] = [];
-      const description = async (id: string) =>
-        (await api.retrieveRecord("tasks", id, "?$select=subject,description")) as { subject: string; description: string | null };
+      const rules: AuthoredRule[] = [];
+      cleanups.push(() => deleteDevRecord(ENTITY_SET.tableConfig, lineRootId)); // same order as the tag probe
+      cleanups.push(async () => { for (const r of rules) await r.cleanup(); });
+      await configsVisible([lineRootId]); // same lag as the tag probe's contact root
+      const linesNamed = async (part: string) => (await api.retrieveMultipleRecords("sample_orderlines",
+        `?$select=sample_orderlineid,sample_name,sample_notes&$filter=contains(sample_name,'${part}')`)).entities;
+      // Puts an account with two active contacts on hold and returns the lines the account rule created.
+      let attempt = 0;
+      const holdLines = async () => {
+        const suffix = `cm_engine${++attempt}_`;
+        const acc = await account(suffix);
+        for (const n of ["Ann", "Bob"]) {
+          const id = await contact(acc, `${suffix}${n}`);
+          cleanups.push(async () => { for (const t of await followUps([id])) await deleteDevRecord("tasks", t.activityid); });
+        }
+        await updateDevRecord("accounts", acc, { creditonhold: true }); // must not fail the save
+        return linesNamed(`ZZ_RB_set_${STAMP}_${suffix}`);
+      };
       try {
-        taskRule = await authorRule({
-          name: `ZZ_RB_set_cm_${cmStamp}`, rootNodeId: taskRootId, tableLogicalName: "task", triggers: "1",
-          conditions: [{ nodeId: taskRootId, conditionType: 1, column: "subject", operator: 7, valueSource: 1, literal: marker }],
-          actions: [{ actionType: 6, fireOn: 1, targetNodeId: taskRootId,
-            fieldMapping: JSON.stringify([{ target: "description", source: "root", column: "subject" }]) }],
-          // Enforcement settle: a single task create until the engine stamps its description.
+        rules.push(await authorRule({
+          name: `ZZ_RB_set_line_${STAMP}`, rootNodeId: lineRootId, tableLogicalName: "sample_orderline", triggers: "1",
+          conditions: [{ nodeId: lineRootId, conditionType: 1, column: "sample_name", operator: 7, valueSource: 1, literal: marker }],
+          actions: [{ actionType: 6, fireOn: 1, targetNodeId: lineRootId,
+            fieldMapping: JSON.stringify([{ target: "sample_notes", source: "root", column: "sample_name" }]) }],
+          // Enforcement settle: a single line create until the engine stamps its notes.
           settleProbe: async () => {
-            const id = await createSubject("tasks", { subject: `${marker}_cm_settle_${Date.now()}` });
-            probeTaskIds.push(id);
-            const row = await description(id);
-            return row.description === row.subject;
+            const id = await createSubject("sample_orderlines", { sample_name: `${marker}_settle_${Date.now()}` });
+            const row = await api.retrieveRecord("sample_orderlines", id, "?$select=sample_name,sample_notes");
+            return row.sample_notes === row.sample_name;
           },
-        });
+        }));
+        // One line per active contact, all in one batch.
+        rules.push(await authorRule({
+          name: `ZZ_RB_set_lines_${STAMP}`, rootNodeId: cfg.account, tableLogicalName: "account", triggers: "4",
+          conditions: [{ nodeId: cfg.account, conditionType: 1, column: "creditonhold", operator: 1, valueSource: 1, literal: "true" }],
+          actions: [{ actionType: 5, fireOn: 1, targetTable: "sample_orderline", targetNodeId: cfg.contacts,
+            fieldMapping: JSON.stringify([{ target: "sample_name", source: "template", template: "{row.fullname}" }]),
+            rowFilter: { criteria: [{ fieldName: "statecode", operator: "eq", value: "0" }] } }],
+          settleProbe: async () => (await holdLines()).length > 0,
+        }));
 
-        // A user-issued CreateMultiple with no ids reaches the same path; each task gets its own subject.
+        // A user-issued CreateMultiple with no ids reaches the same path; each line gets its own name.
         const org = devOrg("user");
-        // Polled (settle.ts eventually): fresh tasks, account and contacts per attempt.
+        // Polled (settle.ts eventually): fresh lines, account and contacts per attempt.
         await eventually(async () => {
-          const bulk = await org.request("POST", "tasks/Microsoft.Dynamics.CRM.CreateMultiple", {
-            Targets: [1, 2].map((n) => ({ "@odata.type": "Microsoft.Dynamics.CRM.task", subject: `${marker}_cm_user_${n}` })),
+          const bulk = await org.request("POST", "sample_orderlines/Microsoft.Dynamics.CRM.CreateMultiple", {
+            Targets: [1, 2].map((n) => ({ "@odata.type": "Microsoft.Dynamics.CRM.sample_orderline", sample_name: `${marker}_user_${n}` })),
           });
-          console.log(`PROBE user CreateMultiple of tasks without ids: status=${bulk.status}${bulk.ok ? "" : ` ${bulk.text}`}`);
-          expect(bulk.ok).toBe(true);
+          console.log(`PROBE user CreateMultiple of order lines without ids: status=${bulk.status}${bulk.ok ? "" : ` ${bulk.text}`}`);
+          expect(bulk.ok, bulk.text).toBe(true);
           const userIds: string[] = bulk.json?.Ids ?? [];
-          probeTaskIds.push(...userIds);
           expect(userIds.length).toBe(2);
           for (const id of userIds) {
-            const row = await description(id);
-            expect(row.description).toBe(row.subject);
+            const row = await api.retrieveRecord("sample_orderlines", id, "?$select=sample_name,sample_notes");
+            expect(row.sample_notes).toBe(row.sample_name);
           }
 
-          // The engine-issued CreateMultiple: the suite's account rule creates one follow-up per active contact.
-          const acc = await account("cm");
-          contactIds = [await contact(acc, "cm_Ann"), await contact(acc, "cm_Bob")];
-          await updateDevRecord("accounts", acc, { creditonhold: true }); // must not fail the save
-
-          const created = (await api.retrieveMultipleRecords("tasks",
-            `?$select=activityid,subject,description&$filter=(${contactIds.map((c) => `_regardingobjectid_value eq ${c}`).join(" or ")})`)).entities;
-          console.log(`PROBE engine CreateMultiple of follow-ups under a task OnCreate rule: ${created.length} task(s), ` +
-            `descriptions ${created.map((t) => (t.description === t.subject ? "own" : JSON.stringify(t.description))).join(",")}`);
+          // The engine-issued CreateMultiple: the account rule creates one line per active contact.
+          const created = await holdLines();
+          console.log(`PROBE engine CreateMultiple of order lines under an OnCreate rule: ${created.length} line(s), ` +
+            `notes ${created.map((l) => (l.sample_notes === l.sample_name ? "own" : JSON.stringify(l.sample_notes))).join(",")}`);
           expect(created.length).toBe(2);
-          for (const t of created) expect(t.description).toBe(t.subject);
+          for (const l of created) expect(l.sample_notes).toBe(l.sample_name);
         }, { label: "CreateMultiple probe" });
       } finally {
-        const leftovers = contactIds.length
-          ? await api.retrieveMultipleRecords("tasks",
-            `?$select=activityid&$filter=(${contactIds.map((c) => `_regardingobjectid_value eq ${c}`).join(" or ")})`)
-            .catch(() => ({ entities: [] as any[] }))
-          : { entities: [] as any[] };
-        for (const t of leftovers.entities) await deleteDevRecord("tasks", t.activityid).catch(() => {});
-        for (const id of probeTaskIds) await deleteDevRecord("tasks", id).catch(() => {});
+        for (const l of await linesNamed(marker).catch(() => [] as any[])) await deleteDevRecord("sample_orderlines", l.sample_orderlineid).catch(() => {});
       }
     }, 300_000);
   });

@@ -1,11 +1,14 @@
-Ascentix Rules Engine
-Copyright 2026 Ascentix Software
+Rules Engine
+Copyright 2026 Matt LaCasse
 
 This product is distributed as a managed Dataverse solution, free of charge, under
 the Apache License, Version 2.0. The full license text is in the LICENSE file that
 accompanies this notice.
 
-Source code: https://github.com/ascentix-software/Ascentix-Rules-Engine
+Source code: https://github.com/Matt-LaCasse/Rules-Engine
+
+Microsoft, Azure DevOps, Dataverse and Power Platform are trademarks of the Microsoft group of
+companies. This project is not affiliated with, endorsed by or sponsored by Microsoft.
 
 
 ================================================================================
@@ -15,13 +18,13 @@ Source code: https://github.com/ascentix-software/Ascentix-Rules-Engine
 Two web resources in the managed solution are build products that embed
 third-party code and assets, and therefore redistribute them:
 
-  * asx_ruleeditor.js  - the Rule Builder bundle (React + Fluent UI v9 and their
+  * mlc_ruleeditor.js  - the Rule Builder bundle (React + Fluent UI v9 and their
                          transitive dependencies, bundled by esbuild).
-  * asx_editor.css     - the font/boot-shell web resource, which base64-embeds the
+  * mlc_editor.css     - the font/boot-shell web resource, which base64-embeds the
                          Manrope variable font.
 
-The plugin assembly (AscentixRulesEnginePlugin.dll) and the remaining web
-resources (asx_rulesengine.js, asx_authoringforms.js, the HTML shells, the table
+The plugin assembly (MLCRulesEnginePlugin.dll) and the remaining web
+resources (mlc_rulesengine.js, mlc_authoringforms.js, the HTML shells, the table
 icons) contain no third-party code; see section 2.
 
 The licenses below require their copyright notices - and, for the MIT and SIL Open
@@ -34,7 +37,7 @@ reproduced verbatim.
 --------------------------------------------------------------------------------
 
 Manrope (variable font), obtained via the npm package @fontsource-variable/manrope
-and base64-embedded into the asx_editor.css web resource.
+and base64-embedded into the mlc_editor.css web resource.
 
 Copyright 2019 The Manrope Project Authors (https://github.com/sharanda/manrope)
 
@@ -134,7 +137,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 1.2  MIT License
 --------------------------------------------------------------------------------
 
-The following components are bundled into the asx_ruleeditor.js web resource under
+The following components are bundled into the mlc_ruleeditor.js web resource under
 the MIT License. Their copyright notices, as published in each package, are:
 
   React, React DOM
@@ -197,8 +200,8 @@ Fluent icon glyphs bundled via @fluentui/react-icons:
     Usage of the fonts and icons referenced in Fluent UI React is subject to the
     terms listed at https://aka.ms/fluentui-assets-license (the Microsoft Fabric
     Assets License Agreement). Microsoft retains ownership of those assets; they
-    are included here under that agreement and are not relicensed by Ascentix
-    Software. This does not restrict your use of this product - it records that
+    are included here under that agreement and are not relicensed by Matt
+    LaCasse. This does not restrict your use of this product - it records that
     the icon artwork is Microsoft's rather than ours.
 
 
@@ -206,7 +209,7 @@ Fluent icon glyphs bundled via @fluentui/react-icons:
 1.3  Apache License, Version 2.0
 --------------------------------------------------------------------------------
 
-@swc/helpers - runtime helper functions bundled into the asx_ruleeditor.js web
+@swc/helpers - runtime helper functions bundled into the mlc_ruleeditor.js web
 resource as a transitive dependency of Fluent UI React.
 
     Copyright 2024 SWC contributors.
@@ -238,7 +241,7 @@ only to make the boundary explicit.
   Microsoft.CrmSdk.CoreAssemblies (Microsoft.Xrm.Sdk, Microsoft.Crm.Sdk.Proxy)
     The engine compiles against these, but Dataverse supplies them at runtime. The
     solution's PluginAssemblies folder contains exactly one assembly - the engine's
-    own AscentixRulesEnginePlugin.dll - and no Microsoft SDK assembly is
+    own MLCRulesEnginePlugin.dll - and no Microsoft SDK assembly is
     packaged with it. Governed by the license accompanying that NuGet package.
 
   Build and test tooling, each under its own license: esbuild, TypeScript,
@@ -250,14 +253,14 @@ only to make the boundary explicit.
   bundle entry point and is not present in any shipped web resource.
 
   marked converts this product's own Markdown documentation to HTML at build time;
-  the resulting HTML is Ascentix content and no marked code is bundled.
+  the resulting HTML is project content and no marked code is bundled.
 
 
 ================================================================================
 3. HOW TO VERIFY
 ================================================================================
 
-The set of components bundled into asx_ruleeditor.js is reproducible: build the
+The set of components bundled into mlc_ruleeditor.js is reproducible: build the
 client with `npm run build` under client/ and pass esbuild `--metafile`; every
 third-party input appears in the metafile. The Manrope embedding is produced by
 client/scripts/build-font-css.mjs.

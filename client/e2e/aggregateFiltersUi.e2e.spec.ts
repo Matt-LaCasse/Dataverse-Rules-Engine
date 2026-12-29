@@ -15,7 +15,7 @@ import { CHOICE } from "./liveLabels";
 //     the live textarea value (rewriteAggregate :154-184, findAggregateSpan :89-116).
 //   * AggregateFilterDialog ("Only rows where…") writes TWO things that must agree: a
 //     ` filter:<key>` clause inside the aggregate call (insertFilterToken,
-//     valueExpressions.tsx:118-123) and a sidecar `filters` map serialised into asx_fieldmapping
+//     valueExpressions.tsx:118-123) and a sidecar `filters` map serialised into mlc_fieldmapping
 //     (fieldMapping.ts:144-148). If they disagree, Core/Actions/FieldMappingParser.cs:129-149
 //     throws and EVERY write the action performs fails. The C# parser is unit-tested on its own
 //     (AggregateFilterParserTests). These cases produce the payload from the product instead.
@@ -29,9 +29,9 @@ import { CHOICE } from "./liveLabels";
 // on live Dataverse column metadata (see openCalculationMapping below), which a fixture DOM does
 // not supply.
 //
-// ORACLE: the persisted `asx_fieldmapping` JSON (the engine contract, so a mis-serialised entry
+// ORACLE: the persisted `mlc_fieldmapping` JSON (the engine contract, so a mis-serialised entry
 // is a silent production failure) plus the same mapping read back OUT of the dialog after a hub
-// reload, plus asx_ValidateRule's verdict on the saved rule. The reload half carries the most:
+// reload, plus mlc_ValidateRule's verdict on the saved rule. The reload half carries the most:
 // it is the only assertion that a filtered aggregate survives persist-and-re-load through the
 // product. Execution stays covered by ruleBehaviorWrite / ruleBehaviorAggregate.
 
@@ -46,14 +46,14 @@ const actionOf = async (ruleId: string) => {
   const r = await api.retrieveMultipleRecords(
     ENTITY_SET.action,
     `?$filter=${LOOKUP.ruleOfAction} eq ${ruleId}` +
-    `&$select=asx_actiontype,asx_fieldmapping,${LOOKUP.actionTargetNode}`,
+    `&$select=mlc_actiontype,mlc_fieldmapping,${LOOKUP.actionTargetNode}`,
   );
   return r.entities[0] as Record<string, unknown>;
 };
 
-// The shape asx_fieldmapping carries for a Calculation source. `filters` is the raw editor
+// The shape mlc_fieldmapping carries for a Calculation source. `filters` is the raw editor
 // NodeFilterGroupModel tree (model/nodeFilter.ts), keyed by the `filter:<key>` clause in the
-// expression, NOT the asx_nodefiltergroup/criterion rows a CONDITION filter writes, which is why
+// expression, NOT the mlc_nodefiltergroup/criterion rows a CONDITION filter writes, which is why
 // its operator is the numeric ComparisonOperator code and not a FetchXML token.
 interface FilterLeaf { kind?: string; column?: string; operator?: number; valueSource?: number; value?: string }
 interface FilterGroup { kind?: string; op?: string; rules?: FilterLeaf[] }
@@ -84,7 +84,7 @@ const rand = () => Math.random().toString(36).slice(2, 8);
 
 // Skeleton for both cases: a two-level config tree plus a Draft rule that already HAS a condition
 // (authored by REST so the browser only has to author the action) and no actions. The condition
-// exists purely so asx_ValidateRule has something to validate: a rule with none is rejected with
+// exists purely so mlc_ValidateRule has something to validate: a rule with none is rejected with
 // STRUCT_NO_CONDITIONS regardless of how good the mapping is.
 async function skeleton(name: string) {
   const cfg = await createOrderConfigTree(name);
@@ -265,10 +265,10 @@ test("a filtered aggregate authored in the Map columns dialog persists expressio
     await saveRule(frame);
 
     const action = await actionOf(rule.ruleId);
-    expect(action.asx_actiontype).toBe(6); // UpdateRecord
+    expect(action.mlc_actiontype).toBe(6); // UpdateRecord
     expect(action[LOOKUP.actionTargetNode]).toBe(cfg.rootId);
 
-    const mapping = JSON.parse(String(action.asx_fieldmapping)) as MappingEntry[];
+    const mapping = JSON.parse(String(action.mlc_fieldmapping)) as MappingEntry[];
     expect(mapping.length).toBe(1);
     const [entry] = mapping;
     expect(entry.target).toBe("sample_ordertotal");
@@ -285,7 +285,7 @@ test("a filtered aggregate authored in the Map columns dialog persists expressio
     expect(f1.rules?.length).toBe(1);
     // operator 3 = GreaterThan on the numeric ComparisonOperator enum. A node-filter CRITERION row
     // stores the FetchXML token "gt" instead (save/diff.ts operatorToFetchOp). This payload is
-    // JSON inside asx_fieldmapping, not a criterion row, so the numeric code is the right answer
+    // JSON inside mlc_fieldmapping, not a criterion row, so the numeric code is the right answer
     // and "gt" here would mean the wrong serialiser ran.
     expect(f1.rules?.[0]).toMatchObject({
       kind: "rule", column: "sample_lineamount", operator: 3, valueSource: 1, value: "100",
@@ -383,7 +383,7 @@ test("the Aggregates chip row rewrites the aggregate in place, including across 
 
     await saveRule(frame);
 
-    const mapping = JSON.parse(String((await actionOf(rule.ruleId)).asx_fieldmapping)) as MappingEntry[];
+    const mapping = JSON.parse(String((await actionOf(rule.ruleId)).mlc_fieldmapping)) as MappingEntry[];
     expect(mapping.length).toBe(1);
     expect(String(mapping[0].expression).toLowerCase()).toBe(EXPECTED.toLowerCase());
     // No filter was ever authored, so serializeFieldMapping (fieldMapping.ts:144-148) must omit

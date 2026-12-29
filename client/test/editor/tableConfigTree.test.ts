@@ -9,10 +9,10 @@ const CHILD_NODE = "cccccccc-cccc-cccc-cccc-cccccccccccc";
 const GRANDCHILD = "dddddddd-dddd-dddd-dddd-dddddddddddd";
 
 const NODES: Record<string, any> = {
-  [ROOT]: { asx_tableconfigid: ROOT, asx_name: "Root", asx_tablelogicalname: "account", asx_tableconfigtype: 1 },
-  [LOOKUP_NODE]: { asx_tableconfigid: LOOKUP_NODE, asx_name: "Lookup", asx_tablelogicalname: "contact", asx_tableconfigtype: 2 },
-  [CHILD_NODE]: { asx_tableconfigid: CHILD_NODE, asx_name: "Child", asx_tablelogicalname: "task", asx_tableconfigtype: 3 },
-  [GRANDCHILD]: { asx_tableconfigid: GRANDCHILD, asx_name: "Grandchild", asx_tablelogicalname: "annotation", asx_tableconfigtype: 2 },
+  [ROOT]: { mlc_tableconfigid: ROOT, mlc_name: "Root", mlc_tablelogicalname: "account", mlc_tableconfigtype: 1 },
+  [LOOKUP_NODE]: { mlc_tableconfigid: LOOKUP_NODE, mlc_name: "Lookup", mlc_tablelogicalname: "contact", mlc_tableconfigtype: 2 },
+  [CHILD_NODE]: { mlc_tableconfigid: CHILD_NODE, mlc_name: "Child", mlc_tablelogicalname: "task", mlc_tableconfigtype: 3 },
+  [GRANDCHILD]: { mlc_tableconfigid: GRANDCHILD, mlc_name: "Grandchild", mlc_tablelogicalname: "annotation", mlc_tableconfigtype: 2 },
 };
 
 // Build a fake port from a parent→children adjacency map.
@@ -38,7 +38,7 @@ function port(children: Record<string, string[]>, nodes: Record<string, any> = N
 }
 
 describe("loadTableConfigTree", () => {
-  it("loads the whole tree by BFS over asx_parenttable", async () => {
+  it("loads the whole tree by BFS over mlc_parenttable", async () => {
     const map = await loadTableConfigTree(port({ [ROOT]: [LOOKUP_NODE, CHILD_NODE], [CHILD_NODE]: [GRANDCHILD] }), ROOT);
     expect(Object.keys(map).sort()).toEqual([ROOT, LOOKUP_NODE, CHILD_NODE, GRANDCHILD].sort());
     expect(map[LOOKUP_NODE].tableConfigType).toBe("LookupTable");
@@ -61,10 +61,10 @@ describe("loadTableConfigTree", () => {
     const nodes: Record<string, any> = {};
     const children: Record<string, string[]> = {};
     let prev = "00000000-0000-0000-0000-000000000000";
-    nodes[prev] = { asx_tableconfigid: prev, asx_name: "n0", asx_tablelogicalname: "account", asx_tableconfigtype: 1 };
+    nodes[prev] = { mlc_tableconfigid: prev, mlc_name: "n0", mlc_tablelogicalname: "account", mlc_tableconfigtype: 1 };
     for (let i = 1; i <= 29; i++) {
       const id = `00000000-0000-0000-0000-0000000000${String(i).padStart(2, "0")}`;
-      nodes[id] = { asx_tableconfigid: id, asx_name: "n" + i, asx_tablelogicalname: "account", asx_tableconfigtype: 2 };
+      nodes[id] = { mlc_tableconfigid: id, mlc_name: "n" + i, mlc_tablelogicalname: "account", mlc_tableconfigtype: 2 };
       children[prev] = [id];
       prev = id;
     }

@@ -40,8 +40,8 @@ describe('run status and log lines', () => {
   const clean: ImportReport = { results: [r('A', 'created'), r('B', 'unchanged')], archived: [], wouldArchive: [], leftAlone: [], failed: [] };
 
   it('warns_for_a_record_whose_table_is_unknown_on_an_imported_rule', () => {
-    const unknown = { ...clean, results: [r('A', 'created', ['Could not check record 1234 in asx_fieldmapping: its table is unknown.'])] };
-    expect(warnings(unknown)).toEqual(['A: Could not check record 1234 in asx_fieldmapping: its table is unknown.']);
+    const unknown = { ...clean, results: [r('A', 'created', ['Could not check record 1234 in mlc_fieldmapping: its table is unknown.'])] };
+    expect(warnings(unknown)).toEqual(['A: Could not check record 1234 in mlc_fieldmapping: its table is unknown.']);
     expect(warnings({ ...clean, results: [r('A', 'updated', ['Definition unchanged; rule set updated.'])] })).toEqual([]);
   });
 
