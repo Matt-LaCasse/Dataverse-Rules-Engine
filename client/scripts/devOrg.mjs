@@ -119,7 +119,7 @@ function cached(key) {
   return hit && Date.now() < hit.exp - SKEW_MS ? hit.token : undefined;
 }
 
-// Mirrors pipelines/client-ci.yml's Deploy stage: a short-lived Dataverse token for the
+// Mirrors deploy.yml's Deploy step: a short-lived Dataverse token for the
 // signed-in az user. Requires a local `az login` with access to the org. Synchronous.
 export function mintAzToken(resource, { exec = execFileSync } = {}) {
   const url = resource.replace(/\/+$/, "");

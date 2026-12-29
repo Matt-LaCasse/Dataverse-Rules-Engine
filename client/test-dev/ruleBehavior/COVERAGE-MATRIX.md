@@ -203,9 +203,9 @@ the browser pins that were skipped pending that deploy are now un-skipped and gr
 | Row-count "Between N and M" collapsed to "Exactly N" while the Minimum was typed up to the Maximum, discarding the in-progress range | `CountModeFields` holds the chosen mode; `canExpress()` breaks the exactly/between overlap | `conditionTypesUi.e2e` — "'Between N and M' keeps both inputs while the minimum is typed up to the maximum" **green** |
 | Fluent `<Field>` publishes its generated control id on a React *context* that every field-aware control adopts — portals included — so `label[for]` bound the wrong control: the record picker's "Advanced filter" checkbox announced as "Value" (WCAG 4.1.2), and two comboboxes shared one id | `<OutsideField>` barrier (`src/editor/ui/fieldScope.tsx`) at each dialog root and around each composite's secondary controls | `editorA11yIds.e2e` — "editor control ids are unique and labels bind to their own control" **green**, asserting BOTH zero duplicate ids across the whole editor frame and the checkbox's own accessible name |
 
-## Run hygiene: the local e2e suite and the L2 pipeline SHARE the DEV org
+## Run hygiene: the local e2e suite and the L2 workflow SHARE the DEV org
 
-**Never run `npm run test:e2e` while the L2 pipeline (`client-live.yml`) is running, and vice
+**Never run `npm run test:e2e` while the L2 workflow (`live-tests.yml`) is running, and vice
 versa.** Both author, publish and delete `ZZ_RB_` fixtures against the same org, and both call
 `sweepRuleBehaviorOrphans()` — which deletes every `ZZ_RB_` row it finds, including the *other*
 run's live fixtures.
@@ -227,7 +227,7 @@ and e2e 64/64. The red run was commit `2337e68` and the green re-run `8d90a0a`; 
 differ ONLY in e2e specs and this file — no production code and nothing the L2 suite loads — so
 the engine and bundle under test were identical across the red and the green. That is the proof
 the 29 failures were concurrency and not the deployed change. Before starting a live run, check
-`az pipelines runs list --status inProgress` — a merge to main queues L2 automatically, so the
+`gh run list --status in_progress` — a merge to develop runs L2 automatically, so the
 window opens without anyone asking for it.
 
 ### A second way to break L2: start it mid-deploy

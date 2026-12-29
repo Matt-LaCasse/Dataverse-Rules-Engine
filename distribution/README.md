@@ -1,9 +1,9 @@
 # distribution/
 
-Files bundled into every release artifact by `pipelines/solution-release.yml`.
+Files attached to every release by `.github/workflows/release.yml`.
 
-On a release run (a `version` other than `0`) the pipeline copies `LICENSE` and `NOTICE` from this
-folder and the migration script from `scripts/migrate/` into the `solution` build artifact next to
+On a release run (a `version` other than `0`) `pipelines/New-ReleaseFiles.ps1` copies `LICENSE` and `NOTICE` from this
+folder and the migration script from `scripts/migrate/` next to
 the exported zips, and writes `SHA256SUMS.txt` (sha256sum format) over the zips and the script. Nothing here is read at
 build or runtime by the engine itself.
 
@@ -33,5 +33,5 @@ There are two licensed surfaces and each needs its own pair of files.
 deliberately different in depth but must never disagree on facts. When a bundled dependency
 changes, update both.
 
-The `Copy-Item` steps in `pipelines/solution-release.yml` reference `distribution/LICENSE` and
+`pipelines/New-ReleaseFiles.ps1` references `distribution/LICENSE` and
 `distribution/NOTICE` by path, so both filenames and this folder are load-bearing.

@@ -1,0 +1,64 @@
+name: Live tests
+
+# Seeds the development environment and runs the DEV contract suite (L2). Called by deploy.yml and
+# release.yml, which hold the environment's concurrency group: two runs at once delete each other's
+# ZZ_RB_ test rows.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  l2:
+    runs-on: windows-latest
+    environment: rules-engine-dev
+    timeout-minutes: 75
+    env:
+      DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: client
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Install
+        run: npm ci
+
+      # Signs in last: az can renew its token only for a few minutes after this step.
+      - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ vars.DEPLOY_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Seed fixtures and run L2
+        env:
+          SERVICE_PRINCIPAL_CLIENT_ID: ${{ vars.SERVICE_PRINCIPAL_CLIENT_ID }}
+          SERVICE_PRINCIPAL_CLIENT_SECRET: ${{ secrets.SERVICE_PRINCIPAL_CLIENT_SECRET }}
+          SERVICE_PRINCIPAL_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AUTHOR_SP_CLIENT_ID: ${{ vars.AUTHOR_SP_CLIENT_ID }}
+          AUTHOR_SP_CLIENT_SECRET: ${{ secrets.AUTHOR_SP_CLIENT_SECRET }}
+          AUTHOR_SP_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+        run: |
+          # GitHub passes an unset secret or variable as an empty string.
+          $names = 'DATAVERSE_URL', 'SERVICE_PRINCIPAL_CLIENT_ID', 'SERVICE_PRINCIPAL_CLIENT_SECRET', 'SERVICE_PRINCIPAL_TENANT_ID', 'AUTHOR_SP_CLIENT_ID', 'AUTHOR_SP_CLIENT_SECRET'
+          $missing = $names | Where-Object { -not [Environment]::GetEnvironmentVariable($_) }
+          if ($missing) { throw "Not set in GitHub: $($missing -join ', ')" }
+          node scripts/seed-dev-fixtures.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'seed-dev-fixtures failed' }
+          npx vitest run --config vitest.config.dev.ts --reporter=default --reporter=junit --reporter=./test-dev/failFastReporter.ts --outputFile="$env:RUNNER_TEMP/l2-junit.xml"
+          if ($LASTEXITCODE -ne 0) { throw 'L2 DEV contract suite failed' }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: l2-results
+          path: ${{ runner.temp }}/l2-junit.xml
+          if-no-files-found: ignore

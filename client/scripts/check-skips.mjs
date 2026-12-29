@@ -49,9 +49,7 @@ for (const root of ROOTS) {
   }
 }
 
-// Pipeline YAML: a test-file `--exclude` in a pipeline is a skip by another name, same rule.
-// (Introduced for the channel-suite exclusion in templates/live-l2-job.yml, which is gated on
-// the SERVICE_PRINCIPAL_* app-user provisioning.)
+// Workflow YAML: a test-file `--exclude` in a workflow is a skip by another name, same rule.
 function* walkYml(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, entry.name);
@@ -60,21 +58,21 @@ function* walkYml(dir) {
   }
 }
 try {
-  for (const file of walkYml("../pipelines")) {
+  for (const file of walkYml("../.github/workflows")) {
     const lines = readFileSync(file, "utf8").split("\n");
     lines.forEach((line, i) => {
       if (!line.includes("--exclude")) return;
       const context = lines.slice(Math.max(0, i - 3), i + 1).join("\n");
       const m = context.match(ANNOTATION);
       if (!m) {
-        failures.push(`${file}:${i + 1}: pipeline --exclude without a SKIP(reason, issue, expires: YYYY-MM-DD) comment`);
+        failures.push(`${file}:${i + 1}: workflow --exclude without a SKIP(reason, issue, expires: YYYY-MM-DD) comment`);
       } else if (m[1] < today) {
-        failures.push(`${file}:${i + 1}: pipeline exclusion's SKIP annotation expired ${m[1]} (today: ${today})`);
+        failures.push(`${file}:${i + 1}: workflow exclusion's SKIP annotation expired ${m[1]} (today: ${today})`);
       }
     });
   }
 } catch {
-  /* pipelines dir missing in a partial checkout */
+  /* workflows dir missing in a partial checkout */
 }
 
 if (failures.length) {

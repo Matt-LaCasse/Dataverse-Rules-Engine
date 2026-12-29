@@ -35,7 +35,7 @@ Execution order is guard 1 → publisher 20 → registration 30. No filtering at
 on these steps. Add all guards and the five authoring APIs to the managed package.
 
 `pipelines/Configure-RuleAuthoring.ps1` provisions additive metadata and registrations;
-`pipelines/plugin-ci.yml` orders Schema, assembly deployment, and Register.
+`.github/workflows/deploy.yml` orders Schema, assembly deployment, and Register.
 See [revision deployment](deployment/published-rule-revisions.md) before deploying
 the client or packaging a managed release. Existing published rules stay enabled.
 

@@ -182,30 +182,16 @@ there is none.
 
 ## Continuous integration
 
-The pipelines that build and test this project are in `pipelines/`, written for Azure Pipelines.
-Two of them, `plugin-ci.yml` and `client-ci.yml`, are in two halves. The first half runs the
-tests and needs nothing but the repository. The second half deploys to the maintainer's Dataverse
-development environment and needs a `rules-engine-dev` variable group, an `Azure-DataverseCI`
-service connection, and, for the plug-in, the release signing key as a secure file.
+The workflows are in `.github/workflows/`, and the scripts they run are in `pipelines/`.
 
-To run these in your own Azure DevOps project, set the `deployToDev` parameter to `false` at the
-top of the file:
+| Workflow | Runs | What it does |
+|---|---|---|
+| `ci.yml` | pull requests, pushes to `main` | Builds and runs the offline tests |
+| `deploy.yml` | merges to `develop`, or by hand | Runs `ci.yml`, deploys what changed to the maintainer's development environment, then runs the live suite |
+| `release.yml` | by hand, on `main` | Runs the live suite, exports the solutions after approval, and creates a draft release |
 
-```yaml
-parameters:
-  - name: deployToDev
-    type: boolean
-    default: false
-```
-
-That leaves you the test stages and drops every reference to the maintainer's environment. It has
-to be a template parameter rather than a runtime `condition:`, because Azure Pipelines resolves a
-secure file and a variable group when it validates the YAML, before any condition is read. A
-pipeline that merely skips those stages at run time still fails to compile without them.
-
-`client-live.yml`, `solution-release.yml` and `localization-deploy.yml` run the live suites,
-export the shipped solution, and deploy to the localization org, all against the maintainer's
-environments. There is nothing in them to run elsewhere.
+`deploy.yml` and `release.yml` need the maintainer's environment, so they skip themselves in a fork.
+Only `ci.yml` runs there.
 
 None of this is needed to contribute. The build and the two offline test suites run from a clean
 clone with no credentials at all, which is the same thing CI checks.

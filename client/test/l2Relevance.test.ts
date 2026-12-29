@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { l2Inputs, l2RelevantFiles } from "../scripts/l2-relevance.mjs";
 
-// client/scripts/l2-relevance.mjs: Client CI queues live L2 only when a merge changes a file L2 loads.
+// client/scripts/l2-relevance.mjs: deploy.yml runs live L2 only when a merge changes a file L2 loads.
 
 describe("l2RelevantFiles", () => {
   const inputs = new Set(["client/src/editor/load/odata.ts", "client/src/editor/webapi.ts"]);
@@ -11,14 +11,13 @@ describe("l2RelevantFiles", () => {
       .toEqual(["client/src/editor/load/odata.ts"]);
   });
 
-  it("treats the suite, its config, dependencies and the L2 pipeline files as relevant", () => {
+  it("treats the suite, its config, dependencies and the L2 workflow as relevant", () => {
     const always = [
       "client/test-dev/ruleRuns.dev.test.ts",
       "client/vitest.config.dev.ts",
       "client/package-lock.json",
       "client/scripts/seed-dev-fixtures.mjs",
-      "pipelines/templates/live-l2-job.yml",
-      "pipelines/Wait-DevDeploys.ps1",
+      ".github/workflows/live-tests.yml",
     ];
     expect(l2RelevantFiles(always, new Set())).toEqual(always);
   });
