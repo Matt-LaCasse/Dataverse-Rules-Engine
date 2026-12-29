@@ -45,6 +45,14 @@ jobs:
         shell: pwsh
         run: ./tests/migrate/Test-MigrateFromAscentix.ps1
 
+      - name: Test the old name check
+        shell: pwsh
+        run: ./tests/names/Test-TestNames.ps1
+
+      - name: Check for old names
+        shell: pwsh
+        run: ./tests/names/Test-Names.ps1
+
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
