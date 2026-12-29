@@ -21,15 +21,15 @@
     "check:staleness": "node scripts/print-test-staleness.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.61.1",
-    "@testing-library/dom": "^10.4.1",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.1",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^24.13.3",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
-    "@types/xrm": "^9.0.84",
+    "@types/xrm": "^9.0.99",
     "esbuild": "^0.28.2",
     "jsdom": "^29.1.1",
     "marked": "^12.0.2",
@@ -37,7 +37,7 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
-    "@fluentui/react-components": "^9.74.1",
+    "@fluentui/react-components": "^9.75.3",
     "@fontsource-variable/manrope": "^5.2.8",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
