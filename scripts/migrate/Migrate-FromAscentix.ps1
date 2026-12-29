@@ -15,9 +15,12 @@
 
   Each moved rule gets its own copy of its data model, including when several rules shared one.
 
+  Nested condition groups gave wrong results in v0.1.0.5. A rule that uses them can fire differently
+  after the move, and the report marks it.
+
   Not carried over: working drafts, archived and unpublished rules, revision and run history,
-  diagnostics, environment variable values, role assignments, rule owners, and your own forms or code
-  that call the old version.
+  rule set descriptions, diagnostics, environment variable values, role assignments, rule owners, and
+  your own forms or code that call the old version.
 .PARAMETER EnvironmentUrl
   The environment, for example https://contoso.crm.dynamics.com
 .PARAMETER Apply
@@ -216,7 +219,11 @@ function Test-Rule($Item, [hashtable] $Names) {
 
   $Item.RuleSet = "$($node['RuleSet'])"
   $Item.Scheduled = "$($node['Schedule']?['On'])" -eq 'true'
+  $nested = $false
   $triggers = foreach ($row in $node['Definition']['Rows']) {
+    if ("$($row['Entity'])" -ceq 'asx_conditiongroup') {
+      foreach ($attribute in $row['Attributes']) { if ("$($attribute['Key'])" -ceq 'asx_parentconditiongroup' -and $attribute['Value']?['Value']) { $nested = $true } }
+    }
     if ("$($row['Entity'])" -ceq 'asx_rule') {
       foreach ($attribute in $row['Attributes']) { if ("$($attribute['Key'])" -ceq 'asx_triggers') { "$($attribute['Value']['Value'])" -split ',' } }
     }
@@ -232,7 +239,9 @@ function Test-Rule($Item, [hashtable] $Names) {
     $result = [System.Text.Json.Nodes.JsonNode]::Parse("$($answer['Result'])")
   }
   catch { if (Test-StopsRun $_) { throw }; $Item.Result = 'Failed'; $Item.Message = "Import: $($_.Exception.Message)"; return }
-  $Item.Message = @($result['Messages'] | ForEach-Object { "$_" }) -join ' '
+  $messages = @($result['Messages'] | ForEach-Object { "$_" })
+  if ($nested) { $messages += 'The rule has nested condition groups, which can fire differently in the new version.' }
+  $Item.Message = $messages -join ' '
   if ("$($result['Outcome'])" -in 'wouldCreate', 'wouldUpdate', 'unchanged') { $Item.Result = 'Ready'; $Names[$key] = $Item.RuleId }
   else { $Item.Result = 'Failed' }
 }

@@ -231,6 +231,15 @@ Assert ($same[0].Result -eq 'Ready' -and $same[1].Result -eq 'Failed' -and $same
 Assert ($run.exit -eq 1) 'failures exit 1'
 Assert (@(Calls 'ExportRule' | Where-Object { $_.body -match "$(Id 1)|$(Id 2)|$(Id 3)" }).Count -eq 0) 'rules that are not moved are not exported'
 
+# Nested condition groups count differently in the new version.
+NewFake @((Rule 1 'Nested'), (Rule 2 'Flat'), (Rule 3 'Empty parent'))
+$fake.entry[(Id 1)] = @{ Extra = @((Row 'asx_conditiongroup' (Id 601) @{ asx_parentconditiongroup = (Value 'reference' (Id 600) 'asx_conditiongroup') })) }
+$fake.entry[(Id 2)] = @{ Extra = @((Row 'asx_conditiongroup' (Id 602) @{ asx_rule = (Value 'reference' (Id 2) 'asx_rule') })) }
+$fake.entry[(Id 3)] = @{ Extra = @((Row 'asx_conditiongroup' (Id 603) @{ asx_parentconditiongroup = $null })) }
+$run = Run @{ Apply = $true }
+AssertRule $run 'Nested' 'Moved' '*nested condition groups, which can fire differently*'
+AssertRule $run 'Flat' 'Moved' ''; AssertRule $run 'Empty parent' 'Moved' ''
+
 # Names the new side treats as the same.
 $other = @{ id = (Id 501); name = 'billing ' }; $shipping = @{ id = (Id 502); name = 'Shipping' }
 NewFake @((Rule 1 'Crédit' -RuleSet $billing), (Rule 2 'credit' -RuleSet $other), (Rule 3 'CREDIT' -RuleSet $shipping), (Rule 4 'credit'))
