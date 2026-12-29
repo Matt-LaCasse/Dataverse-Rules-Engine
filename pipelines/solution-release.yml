@@ -27,15 +27,15 @@ pool:
   vmImage: windows-latest
 
 variables:
-  - group: dataverse-dev
+  - group: rules-engine-dev
   - name: serviceConnection
-    value: DataverseRulesEngine-DEV
+    value: RulesEngine-DEV
   - name: outDir
     value: $(Build.ArtifactStagingDirectory)
   # The optional scheduler add-on (a cloud flow and its connection reference), provisioned
   # in DEV by pipelines/scheduler/Deploy-Scheduler.ps1 and shipped as its own solution.
   - name: SCHEDULER_SOLUTION_NAME
-    value: AscentixRulesEngineScheduler
+    value: mlc_RulesEngineScheduler
 
 stages:
   # Fail in a minute, not after the L2 gate: a malformed version, or one that isn't higher
@@ -146,29 +146,29 @@ stages:
                 try {
                   $reader = [IO.StreamReader]::new($zip.GetEntry('customizations.xml').Open())
                   try { [xml]$xml = $reader.ReadToEnd() } finally { $reader.Dispose() }
-                  foreach ($field in @('asx_draftof','asx_draftbaseversion','asx_isprivate','asx_publishedrevision','asx_publishedversion','asx_draftstamp','asx_publishhash','asx_ruleset','asx_lastimportedfrom','asx_lastimportedon','asx_sourcehash')) {
+                  foreach ($field in @('mlc_draftof','mlc_draftbaseversion','mlc_isprivate','mlc_publishedrevision','mlc_publishedversion','mlc_draftstamp','mlc_publishhash','mlc_ruleset','mlc_lastimportedfrom','mlc_lastimportedon','mlc_sourcehash')) {
                     if (!$xml.SelectSingleNode("//attribute[Name='$field']")) { throw "Package is missing $field" }
                   }
-                  # Entity names are schema names (asx_RuleRevision), so compare without case.
+                  # Entity names are schema names (mlc_RuleRevision), so compare without case.
                   $entities = @($xml.SelectNodes('//Entity/Name') | ForEach-Object InnerText)
-                  foreach ($table in @('asx_rulerevision','asx_publicationlock','asx_ruleset')) {
+                  foreach ($table in @('mlc_rulerevision','mlc_publicationlock','mlc_ruleset')) {
                     if ($entities -notcontains $table) { throw "Package is missing $table" }
                   }
                   # Custom APIs are packaged as customapis/<name>/customapi.xml, not in customizations.xml.
-                  foreach ($name in @('asx_OpenRuleDraft','asx_ReadPublishedRule','asx_RestoreRuleDraft','asx_CopyRule','asx_ExportRule','asx_ImportRule','asx_ArchiveRule')) {
+                  foreach ($name in @('mlc_OpenRuleDraft','mlc_ReadPublishedRule','mlc_RestoreRuleDraft','mlc_CopyRule','mlc_ExportRule','mlc_ImportRule','mlc_ArchiveRule')) {
                     $entry = $zip.GetEntry("customapis/$name/customapi.xml")
                     if (!$entry) { throw "Package is missing authoring API $name" }
                     $apiReader = [IO.StreamReader]::new($entry.Open())
                     try { [xml]$api = $apiReader.ReadToEnd() } finally { $apiReader.Dispose() }
                     if (!$api.SelectSingleNode('/customapi/plugintypeid')) { throw "Authoring API $name has no plug-in type" }
                   }
-                  $guards = @($xml.SelectNodes('//SdkMessageProcessingStep') | Where-Object { $_.PluginTypeName -like 'Ascentix.RulesEngine.Plugin.RuleRevisionGuardPlugin,*' -and $_.Stage -eq '20' -and $_.Mode -eq '0' -and $_.Rank -eq '1' })
-                  # Configure-RuleAuthoring.ps1: Create/Update/Delete on 12 rule-owned tables (asx_rule
-                  # Delete's is PreValidation, so 35 here), plus asx_rule Delete at PreOperation,
+                  $guards = @($xml.SelectNodes('//SdkMessageProcessingStep') | Where-Object { $_.PluginTypeName -like 'MLC.RulesEngine.Plugin.RuleRevisionGuardPlugin,*' -and $_.Stage -eq '20' -and $_.Mode -eq '0' -and $_.Rank -eq '1' })
+                  # Configure-RuleAuthoring.ps1: Create/Update/Delete on 12 rule-owned tables (mlc_rule
+                  # Delete's is PreValidation, so 35 here), plus mlc_rule Delete at PreOperation,
                   # SetState, Associate and Disassociate = 39. Change it with that table list.
                   if ($guards.Count -ne 39) { throw "Expected 39 packaged synchronous configuration guards; found $($guards.Count)" }
-                  foreach ($table in @('asx_rule','asx_tableconfig')) {
-                    $field = if ($table -eq 'asx_rule') { 'asx_draftof' } else { 'asx_isprivate' }
+                  foreach ($table in @('mlc_rule','mlc_tableconfig')) {
+                    $field = if ($table -eq 'mlc_rule') { 'mlc_draftof' } else { 'mlc_isprivate' }
                     $views = @($xml.SelectNodes("//savedquery/fetchxml/fetch/entity[@name='$table']"))
                     if (!$views.Count -or @($views | Where-Object { !$_.SelectSingleNode("filter/condition[@attribute='$field']") }).Count) { throw "Package contains unfiltered $table views" }
                   }
@@ -188,9 +188,10 @@ stages:
                   Copy-Item "$(outDir)/$(SCHEDULER_SOLUTION_NAME)_unmanaged.zip" "$(outDir)/$(SCHEDULER_SOLUTION_NAME)_${v}_unmanaged.zip"
                   Copy-Item "distribution/LICENSE" "$(outDir)/LICENSE"
                   Copy-Item "distribution/NOTICE"  "$(outDir)/NOTICE"
+                  Copy-Item "scripts/migrate/Migrate-FromAscentix.ps1" "$(outDir)/Migrate-FromAscentix.ps1"
                   # sha256sum format: <lowercase hex><two spaces><filename>, LF line endings,
                   # so downloaders can run `sha256sum -c SHA256SUMS.txt` as-is.
-                  $sums = Get-ChildItem "$(outDir)/*.zip" | Sort-Object Name | ForEach-Object {
+                  $sums = Get-ChildItem "$(outDir)/*" -Include *.zip, Migrate-FromAscentix.ps1 | Sort-Object Name | ForEach-Object {
                     "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name
                   }
                   [IO.File]::WriteAllText("$(outDir)/SHA256SUMS.txt", ($sums -join "`n") + "`n")
@@ -246,7 +247,7 @@ stages:
           # Nothing in this pipeline writes to main: the export is captured
           # automatically so it cannot drift, and a person decides when it lands.
           - pwsh: |
-              git config user.email "pipeline@ascentixsoftware.com"
+              git config user.email "solution-release@users.noreply.github.com"
               git config user.name "solution-release pipeline"
               git add -A Solutions
               git diff --cached --quiet
@@ -275,7 +276,7 @@ stages:
           # website ships. The notes are this version's CHANGELOG section when the source tree
           # already has one; otherwise they point at CHANGELOG.md, and the release can be
           # edited on GitHub once the entry lands. Beta (0.x) versions are marked pre-release.
-          # Uses the "github.com_ascentix-software (1)" GitHub service connection in ADO.
+          # Uses the "github.com_Matt-LaCasse" GitHub service connection in ADO.
           - ${{ if ne(parameters.version, '0') }}:
               - pwsh: |
                   $v = "${{ parameters.version }}"
@@ -303,7 +304,7 @@ stages:
               - task: GitHubRelease@1
                 displayName: Publish GitHub Release
                 inputs:
-                  gitHubConnection: 'github.com_ascentix-software (1)'
+                  gitHubConnection: 'github.com_Matt-LaCasse'
                   repositoryName: $(Build.Repository.Name)
                   action: create
                   tagSource: userSpecifiedTag
@@ -318,6 +319,7 @@ stages:
                     $(outDir)/$(SOLUTION_NAME)_${{ parameters.version }}_unmanaged.zip
                     $(outDir)/$(SCHEDULER_SOLUTION_NAME)_${{ parameters.version }}_managed.zip
                     $(outDir)/$(SCHEDULER_SOLUTION_NAME)_${{ parameters.version }}_unmanaged.zip
+                    $(outDir)/Migrate-FromAscentix.ps1
                     $(outDir)/SHA256SUMS.txt
                     $(outDir)/LICENSE
                     $(outDir)/NOTICE

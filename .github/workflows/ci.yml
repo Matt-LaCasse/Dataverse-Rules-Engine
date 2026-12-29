@@ -37,6 +37,10 @@ jobs:
         shell: pwsh
         run: ./tests/pipelines/Test-DeployWebResources.ps1
 
+      - name: Test the pipeline resources
+        shell: pwsh
+        run: ./tests/pipelines/Test-PipelineResources.ps1
+
       - name: Test the migration tool
         shell: pwsh
         run: ./tests/migrate/Test-MigrateFromAscentix.ps1

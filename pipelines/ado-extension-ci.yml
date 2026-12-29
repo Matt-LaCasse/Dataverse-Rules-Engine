@@ -2,8 +2,8 @@ name: ado-extension-ci-$(Date:yyyyMMdd)-$(Rev:r)
 
 # Builds the Azure DevOps extension and keeps each .vsix as a pipeline artifact. It needs no Dataverse
 # environment and never publishes to the Marketplace.
-#   public:  AscentixSoftware.rules-transport-tasks (Rules Transport Tasks), artifact ado-extension-public
-#   private: AscentixSoftware.ascentix-rules-transport (the test build, from vss-extension.dev.json),
+#   public:  MattLaCasse.rules-transport-tasks (Rules Transport Tasks), artifact ado-extension-public
+#   private: MattLaCasse.rules-transport-tasks-dev (the test build, from vss-extension.dev.json),
 #            artifact ado-extension-private
 # A develop push builds both. A manual run picks one or both.
 

@@ -4,7 +4,7 @@
       "shared_commondataserviceforapps": {
         "runtimeSource": "embedded",
         "connection": {
-          "connectionReferenceLogicalName": "asx_SchedulerDataverse"
+          "connectionReferenceLogicalName": "mlc_SchedulerDataverse"
         },
         "api": {
           "name": "shared_commondataserviceforapps"
@@ -134,7 +134,7 @@
               "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
             },
             "parameters": {
-              "actionName": "asx_StartDueSchedules"
+              "actionName": "mlc_StartDueSchedules"
             },
             "authentication": "@parameters('$authentication')",
             "retryPolicy": {
@@ -234,7 +234,7 @@
                           "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
                         },
                         "parameters": {
-                          "actionName": "asx_ProcessRunPage",
+                          "actionName": "mlc_ProcessRunPage",
                           "item/RunId": "@items('For_each_run')",
                           "item/FailedRecordId": "@if(empty(variables('failedRecordId')), null, variables('failedRecordId'))",
                           "item/FailedMessage": "@variables('failedMessage')"
@@ -348,7 +348,7 @@
                             ]
                           },
                           "type": "Compose",
-                          "inputs": "@indexOf(variables('errorText'), 'asx_ProcessRunPage:record-failed:')"
+                          "inputs": "@indexOf(variables('errorText'), 'mlc_ProcessRunPage:record-failed:')"
                         },
                         "Is_record_failed": {
                           "runAfter": {
@@ -362,7 +362,7 @@
                               {
                                 "contains": [
                                   "@variables('errorText')",
-                                  "asx_ProcessRunPage:record-failed:"
+                                  "mlc_ProcessRunPage:record-failed:"
                                 ]
                               },
                               {

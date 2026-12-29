@@ -3,7 +3,7 @@ name: client-ci-$(Date:yyyyMMdd)-$(Rev:r)
 parameters:
   # Everything that touches the maintainer's Dataverse environment lives behind this.
   # It is a template parameter, not a runtime condition, so a fork that sets it false
-  # compiles a pipeline with no reference to the `dataverse-dev` variable group, the
+  # compiles a pipeline with no reference to the `rules-engine-dev` variable group, the
   # `Azure-DataverseCI` service connection. Those references are resolved when the
   # YAML is validated, before any stage `condition:` is read, so a
   # runtime gate would still fail the whole pipeline on every branch.
@@ -62,7 +62,7 @@ stages:
         condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
         variables:
           # Scoped to this stage: the test stage needs no environment credentials.
-          - group: dataverse-dev
+          - group: rules-engine-dev
         jobs:
           - job: deploy
             steps:

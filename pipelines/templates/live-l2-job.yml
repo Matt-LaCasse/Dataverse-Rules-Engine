@@ -51,7 +51,7 @@ jobs:
           CI: 'true'
           # Secret variables need explicit mapping. Both SP app users provisioned in DEV
           # 2026-08-09: channel SP (sysadmin; drives the Application-channel suite) and the
-          # Author-only SP (Rules Engine Author role only; escalationGuard + SyncSteps gate leg).
+          # Author-only SP (MLC Rules Engine Author role only; escalationGuard + SyncSteps gate leg).
           SERVICE_PRINCIPAL_CLIENT_ID: $(SERVICE_PRINCIPAL_CLIENT_ID)
           SERVICE_PRINCIPAL_CLIENT_SECRET: $(SERVICE_PRINCIPAL_CLIENT_SECRET)
           SERVICE_PRINCIPAL_TENANT_ID: $(SERVICE_PRINCIPAL_TENANT_ID)

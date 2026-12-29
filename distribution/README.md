@@ -2,9 +2,9 @@
 
 Files bundled into every release artifact by `pipelines/solution-release.yml`.
 
-On a release run (`betaNumber >= 1`) the pipeline copies `LICENSE` and `NOTICE` from this
-folder into the `solution` build artifact next to the exported zips, and writes
-`SHA256SUMS.txt` (sha256sum format) over every zip in the artifact. Nothing here is read at
+On a release run (a `version` other than `0`) the pipeline copies `LICENSE` and `NOTICE` from this
+folder and the migration script from `scripts/migrate/` into the `solution` build artifact next to
+the exported zips, and writes `SHA256SUMS.txt` (sha256sum format) over the zips and the script. Nothing here is read at
 build or runtime by the engine itself.
 
 | File      | Purpose                                                                  |

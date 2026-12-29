@@ -3,8 +3,8 @@ name: plugin-ci-$(Date:yyyyMMdd)-$(Rev:r)
 parameters:
   # Everything that touches the maintainer's Dataverse environment lives behind this.
   # It is a template parameter, not a runtime condition, so a fork that sets it false
-  # compiles a pipeline with no reference to the `dataverse-dev` variable group, the
-  # `Azure-DataverseCI` service connection, or the `Ascentix.snk` secure file. Those
+  # compiles a pipeline with no reference to the `rules-engine-dev` variable group, the
+  # `Azure-DataverseCI` service connection, or the `MLC.Release.snk` secure file. Those
   # references are resolved when the YAML is validated, before any stage `condition:` is read, so a
   # runtime gate would still fail the whole pipeline on every branch.
   - name: deployToDev
@@ -15,8 +15,8 @@ trigger:
   branches: { include: [develop] }
   paths:
     include:
-      - Ascentix.RulesEngine.Core/**
-      - Ascentix.RulesEngine.Plugin/**
+      - MLC.RulesEngine.Core/**
+      - MLC.RulesEngine.Plugin/**
       - tests/**
       - migrations/**
       - pipelines/plugin-ci.yml
@@ -34,15 +34,15 @@ variables:
   # Public key token of the release signing key. Published in README.md so anyone can
   # verify a downloaded artifact; pinned here so a mis-signed build fails the pipeline.
   - name: releasePublicKeyToken
-    value: 67f2dcfd2e8488af
+    value: afa001a03347422c
   - name: pluginDll
-    value: Ascentix.RulesEngine.Plugin/bin/Release/net462/Ascentix.RulesEngine.Plugin.dll
+    value: MLC.RulesEngine.Plugin/bin/Release/net462/MLC.RulesEngine.Plugin.dll
   # NB: ADO exports every pipeline variable as an environment variable, and MSBuild adopts
   # env vars as default properties. A variable named `assemblyName` therefore forced
   # AssemblyName=...Plugin onto the Tests project (which doesn't set it explicitly) and
   # broke NuGet restore with "Ambiguous project name". Keep this name MSBuild-neutral.
   - name: dataversePluginAssemblyName
-    value: Ascentix.RulesEngine.Plugin
+    value: MLC.RulesEngine.Plugin
 
 stages:
   - stage: Test
@@ -57,7 +57,7 @@ stages:
           - task: UseDotNet@2
             inputs: { packageType: sdk, version: '10.x' }
             displayName: Use .NET SDK
-          - script: dotnet test tests/Ascentix.RulesEngine.Tests/Ascentix.RulesEngine.Tests.csproj -c Release
+          - script: dotnet test tests/MLC.RulesEngine.Tests/MLC.RulesEngine.Tests.csproj -c Release
             displayName: dotnet test
 
   - ${{ if eq(parameters.deployToDev, true) }}:
@@ -67,7 +67,7 @@ stages:
         condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
         variables:
           # Scoped to this stage: the test stage needs no environment credentials.
-          - group: dataverse-dev
+          - group: rules-engine-dev
         jobs:
           - job: deploy
             steps:
@@ -84,9 +84,9 @@ stages:
                 name: signingKey
                 displayName: Fetch the release signing key
                 inputs:
-                  secureFile: Ascentix.snk
-              - script: dotnet build Ascentix.RulesEngine.Plugin.csproj -c Release /p:SigningKeyFile=$(signingKey.secureFilePath)
-                workingDirectory: Ascentix.RulesEngine.Plugin
+                  secureFile: MLC.Release.snk
+              - script: dotnet build MLC.RulesEngine.Plugin.csproj -c Release /p:SigningKeyFile=$(signingKey.secureFilePath)
+                workingDirectory: MLC.RulesEngine.Plugin
                 displayName: Build signed plugin DLL
               # Fail loudly rather than shipping an un-upgradeable identity. This is the backstop
               # for a mis-set secure file, a renamed variable, or a future change to the default key.
@@ -95,7 +95,7 @@ stages:
                   # literal, so this checks the same thing an adopter checks when they verify a
                   # download. A token is the last 8 bytes of the SHA-1 of the public key blob,
                   # reversed.
-                  $keyPath = "$(Build.SourcesDirectory)/Ascentix.RulesEngine.Plugin/Ascentix.Release.publickey"
+                  $keyPath = "$(Build.SourcesDirectory)/MLC.RulesEngine.Plugin/MLC.Release.publickey"
                   $pub = [IO.File]::ReadAllBytes($keyPath)
                   $sha1 = [System.Security.Cryptography.SHA1]::Create().ComputeHash($pub)
                   $tokenBytes = $sha1[($sha1.Length - 8)..($sha1.Length - 1)]
@@ -106,7 +106,7 @@ stages:
                   # a regenerated or swapped key file fails here instead of silently redefining
                   # what "correct" means.
                   if ($expected -ne '$(releasePublicKeyToken)') {
-                    throw "Ascentix.Release.publickey does not match the documented release identity " +
+                    throw "MLC.Release.publickey does not match the documented release identity " +
                           "$(releasePublicKeyToken). The published key file has changed."
                   }
 

@@ -185,7 +185,7 @@ there is none.
 The pipelines that build and test this project are in `pipelines/`, written for Azure Pipelines.
 Two of them, `plugin-ci.yml` and `client-ci.yml`, are in two halves. The first half runs the
 tests and needs nothing but the repository. The second half deploys to the maintainer's Dataverse
-development environment and needs a `dataverse-dev` variable group, an `Azure-DataverseCI`
+development environment and needs a `rules-engine-dev` variable group, an `Azure-DataverseCI`
 service connection, and, for the plug-in, the release signing key as a secure file.
 
 To run these in your own Azure DevOps project, set the `deployToDev` parameter to `false` at the

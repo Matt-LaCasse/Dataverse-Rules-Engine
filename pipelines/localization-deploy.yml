@@ -10,7 +10,7 @@ pool:
   vmImage: windows-latest
 
 variables:
-  - group: dataverse-dev
+  - group: rules-engine-dev
 
 steps:
   - pwsh: dotnet tool install --global Microsoft.PowerApps.CLI.Tool
@@ -38,7 +38,7 @@ steps:
       SP_SECRET: $(SERVICE_PRINCIPAL_CLIENT_SECRET)
       SP_TENANT: $(SERVICE_PRINCIPAL_TENANT_ID)
 
-  # Post-import: the Rules Engine Author role now exists on the org, so ensure the
+  # Post-import: the MLC Rules Engine Author role now exists on the org, so ensure the
   # Author-only SP is an app user holding EXACTLY that role (the escalation and
   # SyncSteps-gate legs depend on it having no elevated privileges).
   - pwsh: |
@@ -61,14 +61,14 @@ steps:
       $uid = $users[0].systemuserid
 
       # Solution-shipped role: invariant name, safe to look up by name even on a French org.
-      $rflt = [uri]::EscapeDataString("name eq 'Rules Engine Author' and _businessunitid_value eq $bu")
+      $rflt = [uri]::EscapeDataString("name eq 'MLC Rules Engine Author' and _businessunitid_value eq $bu")
       $role = (Invoke-RestMethod -Headers $headers -Uri "$base/roles?`$select=roleid&`$filter=$rflt").value[0].roleid
       $have = (Invoke-RestMethod -Headers $headers -Uri "$base/systemusers($uid)/systemuserroles_association?`$select=roleid").value
       if (-not ($have | Where-Object { $_.roleid -eq $role })) {
         Invoke-RestMethod -Method Post -Headers $headers -ContentType "application/json" `
           -Uri "$base/systemusers($uid)/systemuserroles_association/`$ref" `
           -Body (@{ "@odata.id" = "$base/roles($role)" } | ConvertTo-Json)
-        Write-Host "Rules Engine Author role assigned."
+        Write-Host "MLC Rules Engine Author role assigned."
       } else { Write-Host "Author SP already holds the role." }
     displayName: Ensure Author-only app user + role
     env:

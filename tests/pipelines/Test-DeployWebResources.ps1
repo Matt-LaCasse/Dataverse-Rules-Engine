@@ -14,8 +14,8 @@ New-Item -ItemType Directory -Force -Path "$root/pipelines", "$root/client", "$r
 [IO.File]::WriteAllText("$root/docs/images/b.png", 'png b')
 @'
 [
-  { "path": "client/app.js", "name": "asx_/app.js", "displayName": "App", "type": 3 },
-  { "glob": "docs/images/*.png", "namePrefix": "asx_/docs/images/", "displayPrefix": "Docs: ", "type": 5 }
+  { "path": "client/app.js", "name": "mlc_/app.js", "displayName": "App", "type": 3 },
+  { "glob": "docs/images/*.png", "namePrefix": "mlc_/docs/images/", "displayPrefix": "Docs: ", "type": 5 }
 ]
 '@ | Set-Content "$root/pipelines/webresources.json"
 
@@ -40,12 +40,12 @@ function Run([hashtable] $Existing) {
 try {
   # app.js changed, a.png current, b.png new.
   $r = Run @{
-    'asx_/app.js'             = @{ id = 'app-id'; content = (& $b64 'app v1') }
-    'asx_/docs/images/a.png'  = @{ id = 'a-id';   content = (& $b64 'png a') }
+    'mlc_/app.js'             = @{ id = 'app-id'; content = (& $b64 'app v1') }
+    'mlc_/docs/images/a.png'  = @{ id = 'a-id';   content = (& $b64 'png a') }
   }
   $gets = @($r.calls | Where-Object Method -eq 'Get')
   Assert ($gets.Count -eq 3) "Expected one lookup per web resource (3), got $($gets.Count)."
-  Assert ([uri]::UnescapeDataString($gets[2].Uri) -like "*name eq 'asx_/docs/images/b.png'*") 'The glob did not name b.png under the prefix.'
+  Assert ([uri]::UnescapeDataString($gets[2].Uri) -like "*name eq 'mlc_/docs/images/b.png'*") 'The glob did not name b.png under the prefix.'
   $patches = @($r.calls | Where-Object Method -eq 'Patch')
   Assert ($patches.Count -eq 1 -and $patches[0].Uri -like '*webresourceset(app-id)') 'Only the changed app.js should be patched.'
   $create = $r.calls | Where-Object { $_.Method -eq 'Post' -and $_.Uri -like '*/webresourceset' }
@@ -58,9 +58,9 @@ try {
 
   # Everything current: no patch, no create, no publish.
   $r = Run @{
-    'asx_/app.js'            = @{ id = 'app-id'; content = (& $b64 'app v2') }
-    'asx_/docs/images/a.png' = @{ id = 'a-id';   content = (& $b64 'png a') }
-    'asx_/docs/images/b.png' = @{ id = 'b-id';   content = (& $b64 'png b') }
+    'mlc_/app.js'            = @{ id = 'app-id'; content = (& $b64 'app v2') }
+    'mlc_/docs/images/a.png' = @{ id = 'a-id';   content = (& $b64 'png a') }
+    'mlc_/docs/images/b.png' = @{ id = 'b-id';   content = (& $b64 'png b') }
   }
   Assert (@($r.calls | Where-Object Method -ne 'Get').Count -eq 0) 'Wrote or published although nothing changed.'
   Assert ($r.out -like '*nothing changed, nothing to publish*') 'Did not say there was nothing to publish.'

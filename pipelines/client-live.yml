@@ -10,7 +10,7 @@ pool:
   vmImage: windows-latest
 
 variables:
-  - group: dataverse-dev
+  - group: rules-engine-dev
 
 stages:
   - stage: LiveL2
