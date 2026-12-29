@@ -6,6 +6,9 @@
   Without -Apply, nothing in the environment changes. Each published rule is exported, converted and
   checked against the new version, and the result is written to a CSV report.
 
+  With -Apply, the same checks run first. Each rule is then archived in the old version and published
+  in the new one in a single transaction. The old solution is not uninstalled.
+
   Requires v0.1.0.5 exactly, Rules Engine 0.2.0.0 or later, the author role of both versions, and the
   Az.Accounts PowerShell module.
 
@@ -14,6 +17,14 @@
   that call the old version.
 .PARAMETER EnvironmentUrl
   The environment, for example https://contoso.crm.dynamics.com
+.PARAMETER Apply
+  Moves the rules. Stops before the first one if any rule failed its check.
+.PARAMETER SkipFailed
+  With -Apply, moves the rules that passed and leaves the others in the old version.
+.PARAMETER FormsReady
+  Confirms that the new form library is on every form that has the old one. -Apply needs it when a rule runs On form.
+.PARAMETER SchedulerReady
+  Confirms that the new scheduler is installed and turned on. -Apply needs it when a rule has a schedule.
 .PARAMETER ReportPath
   Where to write the CSV report. Default: rules-engine-migration-<date and time>.csv in the current folder.
 .PARAMETER TenantId
@@ -24,10 +35,18 @@
   ./Migrate-FromAscentix.ps1 -EnvironmentUrl https://contoso.crm.dynamics.com
 
   Checks every published rule and writes the report.
+.EXAMPLE
+  ./Migrate-FromAscentix.ps1 -EnvironmentUrl https://contoso.crm.dynamics.com -Apply -FormsReady
+
+  Moves the rules, some of which run On form.
 #>
 [CmdletBinding()]
 param(
   [Parameter(Mandatory)] [ValidatePattern('^https://[^/]+/?$')] [string] $EnvironmentUrl,
+  [switch] $Apply,
+  [switch] $SkipFailed,
+  [switch] $FormsReady,
+  [switch] $SchedulerReady,
   [string] $ReportPath,
   [string] $TenantId,
   [scriptblock] $Send
@@ -236,6 +255,55 @@ function Get-MigrationPlan {
   return $items
 }
 
+function New-MoveBatch($Item, [string] $Batch, [string] $ChangeSet) {
+  $api = "$EnvironmentUrl/api/data/v9.2"
+  $import = ConvertTo-Json -Compress @{ Entry = $Item.Entry; SourceEnvironment = $EnvironmentUrl; FailOnRefusal = $true; OverwriteTargetChanges = $false }
+  $part = "--$ChangeSet", 'Content-Type: application/http', 'Content-Transfer-Encoding: binary'
+  return (@(
+      "--$Batch", "Content-Type: multipart/mixed; boundary=$ChangeSet", ''
+      $part; 'Content-ID: 1', '', "PATCH $api/asx_rules($($Item.RuleId)) HTTP/1.1", 'Content-Type: application/json', "If-Match: $($Item.ETag)", ''
+      "{`"statecode`":1,`"statuscode`":$Archived}"
+      $part; 'Content-ID: 2', '', "POST $api/mlc_ImportRule HTTP/1.1", 'Content-Type: application/json', ''
+      $import
+      "--$ChangeSet--", "--$Batch--", ''
+    ) -join "`r`n")
+}
+
+function Get-StatusName([string] $Status) {
+  switch ($Status) { '' { 'missing' } "$Published" { 'published' } "$Archived" { 'archived' } default { 'not published' } }
+}
+
+# Moves one rule and sets its result. Returns whether the run can go on to the next rule.
+function Move-Rule($Item) {
+  $drafts = @(Get-Row "asx_rules?`$select=_asx_draftof_value&`$filter=_asx_draftof_value eq $($Item.RuleId)")
+  if (@($drafts | Where-Object { "$($_['_asx_draftof_value'])" -eq $Item.RuleId }).Count) {
+    $Item.Result = 'Skipped'; $Item.Message = 'Publish or discard its draft, then run this again.'; return $true
+  }
+  $batch = "batch_$([guid]::NewGuid())"
+  $response = $null
+  try { $response = Send-Request POST '$batch' (New-MoveBatch $Item $batch "changeset_$([guid]::NewGuid())") @{ 'Content-Type' = "multipart/mixed; boundary=$batch" } -Once }
+  catch { Write-Verbose $_.Exception.Message }
+  $answered = $response -and $response.Status -lt 500
+
+  # The rules themselves say what happened, whatever the answer was.
+  try {
+    $old = Get-StatusName "$((Invoke-Dataverse GET "asx_rules($($Item.RuleId))?`$select=statuscode")['statuscode'])"
+    $new = Get-StatusName "$(@(Get-Row "mlc_rules?`$select=statuscode&`$filter=mlc_ruleid eq $($Item.RuleId)")[0]?['statuscode'])"
+  }
+  catch {
+    $Item.Result = 'Check by hand'; $Item.Message = "The rules could not be read after the move: $($_.Exception.Message)"; return $false
+  }
+  if ($old -eq 'archived' -and $new -eq 'published') { $Item.Result = 'Moved'; return $answered }
+  if ($old -ne 'published' -or $new -eq 'published') {
+    $Item.Result = 'Check by hand'; $Item.Message = "The old rule is $old and the new rule is $new."; return $false
+  }
+  $Item.Result = 'Failed'
+  if (!$answered) { $Item.Message = 'No answer arrived, so the move may still be running. Run this again in a few minutes.'; return $false }
+  $changed = $response.Status -eq 412 -or $response.Text -match 'HTTP/1\.1 412'
+  $Item.Message = $changed ? 'The rule changed after the dry run. Run this again.' : "Import: $(Get-ErrorText $response)"
+  return $true
+}
+
 function Write-Report($Items) {
   $Items | Select-Object RuleId, Name, RuleSet, Table, Version, OnForm, Scheduled, Result, Message | Export-Csv $ReportPath -Encoding utf8BOM
 }
@@ -269,12 +337,30 @@ Assert-Ready
 $items = @(Get-MigrationPlan)
 Write-Report $items
 
-$items | Group-Object Result | Sort-Object Name | ForEach-Object { Write-Host "$($_.Name): $($_.Count)" }
+function Show-Count { $items | Group-Object Result | Sort-Object Name | ForEach-Object { Write-Host "$($_.Name): $($_.Count)" } }
+Show-Count
 Show-EnvironmentVariable
-$needed = @()
 $ready = @($items | Where-Object Result -eq 'Ready')
-if ($ready.OnForm -contains $true) { $needed += '-FormsReady, after the new form library is on every form that has the old one' }
-if ($ready.Scheduled -contains $true) { $needed += '-SchedulerReady, after the new scheduler is installed and turned on' }
-foreach ($switch in $needed) { Write-Host "-Apply will need $switch." }
+$needed = @(
+  if (!$FormsReady -and $ready.OnForm -contains $true) { '-FormsReady, after the new form library is on every form that has the old one' }
+  if (!$SchedulerReady -and $ready.Scheduled -contains $true) { '-SchedulerReady, after the new scheduler is installed and turned on' }
+  if (!$SkipFailed -and $items.Result -contains 'Failed') { '-SkipFailed, to leave the failed rules in the old version' }
+)
+foreach ($switch in $needed) { Write-Host "-Apply needs $switch." }
+
+if ($Apply -and $needed) { Write-Host 'Nothing was moved.' }
+elseif ($Apply -and $ready) {
+  $done = 0
+  foreach ($item in $ready) {
+    Write-Progress -Activity 'Moving rules' -Status $item.Name -PercentComplete (100 * $done++ / $ready.Count)
+    $continue = Move-Rule $item
+    Write-Report $items
+    Write-Host "$($item.Result): $($item.Name) $($item.Message)"
+    if (!$continue) { Write-Host 'Stopped. The rules still marked Ready were not moved.'; break }
+  }
+  Write-Progress -Activity 'Moving rules' -Completed
+  Show-Count
+}
 Write-Host "Report: $ReportPath"
-exit (@($items | Where-Object Result -notin 'Ready', 'Not carried over').Count ? 1 : 0)
+$good = 'Not carried over', ($Apply ? 'Moved' : 'Ready')
+exit (@($items | Where-Object Result -notin $good).Count ? 1 : 0)

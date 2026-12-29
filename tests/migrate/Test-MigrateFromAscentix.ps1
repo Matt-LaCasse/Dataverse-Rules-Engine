@@ -86,7 +86,7 @@ function Rule([int] $N, [string] $Name, [int] $Status = 753840000, $RuleSet = $n
   return @{ id = (Id $N); name = $Name; status = $Status; set = $RuleSet; draftOf = $DraftOf; etag = "W/`"$N`""; table = 'account' }
 }
 function NewFake([hashtable[]] $Rules) {
-  $global:fake = @{ calls = [System.Collections.Generic.List[object]]::new(); rules = $Rules; new = @{}; import = @{}; export = @{}
+  $global:fake = @{ calls = [System.Collections.Generic.List[object]]::new(); rules = $Rules; new = @{}; import = @{}; export = @{}; refuse = @{}
     entry = @{}; hook = $null; slept = @(); versions = @{ AscentixRulesEngine = '0.1.0.5'; mlc_RulesEngine = '0.2.0.0' }
     pending = @{ asx = '[]'; mlc = '[]' }; variables = @{ asx_BulkWrites = $null; asx_CaptureDiagnostics = $null }; variableStatus = 200; pageSize = 5000 }
 }
@@ -105,10 +105,21 @@ function Import([string] $Entry, [bool] $ValidateOnly) {
   if ($answer -like 'throw:*') { return Refuse 400 $answer.Substring(6) }
   return Reply 200 @{ Result = (@{ RuleId = $parsed.Id; Name = $parsed.Name; Outcome = $answer; Messages = @($(if ($answer -in 'conflict', 'collision') { "The $answer message." })) } | ConvertTo-Json -Compress) }
 }
+# Applies the archive and the import together, or neither, as Dataverse does.
+function ChangeSet([string] $Body) {
+  $f = $global:fake
+  $id = [regex]::Match($Body, 'PATCH \S+/asx_rules\(([^)]+)\) HTTP/1.1').Groups[1].Value
+  $rule = $f.rules | Where-Object id -eq $id
+  $refuse = { param($Status, $Message) Reply 200 "--batchresponse_x`r`nContent-Type: application/http`r`n`r`nHTTP/1.1 $Status Error`r`nContent-Type: application/json`r`n`r`n$(@{ error = @{ code = '0x0'; message = $Message } } | ConvertTo-Json -Compress)`r`n--batchresponse_x--" }
+  if ([regex]::Match($Body, 'If-Match: (\S+)').Groups[1].Value -cne $rule.etag) { return & $refuse 412 'The version of the existing record does not match.' }
+  if ($f.refuse[$id]) { return & $refuse 400 $f.refuse[$id] }
+  $rule.status = 2; $rule.etag += 'x'; $f.new[$id] = 753840000
+  return Reply 200 "--batchresponse_x`r`nHTTP/1.1 204 No Content`r`n`r`nHTTP/1.1 200 OK`r`n--batchresponse_x--"
+}
 $send = {
   param($Method, $Path, $Body, $Headers)
   $f = $global:fake
-  $call = @{ method = $Method; path = $Path; body = $Body; headers = $Headers }
+  $call = [pscustomobject]@{ method = $Method; path = $Path; body = $Body; headers = $Headers }
   $f.calls.Add($call)
   if ($f.hook) { $special = & $f.hook $call; if ($special) { return $special } }
   switch -Regex ($Path) {
@@ -136,6 +147,15 @@ $send = {
       foreach ($key in ($f.entry[$id] ?? @{}).Keys) { $arguments[$key] = $f.entry[$id][$key] }
       return Reply 200 @{ Entry = (Entry @arguments) }
     }
+    '^asx_rules\(([^)]+)\)' {
+      $rule = $f.rules | Where-Object id -eq $Matches[1]
+      return Reply 200 (RuleRow $rule)
+    }
+    '^mlc_rules\?' {
+      $id = [regex]::Match($Path, 'mlc_ruleid eq ([0-9a-f-]+)').Groups[1].Value
+      return Reply 200 @{ value = @($(if ($f.new[$id]) { @{ mlc_ruleid = $id; statuscode = $f.new[$id] } })) }
+    }
+    '^\$batch$' { return ChangeSet $Body }
     '^mlc_ImportRule$' { $request = $Body | ConvertFrom-Json; return Import $request.Entry $request.ValidateOnly }
   }
   throw "The fake has no answer for $Method $Path"
@@ -233,6 +253,82 @@ NewFake @((Rule 1 'Créance')); $run = Run
 $bytes = [IO.File]::ReadAllBytes($report)
 Assert ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) 'the report opens with a UTF-8 byte order mark'
 Assert (($run.rows[0].PSObject.Properties.Name -join ',') -ceq 'RuleId,Name,RuleSet,Table,Version,OnForm,Scheduled,Result,Message') 'the report columns'
+
+# ---- Apply ----
+
+# Gates: nothing is written until every reason is dealt with.
+NewFake @((Rule 1 'Good'), (Rule 2 'Bad')); $fake.import[(Id 2)] = 'conflict'
+$run = Run @{ Apply = $true }
+Assert ((Calls 'batch').Count -eq 0 -and $run.exit -eq 1 -and $run.output -like '*-SkipFailed*') 'a failed dry run stops apply with nothing written'
+AssertRule $run 'Good' 'Ready'
+$run = Run @{ Apply = $true; SkipFailed = $true }
+AssertRule $run 'Good' 'Moved'; AssertRule $run 'Bad' 'Failed'
+Assert ($fake.rules[0].status -eq 2 -and $fake.rules[1].status -eq 753840000 -and $run.exit -eq 1) '-SkipFailed moves the rest'
+
+function NewPrepared { NewFake @((Rule 1 'Form'), (Rule 2 'Timer')); $fake.entry[(Id 1)] = @{ Triggers = '2' }; $fake.entry[(Id 2)] = @{ Triggers = '3'; Schedule = @{ On = $true; Pattern = 1 } } }
+NewPrepared; $run = Run @{ Apply = $true }
+Assert ((Calls 'batch').Count -eq 0 -and $run.output -like '*-FormsReady*' -and $run.output -like '*-SchedulerReady*') 'both reasons are listed together'
+NewPrepared; $run = Run @{ Apply = $true; FormsReady = $true }
+Assert ((Calls 'batch').Count -eq 0 -and $run.exit -eq 1) 'a scheduled rule needs -SchedulerReady'
+NewPrepared; $run = Run @{ Apply = $true; SchedulerReady = $true }
+Assert ((Calls 'batch').Count -eq 0 -and $run.exit -eq 1) 'an On form rule needs -FormsReady'
+NewPrepared; $run = Run @{ Apply = $true; FormsReady = $true; SchedulerReady = $true }
+Assert ((Calls 'batch').Count -eq 2 -and $run.exit -eq 0) 'both switches let the rules move'
+NewFake @((Rule 1 'Form'), (Rule 2 'Form' 1 $null (Id 1)), (Rule 3 'Plain')); $fake.entry[(Id 1)] = @{ Triggers = '2' }
+$run = Run @{ Apply = $true }
+AssertRule $run 'Form' 'Skipped'; AssertRule $run 'Plain' 'Moved'
+
+# The change set.
+NewFake @((Rule 1 'Créance'))
+$run = Run @{ Apply = $true }
+$batch = (Calls 'batch')[0]
+$boundary = [regex]::Match($batch.headers['Content-Type'], '^multipart/mixed; ?boundary="?([^"]+)"?$').Groups[1].Value
+Assert ($boundary -and $batch.body.StartsWith("--$boundary`r`n") -and $batch.body.TrimEnd().EndsWith("--$boundary--")) 'the batch boundary matches its header'
+Assert ([regex]::Matches($batch.body, 'multipart/mixed').Count -eq 1) 'there is one change set'
+Assert ($batch.body -match "(?s)PATCH https://test\.example/api/data/v9\.2/asx_rules\($(Id 1)\) HTTP/1\.1.*If-Match: W/`"1`"\r\n.*\{`"statecode`":1,`"statuscode`":2\}.*POST https://test\.example/api/data/v9\.2/mlc_ImportRule HTTP/1\.1") 'the archive with its ETag comes first, then the import'
+Assert ($batch.body -notmatch '(?<!\r)\n') 'lines end with CRLF'
+$import = ([regex]::Match($batch.body, '(?m)^\{"(?!statecode).*\}(?=\r?$)').Value | ConvertFrom-Json)
+Assert ($import.FailOnRefusal -eq $true -and $import.OverwriteTargetChanges -eq $false -and !$import.ValidateOnly -and $import.SourceEnvironment -eq 'https://test.example') 'the import raises on refusal and overwrites nothing'
+Assert ($import.Entry -ceq (ConvertTo-NewEntry (Entry -Id (Id 1) -Name 'Créance' -RuleSet $null))) 'the import carries the converted entry'
+
+# Failures leave the old rule published and the run goes on.
+NewFake @((Rule 1 'A refused'), (Rule 2 'B changed'), (Rule 3 'C drafted'), (Rule 4 'D fine'))
+$fake.refuse[(Id 1)] = 'Another rule named "A" is already there.'
+$fake.hook = { param($c)
+  if ($c.path -eq '$batch' -and $c.body -match 'asx_rules\(00000001') {
+    $global:fake.rules[1].etag = 'W/"99"'
+    $global:fake.rules += (Rule 5 'C drafted' 1 $null (Id 3))
+  } }
+$run = Run @{ Apply = $true }
+AssertRule $run 'A refused' 'Failed' '*Another rule named "A" is already there.*'
+AssertRule $run 'B changed' 'Failed' '*The rule changed after the dry run. Run this again.*'
+AssertRule $run 'C drafted' 'Skipped' 'Publish or discard its draft, then run this again.'
+AssertRule $run 'D fine' 'Moved'
+Assert (($fake.rules[0..2].status | Sort-Object -Unique) -eq 753840000 -and $run.exit -eq 1) 'rules that did not move are still published'
+
+# A lost response is settled by reading both rules.
+NewFake @((Rule 1 'First'), (Rule 2 'Second'))
+$fake.hook = { param($c) if ($c.path -eq '$batch') { ChangeSet $c.body | Out-Null; throw 'The connection was closed.' } }
+$run = Run @{ Apply = $true }
+AssertRule $run 'First' 'Moved'; AssertRule $run 'Second' 'Ready'
+Assert ((Calls 'batch').Count -eq 1 -and $run.exit -eq 1) 'no second batch is sent and the run stops'
+NewFake @((Rule 1 'First'), (Rule 2 'Second'))
+$fake.hook = { param($c) if ($c.path -eq '$batch') { $global:fake.dead = $true }; if ($global:fake.dead) { throw 'The connection was closed.' } }
+$run = Run @{ Apply = $true }
+AssertRule $run 'First' 'Check by hand' '*could not be read*'; AssertRule $run 'Second' 'Ready'
+Assert ((Calls 'batch').Count -eq 1 -and $run.exit -eq 1) 'an unknown outcome stops the run'
+NewFake @((Rule 1 'First'), (Rule 2 'Second'))
+$fake.hook = { param($c) if ($c.path -eq '$batch') { $global:fake.new[(Id 1)] = 753840000; return Reply 500 '' } }
+$run = Run @{ Apply = $true }
+AssertRule $run 'First' 'Check by hand' '*old rule*published*new rule*published*'; AssertRule $run 'Second' 'Ready'
+
+# Rerun, and the report after each rule.
+NewFake @((Rule 1 'One'), (Rule 2 'Two')); $fake.reports = @()
+$fake.hook = { param($c) if ($c.path -eq '$batch') { $global:fake.reports += (@(Import-Csv $report).Result -join ',') } }
+$run = Run @{ Apply = $true }
+Assert (($fake.reports -join ' ') -ceq 'Ready,Ready Moved,Ready') 'the report on disk is current after each rule'
+$fake.calls.Clear(); $run = Run @{ Apply = $true }
+Assert ((Calls 'batch').Count -eq 0 -and $run.exit -eq 0 -and $run.output -like '*Not carried over: 2*') 'a second run finds nothing to move'
 
 # The real sender, with the web request and the sign-in replaced.
 function global:Get-AzContext { return @{ Account = 'x' } }
