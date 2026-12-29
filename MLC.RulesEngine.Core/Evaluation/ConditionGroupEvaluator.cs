@@ -24,21 +24,21 @@ namespace MLC.RulesEngine.Core.Evaluation
         public GroupEvaluationResult EvaluateGroup(ConditionGroup group, Entity root = null)
         {
             var conditionResults = new List<ConditionEvaluationResult>();
+            var childResults = new List<GroupEvaluationResult>();
 
             foreach (var condition in group.Conditions)
                 conditionResults.Add(
                     _conditionEvaluator.EvaluateCondition(condition, group, root));
 
             foreach (var childGroup in group.ChildGroups)
-            {
-                var childResult = EvaluateGroup(childGroup, root);
-                conditionResults.AddRange(childResult.FailedConditions);
-            }
+                childResults.Add(EvaluateGroup(childGroup, root));
 
+            // A nested group counts as one result, like a condition.
+            var results = conditionResults.Select(r => r.Passed).Concat(childResults.Select(r => r.Passed)).ToList();
             var passed = group.LogicalOperator switch
             {
-                LogicalOperator.And => conditionResults.All(r => r.Passed),
-                LogicalOperator.Or => conditionResults.Any(r => r.Passed),
+                LogicalOperator.And => results.All(r => r),
+                LogicalOperator.Or => results.Any(r => r),
                 _ => throw new InvalidPluginExecutionException(
                     $"Unsupported LogicalOperator on condition group {group.Id}")
             };
@@ -46,7 +46,8 @@ namespace MLC.RulesEngine.Core.Evaluation
             return new GroupEvaluationResult
             {
                 Passed = passed,
-                FailedConditions = conditionResults.Where(r => !r.Passed).ToList()
+                FailedConditions = conditionResults.Where(r => !r.Passed)
+                    .Concat(childResults.Where(r => !r.Passed).SelectMany(r => r.FailedConditions)).ToList()
             };
         }
     }
