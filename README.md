@@ -49,9 +49,11 @@ covers when a rule fires, and
 
 ## Status: open beta
 
-Current release **`0.2.0.0`**, detailed in [CHANGELOG.md](CHANGELOG.md). To move rules from
-0.1.0.5, see [Moving from v0.1.0.5](docs/guide/03-administering/10-moving-from-0-1-0-5.md). Intended for
-non-production environments. The supported envelope is roughly 100 published rules per
+Current release **`0.1.0.5`** (2026-11-18). It has different names and a different signing key, covered in
+[its own README](https://github.com/Matt-LaCasse/Rules-Engine/blob/v0.1.0.5/README.md). This README
+describes `0.2.0.0`, which is not released yet and is detailed in [CHANGELOG.md](CHANGELOG.md).
+
+Intended for non-production environments. The supported envelope is roughly 100 published rules per
 environment and 5,000 traversed related rows per save. Rules re-evaluate on root-table writes
 only. Rules move between environments with the Azure DevOps extension in `ado-extension/`.
 
