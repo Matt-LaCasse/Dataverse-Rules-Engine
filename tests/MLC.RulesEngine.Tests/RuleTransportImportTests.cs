@@ -823,7 +823,7 @@ namespace MLC.RulesEngine.Tests
             var entry = Source();
             var context = Target(); var service = context.GetOrganizationService();
             Import(context, entry);
-            service.Update(new Entity("mlc_rule", entry.Id) { ["statuscode"] = new OptionSetValue(2) });
+            service.Update(new Entity("mlc_rule", entry.Id) { ["statecode"] = new OptionSetValue(1), ["statuscode"] = new OptionSetValue(2) });
 
             var result = Import(context, entry, overwrite: overwrite);
 
@@ -838,6 +838,7 @@ namespace MLC.RulesEngine.Tests
             Assert.Equal("updated", result.Outcome);
             Assert.Equal(2, result.TargetVersion);
             Assert.Equal(Published, Header(service, entry.Id).GetAttributeValue<OptionSetValue>("statuscode").Value);
+            Assert.Equal(0, Header(service, entry.Id).GetAttributeValue<OptionSetValue>("statecode")?.Value);
             Assert.Null(RuleDrafts.Find(service, entry.Id));
         }
 
@@ -973,6 +974,8 @@ namespace MLC.RulesEngine.Tests
             Assert.Equal(entry.Id, result.RuleId);
             Assert.Equal("Live", result.Name);
             Assert.Equal(2, Header(service, entry.Id).GetAttributeValue<OptionSetValue>("statuscode").Value);
+            // Archived belongs to the inactive state; Dataverse refuses the status without it.
+            Assert.Equal(1, Header(service, entry.Id).GetAttributeValue<OptionSetValue>("statecode")?.Value);
             Assert.Equal(0, RulesFor(service, "account"));
         }
 

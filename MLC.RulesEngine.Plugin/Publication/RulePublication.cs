@@ -49,7 +49,8 @@ namespace MLC.RulesEngine.Plugin.Publication
                 PublicationCoordinator.Internal(context, service, writer => revision = PublicationCoordinator.Store(writer, published, next, context.InitiatingUserId));
                 PublicationCoordinator.Internal(context, service, writer => writer.Update(new Entity("mlc_rule", active.Id) {
                     [PublicationSchema.Pointer] = revision.ToEntityReference(), [PublicationSchema.Number] = next,
-                    ["statuscode"] = new OptionSetValue((int)RuleStatus.Published), ["mlc_name"] = header.GetAttributeValue<string>("mlc_name")
+                    // The rule may be archived (inactive); Published belongs to the active state.
+                    ["statecode"] = new OptionSetValue(0), ["statuscode"] = new OptionSetValue((int)RuleStatus.Published), ["mlc_name"] = header.GetAttributeValue<string>("mlc_name")
                 }), reconcile: true);
                 target["statuscode"] = new OptionSetValue(1);
                 target[PublicationSchema.DraftBaseVersion] = next;

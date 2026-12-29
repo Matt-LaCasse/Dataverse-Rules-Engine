@@ -30,6 +30,8 @@ namespace MLC.RulesEngine.Plugin.Publication
     /// <summary>Archives a rule on the server so a package import can retire rules the package no longer carries.</summary>
     public static class RuleArchive
     {
+        // Dataverse refuses a status that does not belong to the row's state, so both are written.
+        private const int Inactive = 1;
         private const int Archived = 2;
 
         public static ArchiveResult Run(IPluginExecutionContext context, IOrganizationService service, Guid ruleId)
@@ -41,7 +43,7 @@ namespace MLC.RulesEngine.Plugin.Publication
             if (header.GetAttributeValue<OptionSetValue>("statuscode")?.Value == Archived) return result;
             // Internal bypasses the revision guard; reconcile lets the registration plug-in remove the enforcement steps.
             PublicationCoordinator.Internal(context, service, writer => writer.Update(new Entity("mlc_rule", ruleId) {
-                ["statuscode"] = new OptionSetValue(Archived) }), reconcile: true);
+                ["statecode"] = new OptionSetValue(Inactive), ["statuscode"] = new OptionSetValue(Archived) }), reconcile: true);
             result.Outcome = "archived";
             return result;
         }
