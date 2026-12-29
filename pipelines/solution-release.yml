@@ -271,10 +271,12 @@ stages:
                 workingDirectory: $(Build.SourcesDirectory)
                 displayName: Tag release
 
-          # Publish the release on GitHub, on the tag pushed above, with the same files the
+          # Create a draft release on GitHub, on the tag pushed above, with the same files the
           # website ships. The notes are this version's CHANGELOG section when the source tree
           # already has one; otherwise they point at CHANGELOG.md, and the release can be
           # edited on GitHub once the entry lands. Beta (0.x) versions are marked pre-release.
+          # GitHubRelease@1 uploads the files after it creates the release, and an immutable
+          # release takes no files once published. Publish the draft on GitHub.
           # Uses the "github.com_ascentix-software (1)" GitHub service connection in ADO.
           - ${{ if ne(parameters.version, '0') }}:
               - pwsh: |
@@ -301,7 +303,7 @@ stages:
                 displayName: Release notes from CHANGELOG.md
 
               - task: GitHubRelease@1
-                displayName: Publish GitHub Release
+                displayName: Create draft GitHub Release
                 inputs:
                   gitHubConnection: 'github.com_ascentix-software (1)'
                   repositoryName: $(Build.Repository.Name)
@@ -311,6 +313,7 @@ stages:
                   title: v${{ parameters.version }}
                   releaseNotesSource: filePath
                   releaseNotesFilePath: $(Agent.TempDirectory)/release-notes.md
+                  isDraft: true
                   isPreRelease: ${{ startsWith(parameters.version, '0.') }}
                   addChangeLog: false
                   assets: |
