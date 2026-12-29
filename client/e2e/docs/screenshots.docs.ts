@@ -8,11 +8,9 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { resolveAppId } from "../devHelpers";
 import { openHub, hubRow, editorReady, headerMenu } from "../editorHarness";
-import { ensureDocSet, DOC_RULES, DOC_HUB_FILTER, DOC_MODEL, DOC_RULE_SETS } from "./docFixtures";
+import { ensureDocSet, DOC_RULES, DOC_HUB_FILTER, DOC_MODEL, DOC_PREVIEW_ORDER, DOC_RULE_SETS } from "./docFixtures";
 
 const IMAGES = resolve(dirname(fileURLToPath(import.meta.url)), "../../../docs/guide/images");
-// An order on DEV whose contact email is invalid: the email rule's Preview fires on it.
-const PREVIEW_RECORD = "MSG_DEMO_20260815220554_Order_BAD_EMAIL";
 test.describe.configure({ mode: "serial", timeout: 180_000 });
 
 let appId = "";
@@ -258,8 +256,8 @@ test("preview on a record", async ({ page }) => {
   const dialog = frame.getByRole("dialog", { name: /^Run / });
   const record = dialog.getByRole("combobox", { name: "Record" });
   await record.click();
-  await record.pressSequentially("BAD_EMAIL", { delay: 30 });
-  await frame.getByRole("option", { name: PREVIEW_RECORD }).click();
+  await record.pressSequentially("Order 1042", { delay: 30 });
+  await frame.getByRole("option", { name: DOC_PREVIEW_ORDER }).click();
   await dialog.getByRole("button", { name: "Run preview" }).click();
   await expect(dialog.getByText(/^Save would/)).toBeVisible({ timeout: 60_000 });
   await fitHeight(page, frame);

@@ -64,6 +64,8 @@ If a step fails, [open a GitHub issue](https://github.com/Matt-LaCasse/Rules-Eng
 
 ## Upgrading
 
+v0.1.0.5 and earlier are a different solution. See *Moving from v0.1.0.5*.
+
 Import the newer managed zip over the installed one (the default **Upgrade**). Published rules and
 their enforcement keep working. Each beta is tested as an upgrade from the one before it
 (*Beta Limitations §12*); test in a sandbox before skipping versions.

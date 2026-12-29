@@ -29,6 +29,8 @@ export const DOC_RULE_SETS = {
   billing: { name: "Billing", description: "Credit and order checks for the finance team." },
   seasonal: { name: "Seasonal pricing", description: null },
 } as const;
+// An order whose contact email is invalid: the email rule's Preview fires on it.
+export const DOC_PREVIEW_ORDER = "Order 1042 (contact email needs fixing)";
 
 export interface DocModel { rootId: string; customerId: string; linesId: string; productId: string }
 
@@ -98,6 +100,11 @@ async function ensureRule(name: string, cfg: Omit<RuleConfig, "name">, after?: (
   return rule.ruleId;
 }
 
+async function ensurePreviewOrder(): Promise<void> {
+  if (await findOne("sample_orders", `sample_name eq ${q(DOC_PREVIEW_ORDER)}`, "sample_orderid")) return;
+  await createDevApi().createRecord("sample_orders", { sample_name: DOC_PREVIEW_ORDER, sample_contactemail: "orders.contoso.com" });
+}
+
 async function ensureRuleSet(name: string, description: string | null): Promise<string> {
   const found = await findOne(ENTITY_SET.ruleSet, `mlc_name eq ${q(name)}`, "mlc_rulesetid");
   if (found) return found.mlc_rulesetid;
@@ -145,6 +152,7 @@ async function addSubgroup(ruleId: string, outcome: string, name: string, op: 1 
 export async function ensureDocSet(): Promise<{
   model: DocModel; rules: Record<keyof typeof DOC_RULES, string>; ruleSets: Record<keyof typeof DOC_RULE_SETS, string>;
 }> {
+  await ensurePreviewOrder();
   const m = await ensureDocModel();
   const credit = await ensureRule(DOC_RULES.credit, {
     rootNodeId: m.rootId, triggers: "1,2,4",

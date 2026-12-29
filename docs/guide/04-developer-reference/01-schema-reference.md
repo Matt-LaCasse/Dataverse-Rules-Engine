@@ -37,7 +37,8 @@ label.
 ### Rule (`mlc_rule`)
 
 Lifecycle is the standard `statecode`/`statuscode` pair (*Rule Lifecycle*: Draft, Published,
-Archived).
+Archived). To publish an archived rule through the API, send `statecode` 0 with `statuscode`
+753840000.
 
 | Column | Schema name | Type | Required | Notes |
 |---|---|---|---|---|
