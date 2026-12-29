@@ -211,6 +211,9 @@ foreach ($prefix in 'asx', 'mlc') {
   AssertThrows { Run } 'data update' "a pending data update in $prefix stops the run"
 }
 
+NewFake @((Rule 1 'One')); $fake.hook = { param($c) if ($c.path -like 'solutions*') { return Refuse 403 'Principal user is missing prvReadSolution privilege' } }
+AssertThrows { Run } 'cannot read solution versions' 'an account that cannot read solutions gets a clear message'
+
 # One case per kind of result.
 NewFake @((Rule 1 'Archived' 2), (Rule 2 'Draft' 1), (Rule 3 'Edited'), (Rule 4 'Edited' 1 $null (Id 3)), (Rule 5 'No export'), (Rule 6 'Engine table'),
   (Rule 7 'Same' -RuleSet $billing), (Rule 8 'Same' -RuleSet $billing), (Rule 9 'Update'), (Rule 10 'Unchanged'), (Rule 11 'Conflict'), (Rule 12 'Collision'), (Rule 13 'Throws'))

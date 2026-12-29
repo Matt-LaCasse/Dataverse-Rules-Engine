@@ -9,8 +9,11 @@
   With -Apply, the same checks run first. Each rule is then archived in the old version and published
   in the new one in a single transaction. The old solution is not uninstalled.
 
-  Requires v0.1.0.5 exactly, Rules Engine 0.2.0.0 or later, the author role of both versions, and the
-  Az.Accounts PowerShell module.
+  Requires v0.1.0.5 exactly, Rules Engine 0.2.0.0 or later, and the Az.Accounts PowerShell module.
+  Run it as a System Administrator, or with the author role of both versions and a role with Read on
+  Solution.
+
+  Each moved rule gets its own copy of its data model, including when several rules shared one.
 
   Not carried over: working drafts, archived and unpublished rules, revision and run history,
   diagnostics, environment variable values, role assignments, rule owners, and your own forms or code
@@ -173,7 +176,12 @@ function Get-Row([string] $Path) {
 
 function Assert-Ready {
   $versions = @{}
-  foreach ($row in Get-Row "solutions?`$select=uniquename,version&`$filter=uniquename eq 'AscentixRulesEngine' or uniquename eq 'mlc_RulesEngine'") {
+  try { $rows = @(Get-Row "solutions?`$select=uniquename,version&`$filter=uniquename eq 'AscentixRulesEngine' or uniquename eq 'mlc_RulesEngine'") }
+  catch {
+    if ($_.Exception.Data['Status'] -ne 403) { throw }
+    throw 'Your account cannot read solution versions. Use a System Administrator, or add a role with Read on Solution.'
+  }
+  foreach ($row in $rows) {
     $versions["$($row['uniquename'])"] = "$($row['version'])"
   }
   $old = $versions['AscentixRulesEngine']; $new = $versions['mlc_RulesEngine']
