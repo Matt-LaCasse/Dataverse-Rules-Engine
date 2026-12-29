@@ -124,7 +124,7 @@ $WebSend = {
   foreach ($name in $Headers.Keys) { if ($name -eq 'Content-Type') { $request.ContentType = $Headers[$name] } else { $request.Headers[$name] = $Headers[$name] } }
   if ($Body) { $request.Body = [Text.Encoding]::UTF8.GetBytes($Body) }
   $ProgressPreference = 'SilentlyContinue'
-  $response = Invoke-WebRequest @request
+  $response = Invoke-WebRequest @request -Debug:$false # Debug output shows the token.
   return @{ Status = [int]$response.StatusCode; Headers = $response.Headers; Text = [Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray()) }
 }
 if (!$Send) { $Send = $WebSend }
@@ -287,6 +287,10 @@ function Move-Rule($Item) {
   if (@($drafts | Where-Object { "$($_['_asx_draftof_value'])" -eq $Item.RuleId }).Count) {
     $Item.Result = 'Skipped'; $Item.Message = 'Publish or discard its draft, then run this again.'; return $true
   }
+  # The ETag in the change set does not cover the rule's schedule, which is a row of its own.
+  try { $now = ConvertTo-NewEntry "$((Invoke-Dataverse POST 'asx_ExportRule' @{ RuleId = $Item.RuleId })['Entry'])" }
+  catch { if (Test-StopsRun $_) { throw }; $Item.Result = 'Failed'; $Item.Message = "Export: $($_.Exception.Message)"; return $true }
+  if ($now -cne $Item.Entry) { $Item.Result = 'Failed'; $Item.Message = 'The rule changed after the dry run. Run this again.'; return $true }
   $batch = "batch_$([guid]::NewGuid())"
   $response = $null
   try { $response = Send-Request POST '$batch' (New-MoveBatch $Item $batch "changeset_$([guid]::NewGuid())") @{ 'Content-Type' = "multipart/mixed; boundary=$batch" } -Once }
@@ -362,8 +366,14 @@ elseif ($Apply -and $ready) {
   foreach ($item in $ready) {
     Write-Progress -Activity 'Moving rules' -Status $item.Name -PercentComplete (100 * $done++ / $ready.Count)
     $continue = Move-Rule $item
-    Write-Report $items
     Write-Host "$($item.Result): $($item.Name) $($item.Message)"
+    try { Write-Report $items }
+    catch {
+      # The file is probably open in another program. The rest goes to a new one.
+      Write-Host "The report could not be written: $($_.Exception.Message)"
+      $ReportPath = $ReportPath -replace '(\.[^.\\/]*)?$', "-$(Get-Date -Format 'HHmmssfff')`$1"
+      try { Write-Report $items } catch { Write-Host "The new report could not be written either: $($_.Exception.Message)" }
+    }
     if (!$continue) { Write-Host 'Stopped. The rules still marked Ready were not moved.'; break }
   }
   Write-Progress -Activity 'Moving rules' -Completed

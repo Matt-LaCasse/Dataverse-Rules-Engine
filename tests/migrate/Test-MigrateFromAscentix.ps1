@@ -322,6 +322,15 @@ AssertRule $run 'C drafted' 'Skipped' 'Publish or discard its draft, then run th
 AssertRule $run 'D fine' 'Moved'
 Assert (($fake.rules[0..2].status | Sort-Object -Unique) -eq 753840000 -and $run.exit -eq 1) 'rules that did not move are still published'
 
+# A schedule is a row of its own, so changing it does not change the rule's ETag.
+NewFake @((Rule 1 'First'), (Rule 2 'Timer'), (Rule 3 'Unreadable'), (Rule 4 'Last'))
+$fake.entry[(Id 2)] = @{ Schedule = @{ On = $true; Pattern = 1 } }
+$fake.hook = { param($c) if ($c.path -eq '$batch') { $global:fake.entry[(Id 2)] = @{ Schedule = @{ On = $false; Pattern = 1 } }; $global:fake.export[(Id 3)] = 'It cannot be exported.' } }
+$run = Run @{ Apply = $true; SchedulerReady = $true }
+AssertRule $run 'First' 'Moved'; AssertRule $run 'Timer' 'Failed' 'The rule changed after the dry run. Run this again.'
+AssertRule $run 'Unreadable' 'Failed' '*It cannot be exported.*'; AssertRule $run 'Last' 'Moved'
+Assert ((Calls 'batch').Count -eq 2 -and $fake.rules[1].status -eq 753840000) 'a rule whose schedule changed is not moved'
+
 # A lost response is settled by reading both rules.
 NewFake @((Rule 1 'First'), (Rule 2 'Second'))
 $fake.hook = { param($c) if ($c.path -eq '$batch') { ChangeSet $c.body | Out-Null; throw 'The connection was closed.' } }
@@ -346,17 +355,28 @@ Assert (($fake.reports -join ' ') -ceq 'Ready,Ready Moved,Ready') 'the report on
 $fake.calls.Clear(); $run = Run @{ Apply = $true }
 Assert ((Calls 'batch').Count -eq 0 -and $run.exit -eq 0 -and $run.output -like '*Not carried over: 2*') 'a second run finds nothing to move'
 
+# A report that is open in another program does not stop the run.
+NewFake @((Rule 1 'One'), (Rule 2 'Two'))
+$fake.hook = { param($c) if ($c.path -eq '$batch' -and !$global:fake.lock) { $global:fake.lock = [IO.File]::Open($report, 'Open', 'Read', 'Read') } }
+try { $run = Run @{ Apply = $true } } finally { if ($fake.lock) { $fake.lock.Dispose() } }
+Assert ($run.output -like '*Moved: One*Moved: Two*') 'each result is shown although the report is locked'
+$other = [regex]::Match($run.output, '(?m)^Report: (.+?)\r?$').Groups[1].Value
+Assert ($other -and $other -ne $report -and (@(Import-Csv $other).Result -join ',') -ceq 'Moved,Moved') 'the results go to another file, and it is named'
+Assert ($run.exit -eq 0) 'a locked report is not a failed move'
+Remove-Item $other
+
 # The real sender, with the web request and the sign-in replaced.
 function global:Get-AzContext { return @{ Account = 'x' } }
 function global:Get-AzAccessToken { param($ResourceUrl, [switch] $AsSecureString, $TenantId) return @{ Token = (ConvertTo-SecureString 'SECRET-TOKEN' -AsPlainText -Force) } }
-function global:Invoke-WebRequest { param($Uri, $Method, $Headers, $Body, $ContentType, $TimeoutSec, [switch] $SkipHttpErrorCheck, $MaximumRedirection)
-  $global:sent = @{ uri = $Uri; auth = $Headers.Authorization; body = $Body }
+function global:Invoke-WebRequest { [CmdletBinding()] param($Uri, $Method, $Headers, $Body, $ContentType, $TimeoutSec, [switch] $SkipHttpErrorCheck, $MaximumRedirection)
+  $global:sent = @{ uri = $Uri; auth = $Headers.Authorization; body = $Body; debug = $PSBoundParameters.Debug }
   return @{ StatusCode = 400; Headers = @{}; RawContentStream = [IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes('{"error":{"message":"Créance"}}')) } }
 $failure = ''; $output = ''
 try { $output = & $script -EnvironmentUrl 'https://test.example/' -ReportPath $report *>&1 | Out-String } catch { $failure = "$_ $($_.Exception)" }
 Assert ($sent.auth -ceq 'Bearer SECRET-TOKEN' -and $sent.uri -like 'https://test.example/api/data/v9.2/*') 'the request is signed and goes to the environment'
 Assert ($failure -like '*Créance*') 'an answer is read as UTF-8'
 Assert ("$output $failure" -notlike '*SECRET-TOKEN*') 'the token is never shown'
+Assert ($sent.debug -is [switch] -and !$sent.debug) 'debug output, which shows request headers, is off for the request'
 Remove-Item Function:\Invoke-WebRequest, Function:\Get-AzAccessToken, Function:\Get-AzContext
 if (Test-Path $report) { Remove-Item $report }
 
