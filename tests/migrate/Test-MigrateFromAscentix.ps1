@@ -71,6 +71,19 @@ Assert ((Get-OldTable (Entry -Extra @($create))) -join ',' -ceq 'asx_rulerun') '
 $node = Row 'asx_tableconfig' '33333333-3333-3333-3333-333333333333' ([ordered]@{ asx_tablelogicalname = (Value 'string' 'asx_rule') })
 Assert ((Get-OldTable (Entry -Extra @($node))) -join ',' -ceq 'asx_rule') 'Get-OldTable finds a data model table'
 
+# Rules exported by v0.1.0.5, and what they must go on covering.
+$fixtures = @(Get-ChildItem (Join-Path $PSScriptRoot 'fixtures') -Filter *.json | ForEach-Object { @{ name = $_.Name; text = [IO.File]::ReadAllText($_.FullName) } })
+foreach ($fixture in $fixtures) { AssertConverted $fixture.text $fixture.name }
+$all = @($fixtures | ForEach-Object { Nodes $_.text })
+$coverage = [ordered]@{
+    'a nested condition group' = '/Key=asx_parentconditiongroup$'; 'a Rows filter' = '/Entity=asx_nodefiltercriterion$'
+    'a field mapping' = '=\[\{"target":'; 'a localized message' = '/Entity=asx_localizedmessage$'
+    'a schedule' = '^/Schedule/On=true$'; 'a rule set' = '^/RuleSet=.+'; 'a date expression' = '/Value=\{"anchor":'
+    'a record reference' = '^/RecordReferences/0/'; 'asx_ in a name' = '^/Name=.*asx_'; 'asx_ in a message' = '/Value/Value=.*vérifiez asx_'
+    'asx_ in a comparison value' = '/Value/Value=asx_value$'; 'an emoji' = [char]::ConvertFromUtf32(0x1F6D1); 'text that looks like a date' = '=2026-01-31T00:00:00Z$'
+}
+foreach ($need in $coverage.GetEnumerator()) { Assert ($all -cmatch $need.Value) "the fixtures cover $($need.Key)" }
+
 # Real exports kept outside the repository can be checked too: set MIGRATION_EXTRA_FIXTURES to their folder.
 if ($env:MIGRATION_EXTRA_FIXTURES) {
   $extra = @(Get-ChildItem $env:MIGRATION_EXTRA_FIXTURES -Filter *.json)
