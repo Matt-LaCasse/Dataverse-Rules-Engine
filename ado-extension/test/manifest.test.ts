@@ -14,3 +14,8 @@ it('gives each task an ID of its own, different from the v0.1.0.5 tasks', () => 
   const ids = ['RulesTransportExport', 'RulesTransportImport'].map((task) => read(`tasks/${task}/task.json`).id.toLowerCase());
   expect(new Set([...ids, ...OLD_TASK_IDS]).size).toBe(4);
 });
+
+it('names each task differently from the v0.1.0.5 tasks, so a pipeline that uses those still resolves', () => {
+  const names = ['RulesTransportExport', 'RulesTransportImport'].map((task) => read(`tasks/${task}/task.json`).name);
+  expect(names).toEqual(['RulesEngineExport', 'RulesEngineImport']);
+});

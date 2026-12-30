@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/Microsoft/azure-pipelines-task-lib/master/tasks.schema.json",
   "id": "d9439d44-6cca-443f-bc10-10a45a7a3d81",
-  "name": "RulesTransportImport",
+  "name": "RulesEngineImport",
   "friendlyName": "Rules Transport Import",
   "description": "Imports Rules Engine rules from a rule package file into a Dataverse environment.",
   "helpMarkDown": "Imports each rule in the package one at a time and reports created, updated, unchanged, conflicting and colliding rules.",

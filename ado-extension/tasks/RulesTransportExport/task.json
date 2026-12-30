@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/Microsoft/azure-pipelines-task-lib/master/tasks.schema.json",
   "id": "d8fb4916-099a-4425-8714-88e76c9a0d30",
-  "name": "RulesTransportExport",
+  "name": "RulesEngineExport",
   "friendlyName": "Rules Transport Export",
   "description": "Exports published Rules Engine rules from a Dataverse environment to a rule package file.",
   "helpMarkDown": "Writes the published rules of the named rule sets to a .rulespackage.json package. Draft and archived rules are skipped.",
