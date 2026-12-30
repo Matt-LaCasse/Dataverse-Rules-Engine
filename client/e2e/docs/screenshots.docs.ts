@@ -147,7 +147,7 @@ test("condition panel", async ({ page }) => {
 
 test("calculation condition", async ({ page }) => {
   const frame = await openRule(page, DOC_RULES.expedited);
-  await frame.getByRole("region", { name: "Outcomes" }).getByRole("button", { name: /^Edit condition/ }).last().click();
+  await frame.getByRole("region", { name: "Outcomes" }).getByRole("button", { name: /^Edit condition Sum of Order lines/ }).click();
   await expect(frame.getByRole("radio", { name: "Calculation", checked: true })).toBeVisible();
   await fitHeight(page, frame);
   await shoot(page, "02-05-building-conditions-03.png");

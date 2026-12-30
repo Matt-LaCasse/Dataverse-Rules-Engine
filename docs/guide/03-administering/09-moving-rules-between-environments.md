@@ -44,7 +44,7 @@ organization. It provides the **Power Platform** service connection type the tas
 
 ## The two tasks
 
-**Rules Transport Export** (`RulesTransportExport@0`)
+**Rules Transport Export** (`RulesEngineExport@0`)
 
 | Input | Notes |
 |---|---|
@@ -56,7 +56,7 @@ organization. It provides the **Power Platform** service connection type the tas
 Only **Published** rules are exported. A draft or archived rule in a selected set is skipped with a
 warning, and so is a name in `rules` that matches no rule.
 
-**Rules Transport Import** (`RulesTransportImport@0`)
+**Rules Transport Import** (`RulesEngineImport@0`)
 
 | Input | Default | Notes |
 |---|---|---|
@@ -72,7 +72,7 @@ A pipeline that promotes the `Finance` rule set from dev to test:
 
 ```yaml
 steps:
-  - task: RulesTransportExport@0
+  - task: RulesEngineExport@0
     displayName: Export Finance rules from dev
     inputs:
       connection: 'Dataverse-Dev'
@@ -80,14 +80,14 @@ steps:
         Finance
       outputPath: '$(Build.ArtifactStagingDirectory)/rules.rulespackage.json'
 
-  - task: RulesTransportImport@0
+  - task: RulesEngineImport@0
     displayName: Check the import against test
     inputs:
       connection: 'Dataverse-Test'
       packagePath: '$(Build.ArtifactStagingDirectory)/rules.rulespackage.json'
       dryRun: true
 
-  - task: RulesTransportImport@0
+  - task: RulesEngineImport@0
     displayName: Import into test
     inputs:
       connection: 'Dataverse-Test'
