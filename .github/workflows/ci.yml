@@ -39,7 +39,9 @@ jobs:
         shell: pwsh
         run: |
           ./tests/pipelines/Test-DeployPlan.ps1
+          ./tests/pipelines/Test-LastDeploy.ps1
           ./tests/pipelines/Test-ReleaseFiles.ps1
+          ./tests/pipelines/Test-ReleasePackages.ps1
 
       - name: Test the web resource deploy
         shell: pwsh

@@ -24,10 +24,12 @@ try {
     Assert ((Get-FileHash "$work/release/$name").Hash -eq $hash) "Wrong checksum for $name"
   }
 
-  Set-Content "$work/CHANGELOG.md" "# Changelog", '', '## 0.2.0.0 (2027-01-10)', '', '### Fixed', '- One.', '', '## 0.2.0', '- Other.'
+  Set-Content "$work/CHANGELOG.md" "# Changelog", '', '## 0.2.0.0 (2027-01-10)', '', '### Fixed', '- One. See [the page](docs/guide/a.md), [here](#x) and [out](https://example.com/b).', '', '## 0.2.0', '- Other.'
   $notes = { param($v) & "$root/pipelines/Get-ReleaseNotes.ps1" -Version $v -Repository owner/repo -ChangelogPath "$work/CHANGELOG.md" 6>$null }
   $text = & $notes '0.2.0.0'
   Assert ($text.StartsWith('### Fixed') -and $text.Contains('- One.') -and -not $text.Contains('- Other.')) "Wrong section: $text"
+  Assert ($text.Contains('[the page](https://github.com/owner/repo/blob/v0.2.0.0/docs/guide/a.md)')) "A relative link must be absolute: $text"
+  Assert ($text.Contains('[here](#x)') -and $text.Contains('[out](https://example.com/b)')) "Other links stay: $text"
   Assert ($text.Contains('sha256sum -c SHA256SUMS.txt')) 'The notes say how to verify the download'
   $text = & $notes '0.3.0.0'
   Assert ($text.Contains('https://github.com/owner/repo/blob/v0.3.0.0/CHANGELOG.md')) "Must link to the changelog: $text"

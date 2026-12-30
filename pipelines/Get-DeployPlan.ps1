@@ -6,7 +6,7 @@
 #>
 param([Parameter(Mandatory)] [AllowEmptyCollection()] [AllowEmptyString()] [string[]] $Changed)
 
-$shared = '^\.github/workflows/deploy\.yml$', '^pipelines/Get-DeployPlan\.ps1$'
+$shared = '^\.github/workflows/deploy\.yml$', '^pipelines/Get-(DeployPlan|LastDeploy)\.ps1$'
 $plugin = $shared + @(
   '^MLC\.RulesEngine\.(Core|Plugin)/', '^migrations/'
   '^pipelines/(Deploy-PluginAssembly|Configure-RuleAuthoring|Invoke-DataUpdates|Assert-PluginIdentity)\.ps1$'
