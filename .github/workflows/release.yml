@@ -152,6 +152,5 @@ jobs:
           $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
           ./pipelines/Get-ReleaseNotes.ps1 -Version $env:VERSION -Repository $env:GITHUB_REPOSITORY | Set-Content $notes
           $files = (Get-ChildItem "$env:RUNNER_TEMP/release" -File).FullName
-          $beta = if ($env:VERSION.StartsWith('0.')) { @('--prerelease') } else { @() }
-          gh release create "v$env:VERSION" @files --draft @beta --target $env:TARGET --title "v$env:VERSION" --notes-file $notes
+          gh release create "v$env:VERSION" @files --draft --target $env:TARGET --title "v$env:VERSION" --notes-file $notes
           Write-Host "::notice::Draft v$env:VERSION created. Check its files, then publish it on GitHub."
