@@ -13,8 +13,8 @@ the published rules of one or more **rule sets** to a package file, another read
 imports each rule into the target environment. The solution must be installed in both
 environments (*Installation*).
 
-**The extension for this version is not on the Marketplace yet.** The one from AscentixSoftware works
-only with v0.1.0.5 and earlier.
+**The extension for this version is not on the Marketplace yet.** The one for v0.1.0.5 and
+earlier doesn't work with it.
 
 ## Rule sets
 
