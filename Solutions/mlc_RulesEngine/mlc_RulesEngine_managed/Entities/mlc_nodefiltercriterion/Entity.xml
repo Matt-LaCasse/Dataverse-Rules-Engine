@@ -319,6 +319,7 @@
           <IsFilterable>0</IsFilterable>
           <IsRetrievable>0</IsRetrievable>
           <IsLocalizable>0</IsLocalizable>
+          <AppDefaultValue>-1</AppDefaultValue>
           <OptionSetName>mlc_comparisonvaluesource</OptionSetName>
           <displaynames>
             <displayname description="Comparison Value Source" languagecode="1033" />
@@ -357,6 +358,7 @@
           <IsFilterable>0</IsFilterable>
           <IsRetrievable>0</IsRetrievable>
           <IsLocalizable>0</IsLocalizable>
+          <AppDefaultValue>-1</AppDefaultValue>
           <OptionSetName>mlc_criteriontype</OptionSetName>
           <displaynames>
             <displayname description="Criterion Type" languagecode="1033" />
