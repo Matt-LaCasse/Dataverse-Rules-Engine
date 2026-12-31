@@ -8,8 +8,9 @@ slug: what-is-it
 # What Is the Rules Engine?
 
 A rules engine for Microsoft Dataverse. One rule model drives both **server-side validation** and
-**form behavior**. The engine adds its own `mlc_` tables to hold the rules and nothing else: it
-stores no results and copies none of your data.
+**form behavior**. The engine adds its own `mlc_` tables for rules, runs,
+schedules and optional diagnostics. A Rule Run stores its counts, the ids of the records it was
+given, and up to 50 failure messages, which can contain values from your data.
 
 ## What it does
 
@@ -23,7 +24,7 @@ stores no results and copies none of your data.
 ## Key ideas
 
 - **A rule belongs to one table**, such as `account` or `incident`.
-- **A rule is WHEN / THEN.** WHEN is a tree of conditions grouped with AND/OR; THEN is the actions
+- **A rule is WHEN / THEN.** WHEN is a tree of conditions grouped with AND/OR. THEN is the actions
   that fire depending on the result.
 - **A data model reaches related records.** A Table Config tree tells the engine how to follow
   lookups and child records, so conditions can use them too.

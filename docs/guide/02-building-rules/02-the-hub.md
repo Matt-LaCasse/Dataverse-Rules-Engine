@@ -39,7 +39,7 @@ Rule*), **Search rules**, and the **Table**, **Rule set** and **Status** filters
 
 ### Moving rules to a rule set
 
-Tick the rules to move; the header checkbox selects every rule on the page. A bar shows how many are
+Tick the rules to move. The header checkbox selects every rule on the page. A bar shows how many are
 selected, with **Move to rule set** and **Clear selection** (and **Select all** on a narrow
 screen). Changing the page, search, filters or tab clears the selection.
 

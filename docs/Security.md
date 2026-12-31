@@ -46,7 +46,7 @@ the target environment.
 ## Admin bypass (migrations / imports)
 The engine has no custom bypass switch. To run a migration or bulk import without rule
 enforcement:
-- **SDK / Configuration Migration / bulk import:** an admin with the `prvBypassCustomBusinessLogic`
+- **SDK / Configuration Migration / bulk import:** an admin with the `prvBypassCustomPlugins`
   privilege sets **`BypassCustomPluginExecution`** on the request to skip custom plugins
   (including this engine) for that operation. This is the platform's native mechanism.
 - **Integrations:** `mlc_channels` is not an integration bypass. Its only distinction is **Portal**

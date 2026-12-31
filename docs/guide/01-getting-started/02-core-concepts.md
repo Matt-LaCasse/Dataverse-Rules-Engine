@@ -26,7 +26,7 @@ condition has a type:
 
 Each top-level validation group is an **outcome**: it has a required name and is either true or
 false. A rule can have several, such as "High value" and "At risk", and all are evaluated. The
-**Only if** groups are not outcomes; they decide whether the rule runs at all.
+**Only if** groups are not outcomes. They decide whether the rule runs at all.
 
 ## Actions (THEN)
 
@@ -44,7 +44,7 @@ you add tests. Typical pairings:
 
 A tree, rooted at the rule's table, that says how to reach related data:
 
-- a **Lookup Table** node follows a lookup to one related record;
+- a **Lookup Table** node follows a lookup to one related record,
 - a **Child Table** node follows a one-to-many relationship to a set of records.
 
 Conditions and actions point at a node to say which record or rows they use. Several rules can

@@ -49,7 +49,7 @@ Before you start, the tab shows:
 |---|---|
 | **Records checked** | Every record the run processed. |
 | **Changed** | At least one write was applied. |
-| **Blocked** | A Block fired; no writes. |
+| **Blocked** | A Block fired. No writes. |
 | **Failed** | A write failed, or the record couldn't be found or read. |
 | **Didn't match** | It didn't pass **Only if**. Most records of an **All records** run end up here. |
 
@@ -62,8 +62,8 @@ Keep the tab open: closing it pauses the run, and the progress view says so. The
 the server.
 
 Open **Runs** from the history icon next to Run now in the hub, or **View runs** in the Rule
-Builder's **Run** menu. It lists each run with its **Status**, **Started** (when, and by whom or
-**Scheduled**), **Changed**, **Blocked**, **Failed** and **Checked**. Expand a run with failures to
+Builder's **Run** menu. It lists each run with its **Status**, **Started** (when, and by whom, or **Scheduled**
+for the schedule's latest run), **Changed**, **Blocked**, **Failed** and **Checked**. Expand a run with failures to
 see each record (linked) and its message.
 
 | Status | Meaning |
@@ -71,7 +71,8 @@ see each record (linked) and its message.
 | **Queued**, **Running** | In progress. **Stop** ends it after the current page, as **Cancelled**. |
 | **Paused** | No progress for 2 minutes, usually a closed tab. **Resume** carries on from where it stopped. |
 | **Completed**, **N failed** | Finished, with or without failed records. |
-| **Cancelled**, **Failed** | Stopped by someone, or by the 100-failure safety stop. |
+| **Cancelled** | Stopped by someone. |
+| **Failed** | Stopped by the 100-failure safety stop, or because the rule was unpublished, lost its **On demand** trigger or changed its **Runs for** setting. |
 
 A rule has **one run at a time**. Starting another while one is Queued or Running is refused: "This
 rule already has a run in progress. Cancel or resume it first."

@@ -32,8 +32,8 @@ When you create, edit, activate or delete a rule, `RuleRegistrationPlugin` recon
 the rule changed, or removes it when no rule needs it.
 
 Generated steps are named `MLC.RulesEngine: {table} {message}` (for example
-`MLC.RulesEngine: account Update`). Where the environment supports them, they also cover
-`CreateMultiple` / `UpdateMultiple`.
+`MLC.RulesEngine: account Update`). Where the table supports `CreateMultiple` / `UpdateMultiple`,
+the step is on that message instead of `Create` / `Update`. Dataverse runs it for single saves too.
 
 ## Publish gate
 
@@ -41,10 +41,10 @@ A rule enforces only once **Published** (*Rule Lifecycle*). A shipped step on `m
 same validation as *Validating & Publishing* and blocks Draft → Published for an invalid rule.
 
 - Every publish, including republishing a live rule, captures the saved draft and its data model.
-- All steps run synchronously in pre-operation: configuration guards first (order 1), then the
+- Except for a rule Delete (below), all steps run synchronously in pre-operation: configuration guards first (order 1), then the
   publisher (20), then registration reconciliation (30).
-- Guards cover Create/Update/Delete on the twelve configuration tables, plus legacy SetState on
-  rules. Revision-table access uses platform permissions.
+- Guards cover Create/Update/Delete on the twelve configuration tables, Create/Update on Rule Run and
+  Rule Schedule, Associate and Disassociate, and legacy SetState on rules. Revision-table access uses platform permissions.
 - A native rule Delete captures ownership in PreValidation and cleans up in
   PreOperation/PostOperation, inside the delete transaction. Both the Rules grid and the Rule
   Builder can delete.

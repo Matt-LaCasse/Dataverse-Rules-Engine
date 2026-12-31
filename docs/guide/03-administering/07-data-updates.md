@@ -56,10 +56,10 @@ Closing the tab part way loses nothing: the update saves its position after ever
 
 ## Completed with failures
 
-An item that can't be converted is recorded, skipped and left as it was; the rest are converted. An
+An item that can't be converted is recorded, skipped and left as it was. The rest are converted. An
 administrator then sees:
 
-> Update N · title finished with N failed item(s).
+> **Update N · title finished with N failed item(s).**
 
 ![The hub's notice “Update 1 · Convert action conditions to outcomes finished with 1 failed item(s).”, listing a rule id and the reason (its published version still uses On match / On no match; publish it from the Rule Builder, then Retry failed items), with Retry failed items and Dismiss. New rule is back.](../images/03-07-data-updates-03.png)
 

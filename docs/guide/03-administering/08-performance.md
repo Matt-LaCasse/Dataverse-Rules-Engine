@@ -69,7 +69,7 @@ its own request and the writes take longer.
 
 Deletes take about half of the time. At 5,000 related rows a save wrote 6,667 rows in 113 seconds,
 and the next one ran past the **2-minute limit** Dataverse puts on a save's plug-ins, so it failed
-and was rolled back. Keep a save's set actions to about 2,000 rows; for more, use an **On demand**
+and was rolled back. Keep a save's set actions to about 2,000 rows. For more, use an **On demand**
 run.
 
 ## On demand runs
@@ -111,10 +111,10 @@ rules.
 
 ## Guidance
 
-- **Keep related rows small per save.** Use conditions and Rows filters so a save reads only the
-  rows it needs. Microsoft recommends
+- **Keep related rows small per save.** Use condition filters so a save reads only the
+  rows it needs. An action's Rows filter doesn't reduce what is read. Microsoft recommends
   [2 seconds](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/analyze-performance)
-  for a synchronous plug-in, which this release meets up to about 500 related rows.
+  for a synchronous plug-in, which the figures above meet up to about 500 related rows.
 - **Keep set actions on a save to about 2,000 rows.** Larger sets risk Dataverse's 2-minute limit.
   Use **Preview on a record** to see how many rows a record would write, and an **On demand** run for
   bigger jobs.
