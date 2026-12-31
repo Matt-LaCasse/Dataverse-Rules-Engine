@@ -22,6 +22,9 @@ slug: installation
    **Solutions**), choose **Import solution**.
 2. Select the managed zip and import. Nothing is prompted, and there are no external dependencies.
 
+With `pac solution import`, add `--activate-plugins`, also when you upgrade. Without it, the plug-in
+steps are turned off and the rules you publish are not enforced.
+
 The solution holds everything: the configuration tables, the plug-in, the Custom APIs, the
 model-driven app, the Rule Builder and the two security roles.
 
