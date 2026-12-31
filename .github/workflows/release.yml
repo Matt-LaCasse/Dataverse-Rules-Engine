@@ -27,6 +27,9 @@ jobs:
   check:
     if: github.repository == 'Matt-LaCasse/Rules-Engine'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,6 +40,12 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: ./pipelines/Assert-ReleaseVersion.ps1 -Version $env:VERSION
+      - name: Check that the development environment holds this source
+        if: inputs.version != '0'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./pipelines/Assert-DeployedSource.ps1 -Last (./pipelines/Get-LastDeploy.ps1 -Repository $env:GITHUB_REPOSITORY)
 
   live-tests:
     needs: check
@@ -96,6 +105,8 @@ jobs:
 
       - name: Check the exported packages
         run: ./pipelines/Assert-SolutionPackage.ps1 -Path "$env:RUNNER_TEMP/export/mlc_RulesEngine_managed.zip", "$env:RUNNER_TEMP/export/mlc_RulesEngine_unmanaged.zip"
+      - name: Check the release version and key
+        run: ./pipelines/Assert-ReleasePackages.ps1 -ExportDir "$env:RUNNER_TEMP/export" -Version $env:VERSION
 
       - name: Gather the release files
         if: inputs.version != '0'

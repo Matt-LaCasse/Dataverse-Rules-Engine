@@ -6,7 +6,7 @@ slug: the-hub
 screenshots:
   - file: images/02-02-the-hub-01.png
     caption: The hub's Rules tab lists each rule with its table, rule set, status, triggers, action count, and last modified.
-    alt: "The Rules & data model hub on its Rules tab, searched for “Order”: the Rules, Data models and Rule sets tabs; New rule, Table, Rule set and Status filters; and six Draft rules on sample_order that use the Orders data model, each with a selection checkbox, its rule set (two are in Billing), triggers, action count and last modified time."
+    alt: "The Rules & data model hub on its Rules tab, searched for “Order”: the Rules, Data models and Rule sets tabs; New rule, Table, Rule set and Status filters; and seven Draft rules on sample_order, six of which use the Orders data model, each with a selection checkbox, its rule set (two are in Billing), triggers, action count and last modified time."
   - file: images/02-02-the-hub-02.png
     caption: The Rule sets tab lists each rule set with its rule count, last import and last change.
     alt: "The hub on its Rule sets tab: New rule set and Search rule sets above two rule sets. Billing, described as credit and order checks for the finance team, holds 2 rules and has Edit and a disabled Delete. Seasonal pricing is Empty, with Edit and Delete. Both were never imported."
@@ -20,7 +20,7 @@ screenshots:
 The hub, **Rules & data model**, is the Rule Builder's landing page. It has three tabs: **Rules**,
 **Data models** and **Rule sets**.
 
-![The Rules & data model hub on its Rules tab, searched for “Order”: the Rules, Data models and Rule sets tabs; New rule, Table, Rule set and Status filters; and six Draft rules on sample_order that use the Orders data model, each with a selection checkbox, its rule set (two are in Billing), triggers, action count and last modified time.](../images/02-02-the-hub-01.png)
+![The Rules & data model hub on its Rules tab, searched for “Order”: the Rules, Data models and Rule sets tabs; New rule, Table, Rule set and Status filters; and seven Draft rules on sample_order, six of which use the Orders data model, each with a selection checkbox, its rule set (two are in Billing), triggers, action count and last modified time.](../images/02-02-the-hub-01.png)
 
 ## Rules tab
 

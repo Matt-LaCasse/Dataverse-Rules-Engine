@@ -36,16 +36,16 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # Compares with the last run that passed, not the previous commit, so a change whose deploy
-      # or live tests failed is deployed again.
-      - name: Find what changed since the last good deploy
+      # Compares with the last run. When that one did not pass, the environment can hold anything it
+      # deployed, so everything is deployed again, also after a revert.
+      - name: Find what changed since the last deploy
         id: plan
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $base = gh api "repos/$env:GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?branch=develop&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty'
-          if ($LASTEXITCODE -ne 0) { throw 'Could not read the earlier deploy runs.' }
+          $last = ./pipelines/Get-LastDeploy.ps1 -Repository $env:GITHUB_REPOSITORY
+          $base = if ($last.Succeeded) { $last.Sha }
           if ($base) {
             git merge-base --is-ancestor $base HEAD
             if ($LASTEXITCODE -ne 0) { $base = $null }

@@ -90,4 +90,4 @@ when several rules shared one.
 | Custom APIs, tables and columns that start with `asx_` | The same names with `mlc_` |
 | `asx_rulesengine` and `Ascentix.RulesEngine.onLoad` | `mlc_rulesengine` and `MLC.RulesEngine.onLoad` |
 | `.asxrules.json` packages | Export the rules again. The new version doesn't read old packages. |
-| The **Rules Transport Tasks** extension from AscentixSoftware | The extension of the same name from MattLaCasse, which writes `.rulespackage.json` |
+| The **Rules Transport Tasks** extension from AscentixSoftware | The extension of the same name from MattLaCasse, which writes `.rulespackage.json`. Its tasks are `RulesEngineExport@0` and `RulesEngineImport@0` |
