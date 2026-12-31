@@ -2,8 +2,8 @@
 
 Move [Rules Engine](https://github.com/Matt-LaCasse/Rules-Engine/tree/main/docs/guide) rules between Dataverse environments from Azure Pipelines.
 
-- **Rules Transport Export** (`RulesTransportExport@0`) writes the published rules of one or more rule sets to a `.rulespackage.json` package.
-- **Rules Transport Import** (`RulesTransportImport@0`) imports each rule in a package into the target environment and publishes it there, one rule at a time.
+- **Rules Transport Export** (`RulesEngineExport@0`) writes the published rules of one or more rule sets to a `.rulespackage.json` package.
+- **Rules Transport Import** (`RulesEngineImport@0`) imports each rule in a package into the target environment and publishes it there, one rule at a time.
 
 ## Requirements
 
@@ -15,13 +15,13 @@ Move [Rules Engine](https://github.com/Matt-LaCasse/Rules-Engine/tree/main/docs/
 
 ```yaml
 steps:
-  - task: RulesTransportExport@0
+  - task: RulesEngineExport@0
     inputs:
       connection: Contoso-DEV
       ruleSets: Billing
       outputPath: $(Build.ArtifactStagingDirectory)/rules.rulespackage.json
 
-  - task: RulesTransportImport@0
+  - task: RulesEngineImport@0
     inputs:
       connection: Contoso-PROD
       packagePath: $(Build.ArtifactStagingDirectory)/rules.rulespackage.json

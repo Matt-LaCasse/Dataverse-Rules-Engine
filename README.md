@@ -72,7 +72,7 @@ upgrade path, and the uninstall sequence.
 
 Rules are then authored in the **Rules & data model** hub inside the shipped model-driven app:
 
-![The Rules & data model hub on its Rules tab, searched for “Order”: New rule, Table and Status filters, and six Draft rules on sample_order that use the Orders data model, each with its triggers, action count and last modified time.](docs/guide/images/02-02-the-hub-01.png)
+![The Rules & data model hub on its Rules tab, searched for “Order”: New rule, Table and Status filters, and seven Draft rules on sample_order, six of which use the Orders data model, each with its triggers, action count and last modified time.](docs/guide/images/02-02-the-hub-01.png)
 
 ### Verifying a release
 
