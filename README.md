@@ -49,9 +49,9 @@ covers when a rule fires, and
 
 ## Status: open beta
 
-Current release **`0.1.0.5`** (2026-11-18). It has different names and a different signing key, covered in
-[its own README](https://github.com/Matt-LaCasse/Rules-Engine/blob/v0.1.0.5/README.md). This README
-describes `0.2.0.0`, which is not released yet and is detailed in [CHANGELOG.md](CHANGELOG.md).
+Current release **`0.2.0.0`** (2026-12-31), detailed in [CHANGELOG.md](CHANGELOG.md). `0.1.0.5` and
+earlier have different names and a different signing key, covered in the
+[v0.1.0.5 README](https://github.com/Matt-LaCasse/Rules-Engine/blob/v0.1.0.5/README.md).
 
 Intended for non-production environments. The supported envelope is roughly 100 published rules per
 environment and 5,000 traversed related rows per save. Rules re-evaluate on root-table writes
