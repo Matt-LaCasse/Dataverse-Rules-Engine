@@ -201,6 +201,7 @@
           <IsFilterable>0</IsFilterable>
           <IsRetrievable>0</IsRetrievable>
           <IsLocalizable>0</IsLocalizable>
+          <AppDefaultValue>-1</AppDefaultValue>
           <OptionSetName>mlc_actiontype</OptionSetName>
           <displaynames>
             <displayname description="Action Type" languagecode="1033" />

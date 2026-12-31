@@ -235,6 +235,7 @@
           <IsFilterable>0</IsFilterable>
           <IsRetrievable>0</IsRetrievable>
           <IsLocalizable>0</IsLocalizable>
+          <AppDefaultValue>-1</AppDefaultValue>
           <optionset Name="mlc_actionconditiongroup_mlc_logicaloperator">
             <OptionSetType>picklist</OptionSetType>
             <IntroducedVersion>0.0.0.2</IntroducedVersion>
