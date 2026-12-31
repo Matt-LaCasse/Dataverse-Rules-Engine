@@ -91,7 +91,8 @@ The engine collects nothing from your environments. **A filed issue is the only 
 
 Rules move between environments with the **Rules Transport Tasks** extension for Azure
 DevOps (*Moving Rules Between Environments*). There's no in-product export or import, and no
-transport from other pipeline tools. Only published rules move; drafts, run history and
+transport from other pipeline tools. The extension for this version is not on the Marketplace yet.
+Only published rules move; drafts, run history and
 environment variable values stay behind.
 
 ## 12. Upgrade history is short

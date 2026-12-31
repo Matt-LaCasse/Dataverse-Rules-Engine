@@ -192,6 +192,9 @@ function Assert-Ready {
   if ($old -ne '0.1.0.5') { throw "AscentixRulesEngine is at version $old. Update it to 0.1.0.5 first." }
   if (!$new) { throw 'The mlc_RulesEngine solution was not found in this environment. Install Rules Engine first.' }
   if ([version]$new -lt [version]'0.2.0.0') { throw "mlc_RulesEngine is at version $new. Update it to 0.2.0.0 or later first." }
+  # Off after an import without them. A moved rule would then be published but never enforced.
+  $off = @(Get-Row "sdkmessageprocessingsteps?`$select=sdkmessageprocessingstepid&`$filter=statecode eq 1 and ismanaged eq true and startswith(plugintypeid/typename,'MLC.RulesEngine.Plugin.')")
+  if ($off) { throw "Rules Engine has plug-in steps that are turned off ($($off.Count)), so it would not enforce your rules. Import its solution again with plug-in steps enabled. With pac solution import, add --activate-plugins." }
   foreach ($side in @(@('asx', 'Ascentix Rules Engine'), @('mlc', 'Rules Engine'))) {
     $status = Invoke-Dataverse POST "$($side[0])_ApplyDataUpdates" @{ Mode = 'Status' }
     if ("$($status['Done'])" -ne 'true') { throw "$($side[1]) has a data update to apply. Open its Rule Builder and apply it first." }

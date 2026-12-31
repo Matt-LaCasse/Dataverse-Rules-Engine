@@ -101,7 +101,7 @@ function Rule([int] $N, [string] $Name, [int] $Status = 753840000, $RuleSet = $n
 function NewFake([hashtable[]] $Rules) {
   $global:fake = @{ calls = [System.Collections.Generic.List[object]]::new(); rules = $Rules; new = @{}; import = @{}; export = @{}; refuse = @{}
     entry = @{}; hook = $null; slept = @(); versions = @{ AscentixRulesEngine = '0.1.0.5'; mlc_RulesEngine = '0.2.0.0' }
-    pending = @{ asx = '[]'; mlc = '[]' }; variables = @{ asx_BulkWrites = $null; asx_CaptureDiagnostics = $null }; variableStatus = 200; pageSize = 5000 }
+    pending = @{ asx = '[]'; mlc = '[]' }; variables = @{ asx_BulkWrites = $null; asx_CaptureDiagnostics = $null }; variableStatus = 200; pageSize = 5000; steps = @(@{ managed = $true; off = $false }) }
 }
 function global:Start-Sleep([double] $Seconds) { $global:fake.slept += $Seconds }
 function Reply([int] $Status, $Body, $Headers = @{}) {
@@ -140,6 +140,10 @@ $send = {
     '^systemusers\(' { return Reply 200 @{ domainname = 'admin@test.example' } }
     '^solutions\?' { return Reply 200 @{ value = @($f.versions.GetEnumerator() | Where-Object Value | ForEach-Object { @{ uniquename = $_.Key; version = $_.Value } }) } }
     '^(asx|mlc)_ApplyDataUpdates$' { $prefix = $Matches[1]; Assert ($Body -like '*"Status"*') 'data updates are only read'; return Reply 200 @{ Pending = $f.pending[$prefix]; Done = $f.pending[$prefix] -eq '[]' } }
+    '^sdkmessageprocessingsteps\?' {
+      Assert ($Path -like "*startswith(plugintypeid/typename,'MLC.RulesEngine.Plugin.')*") 'only the steps of the new version are read'
+      return Reply 200 @{ value = @($f.steps | Where-Object { ($Path -notlike '*ismanaged eq true*' -or $_.managed) -and ($Path -notlike '*statecode eq 1*' -or $_.off) } | ForEach-Object { @{ sdkmessageprocessingstepid = (Id 700) } }) }
+    }
     '^environmentvariabledefinitions\?' {
       if ($f.variableStatus -ne 200) { return Refuse $f.variableStatus 'Missing privilege.' }
       return Reply 200 @{ value = @($f.variables.GetEnumerator() | ForEach-Object { @{ schemaname = $_.Key; defaultvalue = 'no'
@@ -210,6 +214,15 @@ foreach ($prefix in 'asx', 'mlc') {
   NewFake @((Rule 1 'One')); $fake.pending[$prefix] = '[{"number":1,"title":"x"}]'
   AssertThrows { Run } 'data update' "a pending data update in $prefix stops the run"
 }
+
+# Plug-in steps that are off, which leaves moved rules unenforced.
+foreach ($options in @{}, @{ Apply = $true }) {
+  NewFake @((Rule 1 'One')); $fake.steps = @(@{ managed = $true; off = $true }, @{ managed = $true; off = $false })
+  AssertThrows { Run $options } '--activate-plugins' 'a shipped plug-in step that is off stops the run'
+  Assert ((Calls 'ExportRule|batch').Count -eq 0) 'nothing is exported or moved while a step is off'
+}
+NewFake @((Rule 1 'One')); $fake.steps = @(@{ managed = $true; off = $false }, @{ managed = $false; off = $true })
+Assert ((Run).exit -eq 0) 'a step that an administrator turned off on their own table does not stop the run'
 
 NewFake @((Rule 1 'One')); $fake.hook = { param($c) if ($c.path -like 'solutions*') { return Refuse 403 'Principal user is missing prvReadSolution privilege' } }
 AssertThrows { Run } 'cannot read solution versions' 'an account that cannot read solutions gets a clear message'

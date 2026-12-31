@@ -6,7 +6,7 @@ Beta releases ship as solution versions below `1.0.0.0` (`0.0.0.1`, `0.1.0.2`, `
 solution versions are numeric only, so the version an administrator sees in their org can never
 carry the word "beta". `1.0.0.0` is reserved for the first full release.
 
-## 0.2.0.0 (unreleased)
+## 0.2.0.0 (2026-12-31)
 
 ### Changed
 
@@ -15,7 +15,6 @@ carry the word "beta". `1.0.0.0` is reserved for the first full release.
   APIs, web resources, security roles and the form script have new names, and rule packages are
   `.rulespackage.json` files. See
   [Moving from v0.1.0.5](docs/guide/03-administering/10-moving-from-0-1-0-5.md).
-- The Azure DevOps extension is a new Marketplace listing from the publisher MattLaCasse.
 
 ### Added
 
