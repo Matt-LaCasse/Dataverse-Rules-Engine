@@ -15,7 +15,6 @@ carry the word "beta". `1.0.0.0` is reserved for the first full release.
   APIs, web resources, security roles and the form script have new names, and rule packages are
   `.rulespackage.json` files. See
   [Moving from v0.1.0.5](docs/guide/03-administering/10-moving-from-0-1-0-5.md).
-- The Azure DevOps extension is a new Marketplace listing from the publisher MattLaCasse.
 
 ### Added
 

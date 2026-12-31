@@ -55,7 +55,8 @@ describes `0.2.0.0`, which is not released yet and is detailed in [CHANGELOG.md]
 
 Intended for non-production environments. The supported envelope is roughly 100 published rules per
 environment and 5,000 traversed related rows per save. Rules re-evaluate on root-table writes
-only. Rules move between environments with the Azure DevOps extension in `ado-extension/`.
+only. The Azure DevOps extension
+that moves rules between environments, in `ado-extension/`, is not on the Marketplace yet.
 
 There is no SLA and no warranty: the software is provided as-is under the Apache-2.0 licence.
 Read [Beta Limitations](docs/guide/01-getting-started/06-beta-limitations.md)

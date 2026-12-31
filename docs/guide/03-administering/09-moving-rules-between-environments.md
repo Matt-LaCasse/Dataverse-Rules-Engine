@@ -13,6 +13,9 @@ the published rules of one or more **rule sets** to a package file, another read
 imports each rule into the target environment. The solution must be installed in both
 environments (*Installation*).
 
+**The extension for this version is not on the Marketplace yet.** The one from AscentixSoftware works
+only with v0.1.0.5 and earlier.
+
 ## Rule sets
 
 A **rule set** is a named group of rules that move together. A rule is in one rule set or none, and
@@ -32,8 +35,8 @@ only rules in a rule set can be exported.
 Before you start, install Microsoft's **Power Platform Build Tools** extension in your Azure DevOps
 organization. It provides the **Power Platform** service connection type the tasks sign in with.
 
-1. Install **Rules Transport Tasks** from the
-   [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=MattLaCasse.rules-transport-tasks).
+1. Install **Rules Transport Tasks** from the publisher **MattLaCasse** once it is on the Visual Studio
+   Marketplace.
 2. Create a **Power Platform** service connection for each environment you read from or write to.
    Both authentication types work: a client secret, or workload identity federation (no secret to
    store or rotate).
