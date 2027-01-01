@@ -34,7 +34,7 @@
     "jsdom": "^29.1.1",
     "marked": "^12.0.2",
     "typescript": "^7.1.2",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@fluentui/react-components": "^9.75.3",
