@@ -91,19 +91,12 @@ that keeps the engine from becoming a read-permission side channel.
 A rule set to `System` traverses *and executes its Create / Update / Delete actions* as SYSTEM.
 System writes do not respect column security profiles, so a field mapping onto a secured column
 succeeds regardless of the publisher's or the caller's field-level permissions. There is no code
-guard against this in the beta; it is disclosed rather than blocked. **Treat anyone who can
+guard against this in the beta. It is disclosed rather than blocked. **Treat anyone who can
 publish a System-context write rule as system-customizer-equivalent.**
 
-**Publishing a System-context write rule is privilege-gated (`SEC_SYSWRITE_PRIV`).** The
-publishing user (resolved from `InitiatingUserId`, so an impersonated publish cannot launder it)
-must hold the matching privilege at **organization (Global) depth** on every write target:
-CreateRecord → Create, UpdateRecord → Write, DeleteRecord → Delete. The contract is that a rule
-never lets its publisher exceed what the publisher could do directly. One documented exemption: a
-root-targeted `UpdateRecord` on a rule *without* the OnDelete trigger, because that write is an
-in-place merge inside the saving user's own save and never consults the evaluation context; the
-same action *with* OnDelete is gated. `mlc_ValidateRule` surfaces the requirement to all callers
-as an informational `SEC_SYSWRITE_REQ` warning. `docs/Security.md` carries an audit query for
-listing published System-context write rules and who published them.
+**Publishing does not check the publisher's own privileges.** A user who can publish can publish a
+System-context rule that writes to tables they have no access to themselves. Publication validates the
+rule's definition only. Granting the Author role is the control.
 
 **Enforcement steps are generated in the environment, outside the solution.** Publishing a rule
 creates `SdkMessageProcessingStep` records named `MLC.RulesEngine: <table> <message>` via a

@@ -28,7 +28,7 @@ pill, and the actions.
 | **Editing draft** | A draft of a published rule is open (with its unsaved change count). |
 | **Draft** | Never published (shown with **Not live**). |
 | **Viewing live vN** | The published version, read-only. |
-| **Archived** | Retired; never enforced. |
+| **Archived** | Retired. Never enforced. |
 
 Actions, left to right (only the ones that apply are shown):
 
@@ -37,14 +37,14 @@ Actions, left to right (only the ones that apply are shown):
 | **Undo** / **Redo** | Steps through your edits (Ctrl+Z / Ctrl+Y). |
 | Issues button | Shows the error and warning count and opens the **Issues** drawer (*Validating & Publishing*). |
 | **Run** | Previews the rule on a record, applies the live version to records, or shows its runs. A never-published rule shows **Preview** instead (*Running Rules On Demand*). |
-| **Save** | Saves the draft; the published version keeps enforcing. Shows **Saved** when there's nothing to save. |
+| **Save** | Saves the draft. The published version keeps enforcing. Shows **Saved** when there's nothing to save. |
 | **Edit rule** | On a live rule: opens its working draft. |
 | **Publish…** | On a draft: saves, checks, and publishes it as the next version. On a rule that isn't live with no draft open, it sits beside **Edit rule**. |
 | **Back to draft** | While viewing the published version: returns to the draft. |
 | **More actions** (⋯) | **Review changes**, **Check for issues**, the **Published vN** group (**View published**, **Restore published to draft…**, **Discard draft…**), **Reload from server**, **Unpublish…**. |
 
 **Check for issues** saves and validates without publishing. **Restore published to draft…**
-replaces the draft's changes; **Discard draft…** deletes the draft and reopens the live rule. Neither
+replaces the draft's changes. **Discard draft…** deletes the draft and reopens the live rule. Neither
 changes what's enforcing. **Reload from server** drops unsaved edits.
 
 ## Rule settings strip
@@ -61,7 +61,7 @@ sections:
 ## Data model
 
 The chip beside the strip shows the root table and how many related tables the model reaches. Click
-it to see the tree; **Edit data model** opens it for editing (*Table Configuration Tree*).
+it to see the tree. **Edit data model** opens it for editing (*Table Configuration Tree*).
 
 ## Rule set
 

@@ -43,9 +43,11 @@ match.
 - A row whose date is empty, or whose related record is missing or has no date, doesn't match.
 - For a window such as "in the next 120 days", add two criteria: on or after now, and on or before
   now plus 120 days.
-- Date comparisons against a literal, "now", or a date on the rule's own record or a record it looks
-  up are applied in the Dataverse query. A date expression based on a date on the same row is
-  applied after the rows load.
+- Date comparisons against a literal, or a **Date expression** based on "now" or on a date of the
+  rule's own record or a record it looks up, are applied in the Dataverse query. The same date picked
+  with **From record**, a date expression based on a date on the same row, and a filter on a table
+  above the one being checked are applied after the rows load. That matters for the row limit (*Beta
+  Limitations §3*).
 
 ### Which day it is
 

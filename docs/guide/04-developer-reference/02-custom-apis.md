@@ -25,11 +25,15 @@ from client code, or plain HTTP from a server).
 | `mlc_ExportRule` | Exports one published rule as a transport entry |
 | `mlc_ImportRule` | Imports one rule from a transport entry |
 | `mlc_ArchiveRule` | Archives one rule |
+| `mlc_OpenRuleDraft` | Opens a published rule's working draft |
+| `mlc_RestoreRuleDraft` | Resets a working draft to the published version |
+| `mlc_ReadPublishedRule` | Returns a rule's published definition |
+| `mlc_CopyRule` | Copies a rule |
 
 ## `mlc_ValidateRule`: validate a rule
 
 Validates a **saved** rule. This is the check behind **Check for issues**, **Publish…** and the
-Draft → Published gate (*Rule Lifecycle*). It never throws for an invalid rule; it throws only for
+Draft → Published gate (*Rule Lifecycle*). It never throws for an invalid rule. It throws only for
 a missing or non-GUID `RuleId`, or a rule that doesn't exist.
 
 | Request | Type | Optional | Notes |
@@ -39,7 +43,8 @@ a missing or non-GUID `RuleId`, or a rule that doesn't exist.
 | Response | Type | Notes |
 |---|---|---|
 | `IsValid` | Boolean | `true` when no Error-severity issue was found |
-| `Issues` | String | JSON report; `"issues":[]` when valid |
+| `Issues` | String | JSON report. It can hold warnings when `IsValid` is `true` |
+| `DraftHash` | String | Hash of the definition that was checked |
 
 ```json
 {
@@ -55,8 +60,7 @@ a missing or non-GUID `RuleId`, or a rule that doesn't exist.
 }
 ```
 
-- `severity`: currently always `"Error"`. `"Warning"` is defined but no check in this version emits
-  it.
+- `severity`: `"Error"` or `"Warning"`. Only errors stop publishing. `TRAV_PUSHDOWN` is a warning.
 - `code`: a stable machine token.
 - `target.kind`: `"Rule"`, `"Group"`, `"Condition"` or `"Action"`. `target.field` names the column
   at fault, when there is one.
@@ -73,7 +77,7 @@ enforcing path, see `mlc_ApplyRules`.
 | `TableName` | String | No | Logical name of the record's table |
 | `RecordId` | String | Yes | GUID of an existing record |
 | `RecordJson` | String | Yes | Unsaved values as a flat JSON object `{ "<logicalname>": <value> }` |
-| `Triggers` | String | Yes | One trigger name; default `Manual`. `OnDemand` and `Manual` are both accepted for trigger value 3 (*Triggers & Channels*) |
+| `Triggers` | String | Yes | One trigger name. Default `Manual`. `OnDemand` and `Manual` are both accepted for trigger value 3 (*Triggers & Channels*) |
 | `IncludeDiagnostics` | Boolean | Yes | `true` adds `Diagnostics`. Default `false` |
 | `IncludeOutcomes` | Boolean | Yes | `true` fills `Outcomes`. Default `false` (`Outcomes` is then `[]`) |
 | `DraftRuleId` | Guid | Yes | A draft `mlc_rule` to preview in place of the live rule it's a draft of. Omitted or empty means no draft |
@@ -105,7 +109,7 @@ Builder's **Preview on a record** sets it when **Version** is **Draft**.
 | `IsValid` | Boolean | `true` when no `Block` fired |
 | `FailedRuleCount` | Integer | Distinct rules with a fired `Block` |
 | `Results` | String | JSON array of every fired action |
-| `Outcomes` | String | With `IncludeOutcomes: true`, each outcome's value per record; otherwise `[]` |
+| `Outcomes` | String | With `IncludeOutcomes: true`, each outcome's value per record. Otherwise `[]` |
 | `ChangeSet` | String | JSON summary of the writes this evaluation would make |
 | `Diagnostics` | String | With `IncludeDiagnostics: true`, the evaluation's cost |
 
@@ -125,7 +129,7 @@ Builder's **Preview on a record** sets it when **Version** is **Draft**.
 ]
 ```
 
-Enums are string names; fields that don't apply to the action type are `null`. Write actions
+Enums are string names. Fields that don't apply to the action type are `null`. Write actions
 (`CreateRecord`, `UpdateRecord`, `DeleteRecord`, `DeactivateRecord`) add:
 
 | Field | When | Meaning |
@@ -153,7 +157,7 @@ The value of every outcome (top-level validation group) of every rule evaluated,
 [{ "recordId": "…", "ruleId": "…", "outcomeId": "…", "name": "High value", "value": true }]
 ```
 
-Values are from the normal run only; a rule held back by its execution conditions reports none.
+Values are from the normal run only. A rule held back by its execution conditions reports none.
 The form library doesn't ask for outcomes. **Preview on a record** does, and lists them under
 **OUTCOMES**.
 
@@ -168,8 +172,8 @@ same record are merged (*Building Actions* → *Writing a set of rows*):
 
 A record with a fired `Block` counts zero everywhere (`IsValid` is `false`): enforcement would
 write nothing for it. An update of the evaluated record itself counts as an update, although a
-form save applies it in place. **Preview on a record** shows this as "Change set: 1 create, 12
-updates, 0 deletes · 3 unchanged".
+form save applies it in place. **Preview on a record** shows this as **Change set: 1 create,
+12 updates, 0 deletes · 3 unchanged**.
 
 ### `Diagnostics`
 
@@ -205,7 +209,7 @@ these fields appear when not zero:
 | `pageRecords` / `pageChunks` / `pageBlocked` / `pageFailed` | What one `mlc_ProcessRunPage` call handled |
 | `schedulesStarted` / `schedulesContinued` / `schedulesSkipped` | What one `mlc_StartDueSchedules` call did |
 | `fetchesShared` | Reads answered from an earlier read in the same call or save |
-| `fetchesWidened` | Shared reads fetched again with more columns; expected 0, so report any other value |
+| `fetchesWidened` | Shared reads fetched again with more columns. Expected 0, so report any other value |
 
 Their extra stages: `changeSetBuild`, `applyInPlace`, `dispatch:<operation>:<table>`,
 `pageSelect`, `pageEvaluate`, `pageWrite`, `bookmark`, `dueQuery`, `scheduleStart`, `heartbeat`.
@@ -220,7 +224,7 @@ a Rule Run and drive it with `mlc_ProcessRunPage`, even for one record.
 | Request | Type | Optional | Notes |
 |---|---|---|---|
 | `RuleId` | Guid | No | A Published rule with the On demand trigger |
-| `RecordId` | Guid | No | A record of the rule's table; for a User-context rule, one the caller can read |
+| `RecordId` | Guid | No | A record of the rule's table. For a User-context rule, one the caller can read |
 | `IncludeDiagnostics` | Boolean | Yes | `true` adds `Diagnostics`. Default `false` |
 
 | Response | Type | Notes |
@@ -245,7 +249,7 @@ and a flow or integration can do the same (recipe below).
 | Request | Type | Optional | Notes |
 |---|---|---|---|
 | `RunId` | Guid | No | The Rule Run |
-| `FailedRecordId` | Guid | Yes | The record from the previous call's record-failed error; counted Failed once |
+| `FailedRecordId` | Guid | Yes | The record from the previous call's record-failed error. Counted Failed once |
 | `FailedMessage` | String | Yes | That error's message, stored on the run. Default `"The write failed."` |
 | `IncludeDiagnostics` | Boolean | Yes | `true` adds `Diagnostics`. Default `false` |
 
@@ -274,7 +278,7 @@ marker), and the whole call rolls back.
 
 Send `FailedRecordId` only on the call right after a record-failed error. For any other error,
 stop and try later: the run stays Queued or Running and resumes from its bookmark. When a batched
-group write fails, the id may stand for the group; send it back the same way, and the next calls
+group write fails, the id may stand for the group. Send it back the same way, and the next calls
 write that group one record at a time and report the record that fails.
 
 ```http
@@ -326,7 +330,7 @@ async function runRuleForRecord(ruleId, recordId) {
    1. **Perform an unbound action** `mlc_ProcessRunPage` with `RunId` = the row from step 1.
       If it fails with `mlc_ProcessRunPage:record-failed:` in the message, parse out the guid and
       message, call again with `FailedRecordId` / `FailedMessage`, and loop without setting `Done`.
-      Any other failure ends the flow; the run can be resumed later by this flow or **Resume** in
+      Any other failure ends the flow. The run can be resumed later by this flow or **Resume** in
       the Runs dialog.
    2. **Set variable** `Done` = the action's `Done` output.
 
@@ -351,7 +355,7 @@ pending-update bar and **Apply now**.
 | `Done` | Boolean | `true` when nothing is pending |
 
 - **Privileges.** `Status` needs **Rule Read** (`prvReadmlc_rule`). `Apply` also needs
-  `prvWriteSdkMessageProcessingStep` (System Administrator or System Customizer); otherwise it fails
+  `prvWriteSdkMessageProcessingStep` (System Administrator or System Customizer). Otherwise it fails
   with "mlc_ApplyDataUpdates: only a System Administrator or System Customizer can apply data
   updates." The shipped roles grant nothing on the Data Update table.
 - **Pending.** An update is pending while it's running, or before it has started if it has
@@ -360,18 +364,18 @@ pending-update bar and **Apply now**.
   finishes at most one update, and returns. **Call again until `Done` is `true`.**
 - **Two callers** take turns: each call locks the update's row. The exception is an update's very
   first `Apply`, which creates the row: two administrators starting at the same moment can get a
-  duplicate-row error. Apply again; it carries on from what the other saved.
+  duplicate-row error. Apply again. It carries on from what the other saved.
 
 **Retrying a failed item.** An item that throws fails the call with an error containing
 `mlc_ApplyDataUpdates:item-failed:<token>:<message>` (Dataverse may wrap it, so search for the
-marker), and the call rolls back. The token is `<number>/<item>`; treat it as opaque.
+marker), and the call rolls back. The token is `<number>/<item>`. Treat it as opaque.
 
 1. Call again with `FailedItem` = the token and `FailedMessage` from the marker. That call only
    records the failure against that update (nothing, if another caller finished the update
    meanwhile) and returns.
 2. The next call, without `FailedItem`, carries on and skips the item.
 
-Send `FailedItem` only on the call right after an item-failed error; for any other error, stop and
+Send `FailedItem` only on the call right after an item-failed error. For any other error, stop and
 try later, since the update resumes from its saved position. An update whose items all fail still
 finishes, as **Completed with failures** with every failure in `Latest`. Call with `Retry` = its
 number to run it again after fixing the cause.
@@ -440,10 +444,9 @@ Content-Type: application/json
 - Drive each id with `mlc_ProcessRunPage` in the order given: new runs come first, so a long
   continued run never holds up the rules started after it.
 - Runs it starts are **owned by the caller**. It needs the same run privileges as
-  `mlc_ApplyRules` (gate: **Rule Run Create**, `prvCreatemlc_RuleRun`; *Scheduling Rules* lists the
+  `mlc_ApplyRules` (gate: **Rule Run Create**, `prvCreatemlc_RuleRun`. *Scheduling Rules* lists the
   set), and nothing on Rule Schedule or Scheduler Status.
-- A failed call rolls back entirely, heartbeat included. Two callers at the same moment can make
-  one fail; call again next interval, and nothing is lost.
+- A failed call rolls back entirely, heartbeat included. Two callers at the same moment can make one fail. Call again next interval, and nothing is lost.
 
 ## `mlc_ReadRules`: runtime projection
 
@@ -455,7 +458,7 @@ fired for this record?", `mlc_ReadRules` answers "what are this table's rules?".
 | Request | Type | Optional | Notes |
 |---|---|---|---|
 | `TableName` | String | No | Logical name of the table |
-| `Triggers` | String | Yes | One trigger name; default `OnForm` |
+| `Triggers` | String | Yes | One trigger name. Default `OnForm` |
 
 It returns only rules that would apply: **Published**, with the requested trigger, a matching
 Channel (*Triggers & Channels*), and within the effective window (*Rule Lifecycle*). With no
@@ -494,7 +497,7 @@ language (`languageId`). Write actions add `targetTable`, `targetNode` and `fiel
 
 Manual control over the generated enforcement steps (*Plugin Registration*), for what automatic
 reconciliation doesn't cover: drift, and clearing up before an uninstall. The **calling** user
-needs `prvWriteSdkMessageProcessingStep`; the step changes themselves run as the system user.
+needs `prvWriteSdkMessageProcessingStep`. The step changes themselves run as the system user.
 
 | Request | Type | Optional | Notes |
 |---|---|---|---|
@@ -506,8 +509,8 @@ needs `prvWriteSdkMessageProcessingStep`; the step changes themselves run as the
 - **`RemoveAll`** deletes every step the engine owns, before an uninstall (*Installing, Verifying
   & Uninstalling*). Enforcement stops at once, so on a live environment treat it as an outage.
   Publishing a rule, or a later `Sync`, regenerates the steps.
-- Neither mode re-enables a step an administrator deactivated: it's counted, reported and left
-  alone (*Troubleshooting*).
+- **Deactivated steps**: `Sync` never re-enables a step an administrator deactivated. It counts and
+  reports it, and deletes it only when no rule needs it (*Troubleshooting*). `RemoveAll` deletes it.
 
 | Response | Type | Notes |
 |---|---|---|
@@ -516,7 +519,7 @@ needs `prvWriteSdkMessageProcessingStep`; the step changes themselves run as the
 | `StepsUpdated` | Integer | Existing steps widened or corrected |
 | `StepsDeleted` | Integer | Steps removed |
 | `DeactivatedStepsFound` | Integer | Deactivated steps seen and left alone |
-| `Details` | String | JSON array, one entry per table where something changed; empty when everything was already correct |
+| `Details` | String | JSON array, one entry per table where something changed. Empty when everything was already correct |
 
 ```json
 [
@@ -539,13 +542,24 @@ Content-Type: application/json
 {"RuleId":"00000000-0000-0000-0000-000000000000"}
 ```
 
-`RuleId` is a required String; the caller needs the rule Delete privilege. In one transaction it
+`RuleId` is a required String. The caller needs the rule Delete privilege. In one transaction it
 removes the rule, its working draft, its conditions and actions, its revisions, and private data
 models no other rule uses. Shared models stay. Deleting only a working draft keeps the published
 rule. A rule that doesn't exist succeeds without changes. There are no response properties.
 
 A native `DELETE mlc_rules(id)` (what the standard Rules grid uses) removes the same graph in its
-transaction; the API adds idempotent deletion of an already-absent rule.
+transaction. The API adds idempotent deletion of an already-absent rule.
+
+## Working drafts and copies
+
+Each takes one required String, `RuleId`. A working draft's id is accepted wherever a rule's is.
+
+| API | Privilege | Does | Returns |
+|---|---|---|---|
+| `mlc_OpenRuleDraft` | Rule Write | Opens the rule's working draft, or returns the one already open. The published version stays live | `DraftId` |
+| `mlc_RestoreRuleDraft` | Rule Write | Resets the working draft to the published version. `RuleId` must be the draft's id | Nothing |
+| `mlc_ReadPublishedRule` | Rule Read | Reads the published definition. Fails for a rule that was never published | `Definition` (JSON) |
+| `mlc_CopyRule` | Rule Create | Copies the published version, or the saved rule if it was never published, as a new draft owned by the caller | `NewRuleId` |
 
 
 ## `mlc_ExportRule`, `mlc_ImportRule` and `mlc_ArchiveRule`: rule transport
@@ -573,22 +587,22 @@ moved on from.
 ### `mlc_ImportRule`
 
 Imports one entry. The caller needs the rule Write privilege (`prvWritemlc_rule`), and for a rule
-that doesn't exist here yet also the rule Create privilege (`prvCreatemlc_rule`). For an entry that
-names a rule set the caller also needs Create and Write on Rule Set (`prvCreatemlc_ruleset`,
-`prvWritemlc_ruleset`), because the import creates a missing set and records its last import. Every check runs
+that doesn't exist here yet also the rule Create privilege (`prvCreatemlc_rule`). No
+privilege on Rule Set is checked: the import creates a missing set and records its last import as the
+system user. Every check runs
 before the first write, so a refused rule leaves nothing behind. The definition is published
 through the normal publish path, as a new rule or as a new version of the rule with the same id.
 When the entry names a rule set, a `created`, `updated` or `unchanged` outcome also records that
 rule set's last import (the source environment and the time).
 
 Only the entry's definition is used. Its rows keep only the `mlc_` columns and status a published
-revision carries; the hash and the record ids are worked out from the definition here, so the
+revision carries. The hash and the record ids are worked out from the definition here, so the
 entry's `Hash` and `RecordReferences` are ignored.
 
 | Request | Type | Optional | Notes |
 |---|---|---|---|
 | `Entry` | String | No | An entry returned by `mlc_ExportRule` |
-| `SourceEnvironment` | String | No | Where the entry came from; recorded on the new version |
+| `SourceEnvironment` | String | No | Where the entry came from. Recorded on the new version |
 | `ValidateOnly` | Boolean | Yes | `true` runs every check before the first write (validation, record ids, conflicts, a pending data update) and writes nothing. Default `false` |
 | `OverwriteTargetChanges` | Boolean | Yes | `true` imports over an open working draft, a version published in this environment, or an archived or unpublished rule. Default `false` |
 | `OwnerTeamId` | String | Yes | GUID of the team that owns new rules. Default: the caller |

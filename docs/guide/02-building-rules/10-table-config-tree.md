@@ -24,7 +24,7 @@ The tree, **Tables this model can reach**, tags each table:
 
 | Tag | Node | Reached through |
 |---|---|---|
-| **ROOT** | The rule's own table; one per data model | — |
+| **ROOT** | The rule's own table. One per data model | |
 | **LOOKS UP** | A many-to-one table, such as an order's customer | A lookup column, shown as "via Customer (sample_customerid)" |
 | **HAS MANY** | A one-to-many table, such as an order's lines | A link column back to the parent, shown as "Order Line, linked by Order" |
 
@@ -36,9 +36,9 @@ tree works from the keyboard: arrows move (Right and Left expand and collapse), 
 ## Data models are shared
 
 Several rules can use one data model, so editing it affects **every rule** that uses it. The header
-shows **Used by N rules**; click it to list them, each marked **Live** or **Draft**.
+shows **Used by N rules**. Click it to list them, each marked **Live** or **Draft**.
 
-**Save…** asks first: **Save shared data model?** names your change and lists each rule with the
+When more than one rule uses the model, **Save…** asks first. **Save shared data model?** names your change and lists each rule with the
 tables it reads (for example "reads Customer in 2 conditions") or **not affected**. Live rules keep
 their published copy until they're republished.
 

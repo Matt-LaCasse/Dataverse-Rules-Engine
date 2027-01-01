@@ -41,7 +41,7 @@ organization. It provides the **Power Platform** service connection type the tas
    Both authentication types work: a client secret, or workload identity federation (no secret to
    store or rotate).
 3. In each environment, add the connection's service principal as an **application user** and
-   give it the **MLC Rules Engine Author** role (*Security Roles*). Export reads rules; import creates,
+   give it the **MLC Rules Engine Author** role (*Security Roles*). Export reads rules. Import creates,
    updates, publishes and archives them. Import needs Write on **Rule**, and Create as well for a
    rule that is new in the target.
 
@@ -67,8 +67,8 @@ warning, and so is a name in `rules` that matches no rule.
 | `packagePath` | | The package to import |
 | `ruleSets` | Every rule set in the package | Rule set names, one per line |
 | `dryRun` | `false` | Runs every check and reports what would happen, changing nothing |
-| `targetChanges` | `skip` | `skip` reports a conflict; `overwrite` imports over the target's version |
-| `missingRules` | `leave` | `leave` warns about target rules the package lacks; `archive` archives them |
+| `targetChanges` | `skip` | `skip` reports a conflict. `overwrite` imports over the target's version |
+| `missingRules` | `leave` | `leave` warns about target rules the package lacks. `archive` archives them |
 | `ownerTeam` | | Name of the team that owns newly created rules. Otherwise the connection's application user does |
 
 A pipeline that promotes the `Finance` rule set from dev to test:
@@ -99,7 +99,7 @@ steps:
       missingRules: leave
 ```
 
-The import runs one rule at a time, so a rule that fails doesn't stop the others; the task fails at
+The import runs one rule at a time, so a rule that fails doesn't stop the others. The task fails at
 the end and names the rules that failed.
 
 ## What moves and what doesn't

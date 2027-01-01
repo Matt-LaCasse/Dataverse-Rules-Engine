@@ -35,9 +35,10 @@ model-driven app, the Rule Builder and the two security roles.
 | **MLC Rules Engine Author** | People who create and edit rules. |
 | **MLC Rules Engine Reader** | People or service accounts that only read rule configuration. |
 
-Administrators need no extra role. Publishing a **System**-context rule that writes needs the
-publisher to hold the matching privileges org-wide on each target table (*Evaluation Context*). See
-*Security Roles* for exactly what each role grants.
+Administrators need no extra role. Give the Author role only to people you trust with system access:
+a published **System**-context rule writes as the system user, and publishing doesn't check the
+publisher's own access to the tables it writes (*Evaluation Context*). See *Security Roles* for
+exactly what each role grants.
 
 ## Optional settings
 
@@ -70,42 +71,17 @@ If a step fails, [open a GitHub issue](https://github.com/Matt-LaCasse/Rules-Eng
 v0.1.0.5 and earlier are a different solution. See *Moving from v0.1.0.5*.
 
 Import the newer managed zip over the installed one (the default **Upgrade**). Published rules and
-their enforcement keep working. Each beta is tested as an upgrade from the one before it
-(*Beta Limitations §12*); test in a sandbox before skipping versions.
+their enforcement keep working.
 
 If the release carries a *data update*, the Rule Builder shows a read-only bar after the import, and
 a System Administrator or System Customizer applies it there (*Data Updates*).
-
-### Upgrading to outcomes and "Fires when"
-
-This release replaces each action's **On match / On no match** setting with **outcomes** (the named
-top-level validation groups of a rule) and a **Fires when** condition on each action. The engine no
-longer reads On match / On no match, so the release ships **data update 1, Convert action conditions
-to outcomes**. Until it's applied, actions on rules published before the upgrade don't fire: nothing
-is blocked wrongly, but nothing fires either.
-
-Right after the import, a System Administrator or System Customizer opens the Rule Builder and
-chooses **Apply now** (*Data Updates*). For each rule, the update:
-
-- names each outcome: a blank name becomes "Outcome 1", "Outcome 2" and so on, and a repeated name
-  gets " (2)", " (3)";
-- gives each action a Fires when condition: **On match** becomes *all outcomes are true*, **On no
-  match** becomes *any outcome is false*. An On no match action on a rule with no outcomes never
-  fired, so it's turned off.
-
-Converted rules keep enforcing as before, with no publish needed. A rule the update can't convert is
-listed with the reason; fix it and choose **Retry failed items**. The retired `mlc_fireon` column
-stays in this release and is removed in the next.
-
-**Breaking:** `mlc_RunRules` and `mlc_ReadRules` no longer return `fireOn` on each action.
 
 ## Uninstalling
 
 The engine's enforcement steps are created in your environment when rules are published, outside the
 solution, so they block a straight solution delete.
 
-1. Call `mlc_SyncSteps` with `Mode = "RemoveAll"` (System Administrator or System Customizer;
-   *Custom APIs*). It deletes every engine-generated step, deactivated ones included. Your rules are
+1. Call `mlc_SyncSteps` with `Mode = "RemoveAll"` (System Administrator or System Customizer, see *Custom APIs*). It deletes every engine-generated step, deactivated ones included. Your rules are
    untouched, so this is reversible.
 2. Delete the managed solution. Rules, data models and the engine's tables go with it. **This can't
    be undone.**

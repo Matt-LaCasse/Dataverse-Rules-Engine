@@ -27,7 +27,7 @@ Actions are what a rule does: the **Then** band.
 | **Deactivate record** | Deactivate Record | Makes records inactive, with an optional status reason (otherwise the table's default). |
 
 **The type, not the severity, decides whether a save is blocked.** **Block save** blocks at any
-severity, Warning included; **Show message** never blocks on the server. On a form, a **Show
+severity, Warning included. **Show message** never blocks on the server. On a form, a **Show
 message** shown **On a field** holds the save until its condition stops matching, whatever its
 severity, because the platform treats field notifications as errors. Shown as a **Banner on the
 form**, it doesn't hold the save (*Runtime Enforcement*).
@@ -43,9 +43,9 @@ The summary at the top says what it will do, for example "When
 | **Active** | Turns the action off without deleting it (reads **Off**). |
 | **Target column** | **Set visible** / **Set required**: the field, or **(form-level)**. |
 | **Visible** / **Required** | The value to apply when the action fires. |
-| **Target field** | **Block save**: a field to attach the block to; blank for a form-level block. |
+| **Target field** | **Block save**: a field to attach the block to. Blank for a form-level block. |
 | **Show as** | **Show message**: **Banner on the form** or **On a field** (then **Field**). |
-| **Message**, **Severity**, **Translations** | **Show message** and **Block save**. Severity is Information, Warning or Error; a message **On a field** has none. |
+| **Message**, **Severity**, **Translations** | **Show message** and **Block save**. Severity is Information, Warning or Error. A message **On a field** has none. |
 | **Columns to set** | **Create record** / **Update record**: the field mapping (*Field Mapping*). |
 | **When** | When the action fires. Always last. |
 
@@ -68,7 +68,7 @@ warns on it (*Validating & Publishing*).
 The **When** section tests the rule's outcomes (*Building Conditions*):
 
 - A **test** reads "<outcome> **is true**" or "<outcome> **is false**".
-- A **group** is **All** or **Any** of its tests (the root's toggle reads **When matches**). **Add
+- A **group** is **All** or **Any** of its tests (the toggle beside **When** sets it for the root). **Add
   group** nests one.
 - An empty root **All** reads **Always, when the rule runs**, the default for a new action.
 - **Not set. This action never runs.** means the action has no condition at all, for example after
@@ -83,11 +83,12 @@ A validation rule usually pairs **Block save** with "its *valid* outcome is fals
 ## Dynamic message text
 
 A message and its translations can include `{root.<column>}` (the record being saved) and
-`{node:<node>.<column>}` (a related record), filled in when the action fires. Use **Insert field**;
-the **Message** label's info tip previews the result.
+`{node:<node>.<column>}` (a related record), filled in when the action fires. Use **Insert field**.
+The **Message** label's info tip previews the result.
 
-If a token can't be filled (unknown node, malformed token, a related record that's gone), the
-message shows the raw text instead of failing the rule. A comparison template fails instead
+A token whose related record is missing or whose column is empty is filled with nothing. If a token is
+malformed, names an unknown node or reaches more than one record, the whole message shows its raw
+text instead of failing the rule. A comparison template fails instead
 (*Comparison Value Sources*).
 
 ## When the record moves to another parent
@@ -108,21 +109,23 @@ only the actions with this option on.
 
 **Update record**, **Delete record** and **Deactivate record** can target a **collection** (a child
 table, shown as "Contacts (each row)"). The action then writes every row of it for the record being
-evaluated; a collection under a collection gives all its rows.
+evaluated. A collection under a collection gives all its rows.
 
 - **Rows** filter: which rows it writes (the conditions decide *whether* it fires). The same editor
-  as a condition's "Only consider records where…"; "has none" and "has at least" work, so "contacts
-  with no open follow-up task" is one filter. It filters rows already read for the rule; it doesn't
+  as a condition's "Only consider records where…". "Has none" and "has at least" work, so "contacts
+  with no open follow-up task" is one filter. It filters rows already read for the rule. It doesn't
   narrow the query (see *Beta Limitations* for the size limit this sets).
 - **For each row of** (Create record): creates one record per filtered row, or **(one record)**. Use
-  the **Current row** source or `{row.<column>}` for values; a lookup can point at the row itself.
+  the **Current row** source or `{row.<column>}` for values. A lookup can point at the row itself.
   There's no duplicate check, so guard with a "has none" Rows filter. Appears only when the data
   model has a collection.
 
 **How writes are combined**, per record being evaluated:
 
 1. All writes are collected first. A Block anywhere means nothing is written.
-2. Two writes to the same record in the same evaluation context (User or System) merge; the later
+2. Two writes to the same record in the same evaluation context (User or System) merge. The later
    action wins per column. An update and a delete of one record become the delete.
-3. A row that already holds the values is skipped, so saving again unchanged writes nothing.
-4. Writes go out as creates, then updates, then deletes, per table, in bulk where the table allows.
+3. In a set of rows, a row that already holds the values is skipped. An update or deactivate of a
+   single related record is always sent, even when nothing changes.
+4. Writes go out as creates, then updates, then deletes, per table. Each is its own request unless
+   **Bulk writes** is on (*Beta Limitations §18*).

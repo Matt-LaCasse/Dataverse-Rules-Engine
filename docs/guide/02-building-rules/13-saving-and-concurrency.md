@@ -10,7 +10,7 @@ slug: saving-and-concurrency
 ## Saving
 
 - The header shows how many edits are unsaved (for example *3 unsaved changes*) and the **Save**
-  button; with nothing to save it shows **Saved**.
+  button. With nothing to save it shows **Saved**.
 - There's no autosave. Edits stay local until **Save**, or until **Check for issues** or
   **Publish…** saves them.
 - **Save** writes the whole rule (rule, groups, conditions, actions) in **one transaction**: a
@@ -43,15 +43,15 @@ In the **Published vN** group of the **More actions** menu:
 
 | Command | Does |
 |---|---|
-| **View published** | Shows the live version, data model included, read-only; the status reads **Viewing live vN**. **Back to draft** returns, keeping unsaved edits |
+| **View published** | Shows the live version, data model included, read-only. The status reads **Viewing live vN**. **Back to draft** returns, keeping unsaved edits |
 | **Restore published to draft…** | Replaces the draft, saved and unsaved changes, with the live version (after a confirmation). It gets a private copy of the data model, so other rules aren't affected |
 | **Discard draft…** | Deletes the draft: *This deletes the draft, including saved and unsaved edits. vN stays live and unchanged.* **Discard draft** confirms, and the live rule reopens read-only with **Edit rule** |
 
-**Unpublish…** stops enforcement; you don't need it to edit.
+**Unpublish…** stops enforcement. You don't need it to edit.
 
 A rule that isn't live (**Not live · vN**) with no draft open shows **Publish…** as the main button,
 with **Edit rule** beside it. **Publish…** opens the draft and goes straight to save, check and
 confirm (*Validating & Publishing*).
 
-API callers must open the working draft before editing; direct changes to published rows are
+API callers must open the working draft before editing. Direct changes to published rows are
 refused.

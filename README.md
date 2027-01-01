@@ -89,7 +89,7 @@ $dll = "PluginAssemblies\<folder>\MLCRulesEnginePlugin.dll"
 
 That should print `afa001a03347422c`. A build made from this repository will **not** match, by
 design (see below). This is an identity check rather than a certificate chain; for integrity, use
-the `SHA256SUMS` published with each release.
+the `SHA256SUMS.txt` published with each release.
 
 ## Building from source
 

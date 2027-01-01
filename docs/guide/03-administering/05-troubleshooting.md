@@ -46,8 +46,8 @@ save again before treating it as a bug.
 
 ## Rules are read-only and a bar names an update
 
-A data update is waiting. Rules can be viewed but not edited or published until it's applied;
-enforcement, **Run now** and schedules keep working. A System Administrator or System Customizer
+A data update is waiting. Rules can be viewed but not edited or published until it's applied.
+Enforcement, **Run now** and schedules keep working. A System Administrator or System Customizer
 chooses **Apply now** (*Data Updates*). If the bar stays afterwards, reload.
 
 ## A data update finished with failed items
@@ -86,7 +86,7 @@ Leave out record data you can't share. Rule names, messages and diagnostics are 
 
 Each save the engine evaluates writes an `mlc-diag` line to the plug-in trace log: the same JSON
 as `mlc_RunRules` returns, plus the save's writes. A save that fails during evaluation (for example
-at the 25,000-row limit) writes none; reproduce it with `mlc_RunRules`.
+at the 25,000-row limit) writes none. Reproduce it with `mlc_RunRules`.
 
 1. Set **Enable logging to plug-in trace log** (System Settings → **Customization**) to **All**.
 2. Repeat the save.
@@ -94,7 +94,8 @@ at the 25,000-row limit) writes none; reproduce it with `mlc_RunRules`.
    `MLC.RulesEngine.Plugin.RulesEnginePlugin`, and copy the text after `mlc-diag `.
 4. Set the setting back. **All** traces every plug-in in the environment.
 
-The line holds timings, counts and ids, never record data. The trace log can be minutes late and
+The line holds timings, counts and ids, never record data. It's limited to 4,096 bytes. A longer one
+leaves out the nodes with the fewest rows and carries `nodesTruncated: true`. The trace log can be minutes late and
 may drop lines, so to time several saves use the diagnostics table.
 
 ### Capture save diagnostics in a table

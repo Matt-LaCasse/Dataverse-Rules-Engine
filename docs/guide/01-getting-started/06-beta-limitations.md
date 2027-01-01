@@ -7,7 +7,7 @@ slug: beta-limitations
 
 # Beta Limitations
 
-The engine is in **open beta**. Everything inside the boundary below should work as documented; if
+The engine is in **open beta**. Everything inside the boundary below should work as documented. If
 it doesn't, [open a GitHub issue](https://github.com/Matt-LaCasse/Rules-Engine/issues).
 
 ## 1. What "open beta" means here
@@ -25,13 +25,14 @@ With about 100 rules on the table (*Performance*), a save's rule evaluation stay
 up to about 500 related rows, and took about 5.7 seconds at 5,000. Your timings depend on the other
 plug-ins on the same events and on your data.
 
-- Bulk operations (`CreateMultiple`, `UpdateMultiple`) pay that cost for every record in the batch.
+- Bulk operations (`CreateMultiple`, `UpdateMultiple`) evaluate every record in the batch. Rules load
+  once per batch, and related rows are read once for the records that share a read.
 - A save whose rule writes many related rows can reach Dataverse's 2-minute limit (§17).
 
 ## 3. Traversal row cap: 25,000. Fails, never truncates
 
 One evaluation loads at most **25,000 matching rows per related node**. Past that, the save fails
-with an error naming the node, the cap and the table; it never evaluates partial data. The cap is
+with an error naming the node, the cap and the table. It never evaluates partial data. The cap is
 fixed during the beta.
 
 Only rows that pass the filters applied in the Dataverse query count toward "matching". Applied in
@@ -40,13 +41,14 @@ the query:
 - **Is Null** and **Is Not Null**.
 - **Equals** a literal value.
 - **Not Equals** and **Greater Than** / **Less Than** (and "or equal") against a literal number.
-- In a collection filter on a date column: all of those operators against a literal date, "now" ±
-  an interval, or a date on the rule's own record or a record it looks up (± an interval), as long
+- In a collection filter on a date column: all of those operators against a literal date, or a **Date
+  expression** based on "now" or on a date of the rule's own record or a record it looks up, as long
   as that record is outside the filtered collection's own branch.
 - In a Row Count condition's own search criteria: the before/after operators against a literal
   date.
 
-Everything else is applied after loading, and those rows count toward the cap: **Contains**, **Does
+Everything else is applied after loading, and those rows count toward the cap: an action's **Rows**
+filter, a filter on a calculation's aggregate, a filter on a table above the one being checked, **Contains**, **Does
 Not Contain**, **Not Equals** and before/after on text, a date-like value compared with a non-date
 column, a comparison with another column or a field reference, and any OR group containing one of
 these. Publishing such a rule shows a `TRAV_PUSHDOWN` warning: check that rule against the cap.
@@ -54,7 +56,7 @@ these. Publishing such a rule shows a `TRAV_PUSHDOWN` warning: check that rule a
 ## 4. Related-record changes don't re-fire rules
 
 Rules run when the rule's **own table** is written. Editing a related record (an order line, a
-looked-up customer) doesn't re-run rules that read it; the result refreshes on the next write to the
+looked-up customer) doesn't re-run rules that read it. The result refreshes on the next write to the
 rule's table.
 
 ## 5. System-context write actions bypass field-level security
@@ -92,12 +94,13 @@ The engine collects nothing from your environments. **A filed issue is the only 
 Rules move between environments with the **Rules Transport Tasks** extension for Azure
 DevOps (*Moving Rules Between Environments*). There's no in-product export or import, and no
 transport from other pipeline tools. The extension for this version is not on the Marketplace yet.
-Only published rules move; drafts, run history and
+Only published rules move. Drafts, run history and
 environment variable values stay behind.
 
-## 12. Upgrade history is short
+## 12. No in-place upgrade to v0.2.0.0
 
-Each beta release is verified to upgrade from the release just before it, and no further back.
+v0.2.0.0 is the first release of a new solution, so it can't upgrade an earlier one. To bring
+existing rules over, see *Moving from v0.1.0.5*.
 
 ## 13. How this is verified
 
@@ -120,16 +123,16 @@ across all languages.
 
 - A failed write rolls back its whole page, which then runs again without that record. A page with
   many failing writes takes many calls.
-- An **All records that match "Only if"** run reads the **whole table**, a page at a time; **Only
+- An **All records that match "Only if"** run reads the **whole table**, a page at a time. **Only
   if** is checked per record, not in the query. On a large table, keep **Only if** tight.
 
 **Schedules** (*Scheduling Rules*) start ordinary Rule Runs, so the same limits apply, plus:
 
-- a scheduled run starts **within 15 minutes** of its time;
-- each `mlc_StartDueSchedules` call takes at most **50** due schedules and about **60 seconds**; the
-  rest wait for the next call;
+- a scheduled run starts **within 15 minutes** of its time,
+- each `mlc_StartDueSchedules` call takes at most **50** due schedules and about **60 seconds**. The
+  rest wait for the next call,
 - the add-on drives runs for about **12 minutes** per check, so a large backlog spans several
-  checks;
+  checks,
 - a rule has at most **one** schedule.
 
 ## 16. The "apply inverse" flag is reserved
@@ -140,8 +143,8 @@ it. It's reserved for future use.
 ## 17. No write limit on set actions
 
 A set action writes every filtered row, with no cap. A very large set can pass the platform's
-2-minute limit for a save, which fails the save: in testing, 2,667 rows took 48 seconds and 6,667
-rows passed the limit (*Performance*). Bound sets with the Rows filter and the rule's
+2-minute limit for a save, which fails the save: in testing with **Bulk
+writes** on, 2,667 rows took 48 seconds and 6,667 rows passed the limit (*Performance*). Bound sets with the Rows filter and the rule's
 conditions, and use **Preview on a record** to see how many rows a record would write. Rows are
 sent one request at a time unless **Bulk writes** is on (§18).
 

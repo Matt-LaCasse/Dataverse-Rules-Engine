@@ -16,7 +16,7 @@ Set in the rule settings under **When it runs**. A rule needs at least one:
 
 - **On create**, **On update**, **On delete**
 - **On form**
-- **On demand** (labelled **Manual** before this release; the API accepts `Manual` and `OnDemand`)
+- **On demand** (labelled **Manual** in early releases. The API accepts `Manual` and `OnDemand`)
 
 The **New rule** dialog groups them under **Runs**: **On the form** (**While editing**), **When
 saved** (**Create**, **Update**, **Delete**) and **On demand**. See *How Rules Run*.
@@ -36,19 +36,21 @@ See *Running Rules On Demand* and *Beta Limitations*.
 
 With **On update** ticked, **Also run on update when these change** lists the table's columns.
 
-By default a rule re-runs on update only when a column its **conditions** use changes. Columns you
-pick here are added to that set. Use it when an action depends on a column the conditions don't
-read:
+Updates are filtered per table, not per rule. The filter covers the table's **On update** rules that
+have a server action:
 
-> A rule on `sample_orderline` totals the line amounts into the order, but its conditions only
-> check whether the order is locked. Without `sample_lineamount` as a trigger column, editing a
-> line amount never re-runs the rule and the total goes stale.
+- If they all use only columns of the saved record, an update runs them when it writes any column one
+  of them uses in a condition, a field mapping or a message, or any trigger column.
+- If one of them reads a related record, every update of the table runs them all.
+
+Add a trigger column when a rule must also run on a change to a column it doesn't use.
 
 Create and Delete always run.
 
 ## Channels
 
-Optional. **Empty means every channel** (it reads **All channels**).
+Optional. **Empty means every channel** (it reads **All channels**). Rule Runs and `mlc_ApplyRules`
+ignore this setting.
 
 | Channel | Covers |
 |---|---|

@@ -21,7 +21,9 @@ rule settings.
 - **User** never shows a person anything they couldn't already see, but the result can differ by
   user. A Row Count minimum can pass for a user who sees fewer rows and block an administrator, or
   the reverse.
-- **Writes**: a fired Create, Update or Delete Record action runs as the same identity.
+- **Writes**: a fired Create, Update, Delete or Deactivate Record action runs as the same identity.
+  Publishing a **System** rule doesn't check that the author could make those writes themselves, and
+  they bypass column security.
 
 Rule configuration itself is always read as the system user, whatever this setting says (*Security
 Roles*).

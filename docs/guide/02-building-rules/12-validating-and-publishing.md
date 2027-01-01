@@ -43,8 +43,8 @@ minimum that can never pass at Create (`STRUCT_ROWCOUNT_ON_CREATE`).
 
 After a check finds issues, the header shows an issues button with the counts (for example **2
 errors**). The drawer lists errors under **Must fix to publish** and warnings under **Warnings**,
-each with its message, code and the field it applies to; select one to go there. After an edit it says *You've edited since this check. Results may be out of
-date.* Errors also show an icon on the row.
+each with its message, code and the field it applies to. Select one to go there. After an edit
+it says *You've edited since this check. Results may be out of date.* Errors also show an icon on the row.
 
 While you build, incomplete items say what to do next, for example *Choose a column to compare.*
 or *Enter a value to compare against.*
@@ -97,13 +97,13 @@ Columns read through **Current row** are checked for existence and readability o
 
 ![The Publish v1? dialog: “Order total within credit limit will start running for new evaluations.”, No errors, a note that it includes this rule's copy of the shared data model, and Cancel and Publish v1.](../images/02-12-validating-and-publishing-02.png)
 
-Publishing creates a numbered revision and enables the rule; republishing replaces the live
+Publishing creates a numbered revision and enables the rule. Republishing replaces the live
 revision in one step. Only **Published** rules are enforced. See *Rule Lifecycle* and *Runtime
 Enforcement*.
 
 ## Previewing a rule on a record
 
-A rule that has been published shows **Run** in the header (*Running Rules On Demand*); one that
+A rule that has been published shows **Run** in the header (*Running Rules On Demand*). One that
 never has shows **Preview**. **Run** (or **Preview on a record…** in **More run options**) or
 **Preview** opens the **Run** dialog on **Preview on a record**:
 
@@ -111,16 +111,16 @@ never has shows **Preview**. **Run** (or **Preview on a record…** in **More ru
 2. Pick **As if**: one of the rule's triggers (**Created**, **Updated**, **Deleted**, **On form**,
    **Run on demand**). It starts on **On form** when the rule runs there, otherwise on its first
    trigger.
-3. Pick a **Version** when editing a live rule's draft: **Draft** (the default; the draft's saved
+3. Pick a **Version** when editing a live rule's draft: **Draft** (the default, with the draft's saved
    rows run in place of the live rule) or **Live vN**. A rule that isn't published previews its
    draft only. With unsaved edits it says *Previews the saved draft. Save to include your latest
    edits.*
-4. Click **Run preview**. Nothing is saved; it's the same evaluation as `mlc_RunRules` (*Custom
+4. Click **Run preview**. Nothing is saved. It's the same evaluation as `mlc_RunRules` (*Custom
    APIs*).
 
 | Verdict | Means |
 |---|---|
-| **Save would be blocked** | A Block fired, from this rule or another on the record. Shows its message and "Nothing would be written."; this rule's writes show **Skipped, blocked** |
+| **Save would be blocked** | A Block fired, from this rule or another on the record. Shows its message and "Nothing would be written." This rule's writes show **Skipped, blocked** |
 | **Save would be held** | **On form** only: a field message holds the save until it clears ("1 field message holds the save until it clears.") |
 | **Save would go through** | With what the form would show ("Shows 2 messages on the form. Changes 1 field on the form.") or, for a save or on-demand trigger, the messages returned ("Returns 2 messages.") and "Change set: …" or "Nothing would be written." |
 | **Nothing would happen** | "No action of this rule fired.", or only actions that don't run on that trigger fired, with what to change ("3 messages fired, but messages only show on the form. Add On form to the rule's triggers to show them." or "Choose As if On form to see them."). Writes previewed **As if On form** say they run on save or on demand |
@@ -132,7 +132,7 @@ Below the verdict:
 - **OUTCOMES** lists each outcome as true or false (none if **Only if** held the rule back).
 - Every action, in order, is marked **Fired**, **Didn't fire**, **Skipped, blocked**, **Form only**
   (a message or field change when previewing a save) or **Not on the form** (a write when
-  previewing **On form**). Fired messages show text, placement and severity; field changes say what
-  they do ("Shows Budget", "Hides Budget", "Makes Budget required", "Makes Budget optional"); writes
+  previewing **On form**). Fired messages show text, placement and severity. Field changes say what
+  they do ("Shows Budget", "Hides Budget", "Makes Budget required", "Makes Budget optional"). Writes
   expand to the rows they'd write.
 - If other rules fired, "2 other rules also fired on this record." lets you show them.

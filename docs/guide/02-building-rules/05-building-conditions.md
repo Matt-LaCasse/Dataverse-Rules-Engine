@@ -46,7 +46,7 @@ Its panel has a **Name**, a **True when it matches** **All** /
   (`OUTCOME_UNUSED`).
 - Subgroups and **Only if** groups aren't outcomes.
 
-Deleting an outcome that actions test removes those tests; the **Delete outcome** dialog names the
+Deleting an outcome that actions test removes those tests. The **Delete outcome** dialog names the
 actions. An action whose only test was that outcome becomes **Not set** and never fires until you
 set its **When** (*Building Actions*).
 
@@ -60,7 +60,7 @@ Pick the type with the switch at the top of the condition panel:
 |---|---|
 | **Compare** | A column against a value, with an operator. The default. |
 | **Count rows** | How many related rows a child node has, against a minimum and/or maximum. Child nodes only. |
-| **Pattern** | A text column against a regular expression (matches or doesn't). |
+| **Pattern** | A text column that must match a regular expression. |
 | **Calculation** | A numeric expression (arithmetic and totals over related rows) against a value. |
 
 **Count rows on create**: when the parent record is created it has no related rows yet, so a
@@ -91,8 +91,8 @@ or **another column** (*Comparison Value Sources*).
 Expressions can use:
 
 - `{root.<column>}` for the record being saved, `{node:<tableconfig-guid>.<column>}` for related
-  records;
-- numbers, `+ - * /`, parentheses, and a leading `-`;
+  records,
+- numbers, `+ - * /`, parentheses, and a leading `-`,
 - totals over a child collection: `sum(node:<guid>.<column>)`, `avg(…)`, `min(…)`, `max(…)` and
   `count(node:<guid>)`.
 
@@ -118,7 +118,7 @@ Below the type switch, a Compare condition reads top to bottom as a sentence:
 
 **Count rows** shows **Rows of** (the child table) and a **Count** choice (**has at least**, **has at
 most**, **has between**, **has no**) instead. **Calculation** shows the expression box. The
-**More** section holds **Condition name**; leave it blank to name the condition after what it
+**More** section holds **Condition name**. Leave it blank to name the condition after what it
 checks.
 
 ![The condition panel for “Order Total is less than 500”: Compare selected among Compare, Count rows, Pattern and Calculation; On “This order”, column Order Total (Currency), operator “is less than”, Compare with “a value”, and the value 500.](../images/02-05-building-conditions-02.png)

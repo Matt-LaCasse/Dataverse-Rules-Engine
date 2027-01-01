@@ -7,9 +7,9 @@ slug: client-form-library
 
 # Client Form Library
 
-`mlc_rulesengine.js` is the web resource that gives rules their on-form behavior with no custom
+`mlc_/rulesengine/mlc_rulesengine.js` is the web resource that gives rules their on-form behavior with no custom
 JavaScript: the *On form (client, advisory)* path in *Runtime Enforcement*. The client is advisory
-only; the server plugin enforces every rule.
+only. The server plugin enforces every rule.
 
 ## What it does
 
@@ -42,7 +42,7 @@ actions (*Custom APIs*).
 
 On each model-driven form that should run rules:
 
-1. Add the `mlc_rulesengine` web resource as a **form library**.
+1. Add the `mlc_/rulesengine/mlc_rulesengine.js` web resource as a **form library**.
 2. Register one `OnLoad` handler: function `MLC.RulesEngine.onLoad`, with **Pass execution
    context as first parameter** checked.
 
@@ -55,7 +55,7 @@ The library registers its own change handlers from `onLoad`.
 
 The library never breaks or freezes a form:
 
-- If `mlc_ReadRules` fails on load (network error, no read access, or the API missing), it logs the
+- If `mlc_ReadRules` fails on load (network error, or the API missing), it logs the
   error, wires nothing, and leaves the form as it is, with no error banner.
 - If `mlc_RunRules` fails mid-cycle, it logs the error and keeps the last successful cycle's state,
   rather than clearing the form or inventing a block.

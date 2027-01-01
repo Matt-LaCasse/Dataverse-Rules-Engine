@@ -26,13 +26,13 @@ turn the schedule **On** and pick a pattern:
 | Weekly | a time of day, on one or more days |
 | Monthly | a time of day, on a day of the month (the 31st runs on a shorter month's last day) |
 
-Times use the rule's **Rule time zone** (rule settings → **Evaluation**; UTC by default). Below the
+Times use the rule's **Rule time zone** (rule settings → **Evaluation**, UTC by default). Below the
 pattern, **Next** and **Last** show the next run and the last one with its outcome, and **View
 runs** opens the **Runs** dialog.
 
 Then **Save**. A schedule doesn't need a draft or a publish: it belongs to the published rule, and
 saving it leaves the published rule untouched. **Save** is refused while the schedule is On and
-incomplete; the section says what's missing.
+incomplete. The section says what's missing.
 
 ### Who can set schedules
 
@@ -56,7 +56,7 @@ The add-on checks every 15 minutes, so a run starts **within 15 minutes** of its
 
 | Situation | What happens |
 |---|---|
-| The rule is unpublished, no longer On demand for all records, or has an unknown time zone | The schedule stays On, records **Rule not runnable**, and tries again next time. Fix the rule and it picks up. |
+| The rule is unpublished, outside its active period, no longer On demand for all records, or has an unknown time zone | The schedule stays On, records **Rule not runnable**, and tries again next time. Fix the rule and it picks up. |
 | The schedule itself is invalid or lost its rule | It's turned **Off** with **Rule not runnable**. Fix it and turn it back On. |
 
 ## Installing the scheduler add-on
@@ -109,5 +109,5 @@ Anything that can call the Dataverse Web API on a timer can replace the add-on:
 3. Repeat on your own interval.
 
 Two callers can run side by side. If they call at the same moment, one call fails and is simply
-tried again next time; a rule never gets a second active run. The caller needs the same privileges
+tried again next time. A rule never gets a second active run. The caller needs the same privileges
 as the add-on's service account.

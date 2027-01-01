@@ -18,8 +18,8 @@ comes from:
 |---|---|---|
 | **a value** | Literal | A typed value, such as `1000`. The default. |
 | **another column** | Field Reference | A column on the same record or a related one. |
-| **a text template** | Text template | Text built from fixed words and column tokens. Text columns only. |
-| **a date calculation** | Date calculation | A date plus or minus an amount of time. Date columns only. |
+| **a text template** | Template | Text built from fixed words and column tokens. Text columns only. |
+| **a date calculation** | Date Expression | A date plus or minus an amount of time. Date columns only. |
 
 ## another column
 
@@ -36,7 +36,7 @@ child collection.
 
 Combine text with tokens: `{root.<column>}` for the record being checked, `{node:<node>.<column>}`
 for a related record, the same syntax as Text template field mappings (*Field Mapping*). Use
-**Insert field** to add tokens; a preview shows the result.
+**Insert field** to add tokens. A preview shows the result.
 
 If a token is malformed, names an unknown node, or reaches more than one record, the rule stops
 with a configuration error instead of comparing against unfilled text. (Message tokens behave

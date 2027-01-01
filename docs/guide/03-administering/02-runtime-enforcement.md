@@ -26,7 +26,8 @@ imports.
   applied.
 - Otherwise the fired writes are applied in the save's own transaction. A write that fails rolls the
   whole save back.
-- Writes made by rules don't trigger further rules.
+- Writes made by rules don't start further writes by rules. Rules on the written tables are still
+  checked: a **Block** there fails the save, and an update of the record being written still applies.
 - **On Delete** works the same way: a Block stops the delete.
 - **Channels** apply (*Triggers & Channels*): a Power Pages save is **Portal**, everything else is
   **Standard**.
@@ -37,12 +38,12 @@ As *Building Actions* → *Writing a set of rows* describes:
 
 - Two writes of the same record (in the same evaluation context) merge into one, the later action
   winning per column. An update and a delete of the same record become the delete.
-- A row that already holds the values is skipped, so saving again with nothing changed writes
-  nothing.
+- In a set of rows, a row that already holds the values is skipped. An update or deactivate of a
+  single related record is always sent, even when nothing changes.
 - An update of the record being saved is applied to it in place, as part of the save.
-- The rest go out as creates, then updates, then deletes, grouped by table. Two or more creates or
-  updates of one table go as one `CreateMultiple` / `UpdateMultiple` where the table supports it.
-  Deletes go one at a time.
+- The rest go out one request at a time: creates, then updates, then deletes, grouped by table. With
+  **Bulk writes** on (*Beta Limitations §18*), two or more creates or updates of one table go as
+  `CreateMultiple` / `UpdateMultiple` requests of up to 100 rows where the table supports it.
 
 ### Error messages
 
@@ -62,8 +63,9 @@ This record could not be saved:
  • Amount must be positive.
 ```
 
-A Block with no message shows a default one. A bulk operation checks every record and fails once,
-listing each failing record's id and messages.
+A Block with no message shows a default one. A bulk operation checks every record and fails
+once, with the messages of all failing records in one list. The ids of the failing records are only in
+the error's details.
 
 ## On a form (client)
 
@@ -85,7 +87,7 @@ server.
 | Called through | Enforces? |
 |---|---|
 | `mlc_RunRules` | **No.** Nothing is blocked or written. Fired actions come back as data: `IsValid` is `true` only when no Block fired, and `FailedRuleCount` counts the rules that fired one. |
-| `mlc_ApplyRules` | **Yes**, like a save: a Block fails the call with no writes; otherwise the fired writes are applied. |
+| `mlc_ApplyRules` | **Yes**, like a save: a Block fails the call with no writes. Otherwise the fired writes are applied. |
 | **Apply to records** (**Run now**) and Rule Runs | **Yes**, per record, and the run keeps going. A blocked record gets no writes and is counted **Blocked** with its message. A page of records shares one transaction: a failed write rolls the page back, that record is counted **Failed**, and the page runs again without it. |
 
 See *How Rules Run* and *Running Rules On Demand*.

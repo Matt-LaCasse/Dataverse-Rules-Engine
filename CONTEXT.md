@@ -25,8 +25,8 @@ follow the codebase-design glossary and are not redefined here.
   Resolved by `OriginResolver`; empty = all channels. The engine cannot tell a human apart from
   an integration: Dataverse does not expose that reliably.
 - **Evaluation context.** Whose privileges the traversal and write actions run under: User
-  (the saving user) or System. Publishing a System-context rule with write actions is gated by
-  `SEC_SYSWRITE_PRIV`.
+  (the saving user) or System. Publishing a System-context rule with write actions does not check
+  the publisher's own privileges.
 
 ## Configuration tree
 
